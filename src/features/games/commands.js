@@ -24,24 +24,26 @@ function registerGameCommands() {
   registerCommand({ name:"answer", description:"Reponn yon kesyon trivia.", execute:ctx => {
     const item=triviaGames.get(key(ctx));
     if (!item) return "Pa gen kesyon aktif. Kòmanse ak .trivia."; 
-    const answer=ctx.args.join(" ").trim().toLowerCase();
+    const answer=(ctx.args || []).join(" ").trim().toLowerCase();
     if (!answer) return "Itilizasyon: .answer repons_ou";
     if (item.a.includes(answer)) { triviaGames.delete(key(ctx)); return "🎉 Bon repons! Ou genyen."; }
     return "❌ Se pa bon repons lan. Eseye ankò oswa relanse .trivia."; 
   }});
   registerCommand({ name:"hangman", description:"Kòmanse oswa kontinye jwèt Hangman.", execute:ctx => {
+    const args=ctx.args || [];
     const id=key(ctx); let game=hangmanGames.get(id);
-    if (!game || !ctx.args[0]) { const word=words[Math.floor(Math.random()*words.length)]; game={word,guessed:new Set(),tries:6}; hangmanGames.set(id,game); }
-    else { const guess=ctx.args[0].toLowerCase(); if (guess.length!==1 || !/^[a-z]$/.test(guess)) return "Antre yon sèl lèt: .hangman l"; if (game.guessed.has(guess)) return "Ou deja eseye lèt sa a."; game.guessed.add(guess); if (!game.word.includes(guess)) game.tries--; }
+    if (!game || !args[0]) { const word=words[Math.floor(Math.random()*words.length)]; game={word,guessed:new Set(),tries:6}; hangmanGames.set(id,game); }
+    else { const guess=args[0].toLowerCase(); if (guess.length!==1 || !/^[a-z]$/.test(guess)) return "Antre yon sèl lèt: .hangman l"; if (game.guessed.has(guess)) return "Ou deja eseye lèt sa a."; game.guessed.add(guess); if (!game.word.includes(guess)) game.tries--; }
     const shown=[...game.word].map(c=>game.guessed.has(c) ? c : "_").join(" ");
     if (!shown.includes("_")) { hangmanGames.delete(id); return "🎉 Ou genyen! Mo a se "+game.word+"."; }
     if (game.tries<=0) { hangmanGames.delete(id); return "❌ Ou pèdi. Mo a se "+game.word+"."; }
     return "🎮 HANGMAN\n"+shown+"\nLèt eseye: "+([...game.guessed].join(", ") || "okenn")+"\nChans ki rete: "+game.tries+"\nPou jwe: .hangman lèt";
   }});
   registerCommand({ name:"tictactoe", aliases:["ttt"], description:"Jwe Tic-Tac-Toe kont NOVARA.", execute:ctx => {
+    const args=ctx.args || [];
     const id=key(ctx); let game=ticGames.get(id);
-    if (!ctx.args[0] || !game) { game={board:Array(9).fill(" "),turn:"X"}; ticGames.set(id,game); return "⭕ Tic-Tac-Toe kòmanse! Ou se X. Pozisyon yo:\n1 | 2 | 3\n4 | 5 | 6\n7 | 8 | 9\nJwe ak .tictactoe 5"; }
-    const pos=Number(ctx.args[0])-1;
+    if (!args[0] || !game) { game={board:Array(9).fill(" "),turn:"X"}; ticGames.set(id,game); return "⭕ Tic-Tac-Toe kòmanse! Ou se X. Pozisyon yo:\n1 | 2 | 3\n4 | 5 | 6\n7 | 8 | 9\nJwe ak .tictactoe 5"; }
+    const pos=Number(args[0])-1;
     if (!Number.isInteger(pos)||pos<0||pos>8||game.board[pos]!==" ") return "Chwazi yon pozisyon vid ant 1 ak 9.";
     game.board[pos]="X";
     const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
