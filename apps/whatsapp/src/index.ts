@@ -110,7 +110,8 @@ control.post<{ Body: { phoneNumber?: string } }>("/internal/v1/whatsapp/pairing-
     return reply.code(400).send({ error: "invalid_phone_number", message: "Use country code and digits only; do not include +, spaces or hyphens." });
   }
   if (status === "open" || state.creds.registered) return reply.code(409).send({ error: "already_registered" });
-  if (!activeSocket) return reply.code(503).send({ error: "whatsapp_not_ready" });
+  const socket = activeSocket;
+  if (!socket) return reply.code(503).send({ error: "whatsapp_not_ready" });
   if (pairingInProgress) return reply.code(409).send({ error: "pairing_request_in_progress" });
   if (Date.now() - lastPairingAt < 60_000) return reply.code(429).send({ error: "pairing_rate_limited", retryAfterSeconds: Math.ceil((60_000 - (Date.now() - lastPairingAt)) / 1000) });
 
@@ -118,10 +119,10 @@ control.post<{ Body: { phoneNumber?: string } }>("/internal/v1/whatsapp/pairing-
   lastPairingAt = Date.now();
   try {
     await new Promise((resolve) => setTimeout(resolve, 1_500));
-    const code = await activeSocket.requestPairingCode(phoneNumber);
+    const code = await socket.requestPairingCode(phoneNumber);
     return { pairingCode: code, message: "Enter this code in WhatsApp Linked devices. Treat it as a secret." };
   } catch (error) {
-    request.log.error({ err: error }, "WhatsApp pairing request failed.");
+    logger.warn("WhatsApp pairing request failed; sensitive pairing details were suppressed.");
     return reply.code(502).send({ error: "pairing_request_failed", message: "WhatsApp did not issue a pairing code. Wait before trying again." });
   } finally {
     pairingInProgress = false;
