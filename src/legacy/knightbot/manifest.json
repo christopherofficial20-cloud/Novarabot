@@ -9,7 +9,9 @@
       "sourceSha": "78b79181f4f5eede7e7279b616c2fb99b4d4103f",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native implementation added; external provider commands require server-side configuration where applicable."
     },
     {
       "name": "alive",
@@ -27,7 +29,9 @@
       "sourceSha": "31fd558bb7adc15392e29494a5b0c8cd18066a33",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native implementation added; external provider commands require server-side configuration where applicable."
     },
     {
       "name": "antibadword",
@@ -131,7 +135,9 @@
       "sourceSha": "8e8a826f8b1d18eb80f92518fc6d47a3903abce6",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native implementation added; external provider commands require server-side configuration where applicable."
     },
     {
       "name": "clear",
@@ -309,7 +315,9 @@
       "sourceSha": "c50b3c87bc70d8e58d712d2b9d3d6a98fcc2379f",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native implementation added; external provider commands require server-side configuration where applicable."
     },
     {
       "name": "help",
@@ -745,7 +753,9 @@
       "sourceSha": "2fef48373c70eaffb090c4acafc94b67d882c90d",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native implementation added; external provider commands require server-side configuration where applicable."
     },
     {
       "name": "tiktok",
@@ -769,7 +779,9 @@
       "sourceSha": "42927f81dc2dff8267f7cc9a8121326b565955e5",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native implementation added; external provider commands require server-side configuration where applicable."
     },
     {
       "name": "trivia",
@@ -777,7 +789,9 @@
       "sourceSha": "5cb4f19032f690fdbf7cd63a69c359f39823931c",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native implementation added; external provider commands require server-side configuration where applicable."
     },
     {
       "name": "truth",
@@ -899,7 +913,9 @@
       "sourceSha": "3ff7ee88d465ce33ff7aa5f3922a0d1399b085a2",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native implementation added; external provider commands require server-side configuration where applicable."
     },
     {
       "name": "welcome",

@@ -1,28 +1,23 @@
-# Knightbot-MD command migration
+# NOVARA command migration
 
-The pinned source revision contains exactly 106 JavaScript command files. All 106 source files are copied into \`src/legacy/knightbot/commands\` and indexed in \`src/legacy/knightbot/manifest.json\`.
+## Imported catalog
+All 106 Knightbot-MD command source files are preserved under `src/legacy/knightbot/commands`. Legacy files remain quarantined and are never auto-loaded.
 
-## Current status
-- **106/106 preserved** in NOVARA.
-- **29/106 native equivalents implemented:** the 18 core/community commands plus 11 moderation and group-management commands.
-- **77/106 remain to be adapted and reviewed.**
-- Every original legacy module remains disabled and is not auto-required or executed. Native equivalents live in \`src/features\`.
+## Current migration count
+- 106/106 source files preserved.
+- 37/106 commands have NOVARA-native implementations tracked in the manifest.
+- 69/106 remain to be adapted and reviewed.
 
-## Moderation batch
-The native moderation module implements \`.kick\`, \`.promote\`, \`.demote\`, \`.mute\`, \`.unmute\`, \`.resetlink\`, \`.tagall\` (aliases \`.tag\` and \`.mention\`), \`.hidetag\`, \`.warn\`, \`.warnings\`, and \`.groupstatus\`.
-- Group-management actions require administrator permission.
-- WhatsApp group actions verify the bot is a group administrator before changing membership or group settings.
-- Member action batches are capped at 10; mass mentions are capped to avoid unbounded output.
-- Warnings are stored in a local JSON file under \`NOVARA_DATA_DIR\` (or \`./data\`) using atomic replacement.
-- WhatsApp-only group controls are explicitly platform-restricted; Discord uses native member APIs only where supported.
+## Native AI, games and utility batch
+- `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
+- `.weather` / `.meteo`: current weather through Open-Meteo geocoding and forecast endpoints.
+- `.anime`: anime title search through Jikan API.
+- `.translate` / `.tr`: LibreTranslate-compatible endpoint configured with `TRANSLATE_API_URL`; optional `TRANSLATE_API_KEY`.
+- `.trivia` / `.quiz`, `.hangman`, `.tictactoe` / `.ttt`: local lightweight games. Game state is process-memory only and resets on restart.
 
-## Why legacy files are isolated
-The old project relies on globals, \`main.js\`, \`settings.js\`, \`config.js\`, helper libraries, local data stores and external API wrappers. Loading them blindly could expose credentials or break the new process. The original public repository also contained hard-coded API credentials in its config file; that file was deliberately not copied. Rotate any credentials that were active.
-
-## Migration states
-- \`reimplemented-native-basic\`: a minimal NOVARA-native equivalent exists; legacy source remains quarantined.
-- \`adapted-native\`: a NOVARA-native implementation exists with platform context and permission checks; further integration tests may still be required.
-- \`awaiting-adapter-and-security-review\`: preserved source only; not active.
-- Future state: \`tested\`, then \`enabled\`.
-
-Every migrated command must have a NOVARA context adapter, input validation, permission policy, rate limits where relevant, tests and documentation. Discord equivalents should use Discord-native APIs; WhatsApp-only operations remain WhatsApp-only.
+## Security and operational notes
+- External HTTP calls have timeouts and use server-side configuration.
+- Do not expose API keys in command text, logs, GitHub, or client code.
+- Weather/anime use public endpoints; rate limits and availability are controlled by those providers.
+- Translation and AI remain unavailable until an operator configures a compatible provider.
+- The games in this batch are process-local; multi-instance shared game state is not yet implemented.

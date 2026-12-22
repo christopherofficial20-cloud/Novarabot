@@ -1,7 +1,7 @@
 "use strict";
 const os = require("node:os");
 const { registerCommand, getCommands } = require("../../core/command-registry");
-
+const { generateText } = require("../ai/provider");
 function registerNovaraCommands() {
   registerCommand({ name:"ping", aliases:["p"], description:"Verify that NOVARA is responding.", execute:()=>"Pong! NOVARA is online." });
   registerCommand({ name:"alive", aliases:["bot"], description:"Show bot status.", execute:()=>"🤖 NOVARA is active." });
@@ -27,9 +27,8 @@ function registerNovaraCommands() {
     const g = await ctx.sock.groupMetadata(ctx.chatId);
     return "Group: " + g.subject + "\nMembers: " + g.participants.length + "\nOwner: " + (g.owner || "unknown");
   }});
-  registerCommand({ name:"ai", aliases:["gpt"], description:"AI assistant (provider required).", execute:() =>
-    process.env.FEATURE_AI === "true" ? "AI provider adapter is not configured yet." : "AI feature is disabled. Configure a provider before enabling it."
-  });
+  registerCommand({ name:"ai", aliases:["gpt"], description:"AI assistant (OpenAI-compatible API).", execute:ctx => generateText(ctx.text) });
+  registerCommand({ name:"chatbot", description:"Chat with the configured NOVARA AI provider.", execute:ctx => generateText(ctx.text) });
   registerCommand({ name:"features", description:"Show NOVARA feature modules.", execute:() =>
     "NOVARA modules: WhatsApp, Discord, moderation, media, AI, games, automation, health and admin tools."
   });

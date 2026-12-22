@@ -1,17 +1,16 @@
 # NOVARA feature roadmap
 
 ## Active native commands
-Core/community: \`.ping\`, \`.alive\`, \`.about\`, \`.uptime\`, \`.help\`, \`.id\`, \`.owner\`, \`.groupinfo\`, \`.ai\`, \`.features\`, \`.truth\`, \`.dare\`, \`.joke\`, \`.fact\`, \`.quote\`, \`.compliment\`, \`.insult\`, \`.eightball\`, \`.flirt\`, \`.goodnight\`, \`.roseday\`, \`.shayari\`, \`.stupid\`, \`.wasted\`.
-
-Moderation: \`.kick\`, \`.promote\`, \`.demote\`, \`.mute\`, \`.unmute\`, \`.resetlink\`, \`.tagall\` (\`.tag\`, \`.mention\`), \`.hidetag\`, \`.warn\`, \`.warnings\`, \`.groupstatus\`.
+Core: `.ping`, `.alive`, `.about`, `.uptime`, `.help`, `.id`, `.owner`, `.groupinfo`, `.ai`, `.chatbot`, `.features`.
+Community: `.truth`, `.dare`, `.joke`, `.fact`, `.quote`, `.compliment`, `.insult`, `.eightball`, `.flirt`, `.goodnight`, `.roseday`, `.shayari`, `.stupid`, `.wasted`.
+Moderation: `.kick`, `.promote`, `.demote`, `.mute`, `.unmute`, `.resetlink`, `.tagall`, `.hidetag`, `.warn`, `.warnings`, `.groupstatus`.
+Utility/games: `.weather`, `.anime`, `.translate`, `.trivia`, `.hangman`, `.tictactoe`.
 
 ## Feature modules
-- **WhatsApp:** QR/pairing-code linking, multi-device auth state, reconnect with exponential backoff, message events.
-- **Discord:** message commands, server metadata and permission context.
-- **Moderation:** native group membership controls, warnings and announcement controls with administrator checks.
-- **Media:** stickers, image tools, audio/video conversion and social downloads through provider adapters.
-- **AI:** provider-agnostic AI adapter; keys are environment-only and feature is off until configured.
-- **Automation:** scheduled tasks, welcome/goodbye, auto-read/status/typing preferences.
-- **Games and social:** trivia, hangman, tic-tac-toe and community utilities.
-
-The original 106 commands are preserved. Native implementations are tracked individually in the manifest; commands that depend on external services or risky platform actions remain inactive until their adapters and tests are complete.
+- WhatsApp: QR/pairing, multi-device sessions and reconnect.
+- Discord: message commands and server permission context.
+- Moderation: group membership controls, warnings and announcement controls.
+- AI: OpenAI-compatible provider adapter; disabled until configured.
+- Games: trivia, hangman and tic-tac-toe.
+- Utility: weather via Open-Meteo, anime lookup via Jikan, translation via configured LibreTranslate endpoint.
+- Media and automation: remaining migration work; provider credentials must remain server-side.
