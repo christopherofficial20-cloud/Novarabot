@@ -1,5 +1,8 @@
 # NOVARA WhatsApp Engine
 
-Baileys adapter implementation is pending. The engine must isolate each WhatsApp account/session, persist credentials only through encrypted storage, and prevent concurrent ownership of the same session. Never commit auth-state files or QR/pairing secrets.
+Initial Baileys connection lifecycle scaffold is in `src/index.ts`.
 
-Planned: QR login, pairing-code login, multi-device lifecycle, reconnect with backoff, event routing, command dispatch and health reporting.
+## Session storage warning
+Set `WHATSAPP_SESSION_DIR` to a private persistent volume outside the public repository. The current adapter uses Baileys multi-file auth state; protect the volume with strict OS permissions, encrypted disk/backups and restricted VPS access. Do not run two workers against the same session directory. QR delivery, pairing-code flow, encrypted session provider, command dispatch and health integration are still pending.
+
+Never commit auth-state files, QR codes or pairing codes.
