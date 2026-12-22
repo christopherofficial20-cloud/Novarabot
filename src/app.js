@@ -30,7 +30,7 @@ async function start() {
     throw new Error("No platform selected. Set ENABLE_WHATSAPP=true and/or PLATFORMS=discord.");
   }
 
-  const tasks = [];
+  const tasks = [];\n  if (String(process.env.ENABLE_WHATSAPP_SESSION_API || "false").toLowerCase() === "true") {\n    const manager = require("./platforms/whatsapp/session-manager");\n    await manager.restoreSessions();\n    require("./services/whatsapp-session-api").startWhatsAppSessionApi();\n    console.log("[NOVARA] Multi-session WhatsApp API enabled.");\n  }
   if (runWhatsApp) {
     tasks.push(
       require("./platforms/whatsapp/client").startWhatsApp()
