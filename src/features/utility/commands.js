@@ -35,9 +35,56 @@ async function translate(args) {
   if (!data.translatedText) throw new Error("Sèvis la pa retounen okenn tradiksyon.");
   return "🌐 Tradiksyon ("+language+"):\n"+data.translatedText;
 }
+async function joke() {
+  const response = await fetch("https://icanhazdadjoke.com/", { headers:{Accept:"application/json"}, signal:AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error("Sèvis blag la pa disponib kounye a.");
+  const data = await response.json();
+  if (!data.joke) throw new Error("Pa gen blag ki disponib kounye a.");
+  return "😄 " + data.joke;
+}
+async function github(query) {
+  if (!query) return "Itilizasyon: .github non_itilizatè oswa .github owner/repo";
+  const isRepo = query.includes("/");
+  const endpoint = isRepo ? "https://api.github.com/repos/" : "https://api.github.com/users/";
+  const response = await fetch(endpoint + query.split("/").map(encodeURIComponent).join("/"), {
+    headers:{Accept:"application/vnd.github+json","User-Agent":"NOVARA-Bot"},
+    signal:AbortSignal.timeout(10000)
+  });
+  if (!response.ok) {
+    if (response.status === 404) return "Mwen pa jwenn pwofil oswa depo GitHub sa a.";
+    throw new Error("GitHub pa disponib kounye a.");
+  }
+  const data = await response.json();
+  if (isRepo) return "🐙 " + data.full_name + "\n⭐ Stars: " + data.stargazers_count + "\n🍴 Forks: " + data.forks_count + "\nLang: " + (data.language || "N/A") + "\n" + data.html_url;
+  return "🐙 " + data.login + "\nNon: " + (data.name || "N/A") + "\nBio: " + (data.bio || "N/A") + "\nFollowers: " + data.followers + "\nRepo piblik: " + data.public_repos + "\n" + data.html_url;
+}
+function inspectUrl(value) {
+  if (!value) return "Itilizasyon: .url https://egzanp.com";
+  let parsed;
+  try { parsed = new URL(value.startsWith("http://") || value.startsWith("https://") ? value : "https://" + value); }
+  catch { return "URL sa a pa valab."; }
+  if (!["http:","https:"].includes(parsed.protocol) || !parsed.hostname.includes(".")) return "Sèlman lyen HTTP/HTTPS valab ak non domèn ka itilize.";
+  return "🔗 Lyen valab: " + parsed.toString();
+}
+async function lyrics(args) {
+  const [artist, ...titleParts] = args || [];
+  const title = titleParts.join(" ");
+  if (!artist || !title) return "Itilizasyon: .lyrics non_atis tit_mizik";
+  const response = await fetch("https://api.lyrics.ovh/v1/" + encodeURIComponent(artist) + "/" + encodeURIComponent(title), { signal:AbortSignal.timeout(12000) });
+  if (response.status === 404) return "Mwen pa jwenn pawòl mizik sa a.";
+  if (!response.ok) throw new Error("Sèvis lyrics la pa disponib kounye a.");
+  const data = await response.json();
+  if (!data.lyrics) return "Mwen pa jwenn pawòl mizik sa a.";
+  const text = String(data.lyrics);
+  return "🎵 Pawòl — " + artist + " / " + title + "\n\n" + (text.length > 3500 ? text.slice(0,3500) + "\n\n[Rezilta koupe pou rete nan limit mesaj la.]" : text);
+}
 function registerUtilityCommands() {
   registerCommand({ name:"weather", aliases:["meteo"], description:"Gade meteyo aktyèl yon vil.", execute:ctx => weather(ctx.args.join(" ")) });
   registerCommand({ name:"anime", description:"Chèche anime ak nòt li.", execute:ctx => anime(ctx.args.join(" ")) });
   registerCommand({ name:"translate", aliases:["tr"], description:"Tradui tèks ak yon sèvis LibreTranslate konfigire.", execute:ctx => translate(ctx.args) });
+  registerCommand({ name:"joke", description:"Jwenn yon blag.", execute:() => joke() });
+  registerCommand({ name:"github", description:"Chèche yon pwofil oswa depo GitHub piblik.", execute:ctx => github(ctx.args.join("")) });
+  registerCommand({ name:"url", description:"Verifye fòma yon lyen HTTP/HTTPS.", execute:ctx => inspectUrl(ctx.args.join(" ")) });
+  registerCommand({ name:"lyrics", description:"Chèche pawòl yon mizik.", execute:ctx => lyrics(ctx.args) });
 }
-module.exports = { registerUtilityCommands, weather, anime, translate };
+module.exports = { registerUtilityCommands, weather, anime, translate, joke, github, inspectUrl, lyrics };
