@@ -1,0 +1,855 @@
+{
+  "sourceRepository": "https://github.com/christopherofficial20-cloud/Knightbot-MD",
+  "sourceCommit": "955c59efc4cffda4ee09ba118beba314618f9ad6",
+  "count": 106,
+  "commands": [
+    {
+      "name": "ai",
+      "file": "ai.js",
+      "sourceSha": "78b79181f4f5eede7e7279b616c2fb99b4d4103f",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "alive",
+      "file": "alive.js",
+      "sourceSha": "9892881cd8ceac537c60e91486206ee5e6f6f0bd",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "anime",
+      "file": "anime.js",
+      "sourceSha": "31fd558bb7adc15392e29494a5b0c8cd18066a33",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "antibadword",
+      "file": "antibadword.js",
+      "sourceSha": "2fac53b06bd929d64ed7f3d3c56b3a97c2066b4f",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "antibot",
+      "file": "antibot.js",
+      "sourceSha": "2edce4b19a6ffb660d007d86671edb72226065b6",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "anticall",
+      "file": "anticall.js",
+      "sourceSha": "ce3c966dd3acd3aa0707e12d66ee1f1de62d0d17",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "antidelete",
+      "file": "antidelete.js",
+      "sourceSha": "3837e2113ad6ff1ff99ce9264dca764488b1d260",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "antilink",
+      "file": "antilink.js",
+      "sourceSha": "ead793ef979ba57b1be38a7279964a0148a63d84",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "antitag",
+      "file": "antitag.js",
+      "sourceSha": "e8174c78deb2f0ea96ddd87e1f02b5c429fe37fb",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "attp",
+      "file": "attp.js",
+      "sourceSha": "13ac2e65b284fbc34d001bfd81956c3a7c429d11",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "autoread",
+      "file": "autoread.js",
+      "sourceSha": "b78e42be5b2ce645bfb8b2d5b70416c5cc552583",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "autostatus",
+      "file": "autostatus.js",
+      "sourceSha": "9a0b3bfd09a09cdabe67adfb4292b559790c54ac",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "autotyping",
+      "file": "autotyping.js",
+      "sourceSha": "42c0bbae6e5b73bf7e1f3fa2d3d51f167564cc05",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "ban",
+      "file": "ban.js",
+      "sourceSha": "c13cb84416dd29027e4b5489dfc3f2063dcb108a",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "character",
+      "file": "character.js",
+      "sourceSha": "904947677eabe4af0dde5ca801c3a94b96ef0572",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "chatbot",
+      "file": "chatbot.js",
+      "sourceSha": "8e8a826f8b1d18eb80f92518fc6d47a3903abce6",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "clear",
+      "file": "clear.js",
+      "sourceSha": "73d662e328db6944f5a57bec11cb7775a5722d9c",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "clearsession",
+      "file": "clearsession.js",
+      "sourceSha": "6c777fe93d7bd2491568dd6737450fc02bb932f4",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "cleartmp",
+      "file": "cleartmp.js",
+      "sourceSha": "ad2d8594a4092b20b469b2030b296b16ed8c0826",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "compliment",
+      "file": "compliment.js",
+      "sourceSha": "0fe6ef737888b9bd373bf766ba08310dd6abb5fe",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "dare",
+      "file": "dare.js",
+      "sourceSha": "552f5c722fe982c9788a05ef308b52e953cd2978",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "delete",
+      "file": "delete.js",
+      "sourceSha": "2bf38b8361274fd0b1677fbb07a1fadac30dd62a",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "demote",
+      "file": "demote.js",
+      "sourceSha": "6a9a944bc5bb8dedf5183854a2e6aa1eebccc3d6",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "eightball",
+      "file": "eightball.js",
+      "sourceSha": "a73272ee0f2744916cad3409ba201abd18e719c9",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "emojimix",
+      "file": "emojimix.js",
+      "sourceSha": "cc13e4caafee733a2a4fad04b3bbe76c1d6d9921",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "facebook",
+      "file": "facebook.js",
+      "sourceSha": "bff23c559ffb77c6dff7ad96d913280aa563ec5c",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "fact",
+      "file": "fact.js",
+      "sourceSha": "35c40e17db1f42015941ff23185558d7ba3e9c4e",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "flirt",
+      "file": "flirt.js",
+      "sourceSha": "61de22a0f65a481a240ea4288d4f1705cbf6ecb0",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "gif",
+      "file": "gif.js",
+      "sourceSha": "b7083b40b069d3fb04f9c89861dda588f005e35e",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "github",
+      "file": "github.js",
+      "sourceSha": "770f557b67ced72e0939f6782a841faa12fb910c",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "goodbye",
+      "file": "goodbye.js",
+      "sourceSha": "a07fa01aea64b497bfdbb688a545d3c650d87f8d",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "goodnight",
+      "file": "goodnight.js",
+      "sourceSha": "10554dc409186ab7f0bf5be9e4be10c68c6c9f3c",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "groupinfo",
+      "file": "groupinfo.js",
+      "sourceSha": "0be26badcb0d0f82587d993056d502c632633453",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "groupmanage",
+      "file": "groupmanage.js",
+      "sourceSha": "9d207983a3909a0076d2e793c48cd63b36e1819f",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "groupstatus",
+      "file": "groupstatus.js",
+      "sourceSha": "63e6248e06798b6d439f5443d20336be9e09fa2e",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "hangman",
+      "file": "hangman.js",
+      "sourceSha": "c50b3c87bc70d8e58d712d2b9d3d6a98fcc2379f",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "help",
+      "file": "help.js",
+      "sourceSha": "c26d4ffaf308ac23ed06b928dae495eaf86af4b9",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "hidetag",
+      "file": "hidetag.js",
+      "sourceSha": "cff51a08b387e3e5ed94e2f9d5ddb16893bd1f4a",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "igs",
+      "file": "igs.js",
+      "sourceSha": "de6d1093eab231273bfc4b964e623a99f0b7f840",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "imagine",
+      "file": "imagine.js",
+      "sourceSha": "db394a0e2b124635a99caf8e390ce20df3cbdd8c",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "img-blur",
+      "file": "img-blur.js",
+      "sourceSha": "03667af5a8875b42f6d375a9bd92b253e2935334",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "instagram",
+      "file": "instagram.js",
+      "sourceSha": "a343bbd2225b7ef898ee6c8e936680f5455d0e23",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "insult",
+      "file": "insult.js",
+      "sourceSha": "8ddf2e4cd97fb08ae04a7237bb4c03267b7f15df",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "joke",
+      "file": "joke.js",
+      "sourceSha": "a4729f0a28e4165b5a3e648f741f029e99a1cc1c",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "kick",
+      "file": "kick.js",
+      "sourceSha": "90c45caac0ea9b9ca8af3dabb73a8568b51d6eb5",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "lyrics",
+      "file": "lyrics.js",
+      "sourceSha": "cd3ed3182dbfcf8c5da3dd6e6258d581acf3a463",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "meme",
+      "file": "meme.js",
+      "sourceSha": "04a76b431792237ba30d618f8b592723d8b03e76",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "mention",
+      "file": "mention.js",
+      "sourceSha": "07856cf07494189f5ef597930f616a7a05673a5e",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "misc",
+      "file": "misc.js",
+      "sourceSha": "2005b2e7a788232130901c085c219fd4dae0ebcd",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "mute",
+      "file": "mute.js",
+      "sourceSha": "d999d825b2b9b1777d22cac4089b09be5ed64531",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "news",
+      "file": "news.js",
+      "sourceSha": "3864c388bac53d3a6eb14ebc665d2ea7a9c58558",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "owner",
+      "file": "owner.js",
+      "sourceSha": "eec6da1a5e702cc8eb8838b93ce9fe8997b00b1e",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "pair",
+      "file": "pair.js",
+      "sourceSha": "cc38bc0cd82865d87aada60cc490b5a51087140c",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "pies",
+      "file": "pies.js",
+      "sourceSha": "2cb3ee13153fd3613121002c52a8925e05bdffcc",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "ping",
+      "file": "ping.js",
+      "sourceSha": "34447cdc6473c0231d136073f1a78dfac14e7dce",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "play",
+      "file": "play.js",
+      "sourceSha": "e9a9964a6a3e854b1ce66c149de889f24a1ec441",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "pmblocker",
+      "file": "pmblocker.js",
+      "sourceSha": "9c3a2b067ae0df6afd4bc6566266cf610569f7ce",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "promote",
+      "file": "promote.js",
+      "sourceSha": "7458de8dba285347ed62e93a9161c0c83671bf91",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "quote",
+      "file": "quote.js",
+      "sourceSha": "d0577b81fa25a2ff330a617aedb101c8a0bbac7f",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "remini",
+      "file": "remini.js",
+      "sourceSha": "254ea9a34924884c46e2ad478a54a42c16e86624",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "removebg",
+      "file": "removebg.js",
+      "sourceSha": "c6e5fe16705fe2583231a3e8a27e4c451a2c6a4e",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "resetlink",
+      "file": "resetlink.js",
+      "sourceSha": "397789c5e0d1cb9022ecd7f04f18ccbe183ff542",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "roseday",
+      "file": "roseday.js",
+      "sourceSha": "4f377b0077148c3d1777a8f3a6619aa7192cedb6",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "savestatus",
+      "file": "savestatus.js",
+      "sourceSha": "732e95378308516a1cf70e277e7d684b9ee0ec4c",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "setpp",
+      "file": "setpp.js",
+      "sourceSha": "3d7d8b192902e402c76a63d48a0d8059e58d9d40",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "settings",
+      "file": "settings.js",
+      "sourceSha": "0513ca1ed305fb469961533b9bf8be2021cd1073",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "shayari",
+      "file": "shayari.js",
+      "sourceSha": "5bc289a1c67bafe0a6706f23a4e3b596067cc4e9",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "ship",
+      "file": "ship.js",
+      "sourceSha": "d7bb6479b7ed7086d833fcd8d9aa03437dd2fe8e",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "simage",
+      "file": "simage.js",
+      "sourceSha": "eafb64727eaad7bbfcea548f52cb9528a27f3de1",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "simp",
+      "file": "simp.js",
+      "sourceSha": "23c3fb03670487c5e282ddd815e03474e48c21bb",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "song",
+      "file": "song.js",
+      "sourceSha": "5f4982bf76f79403525217e57490b1c98b41060a",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "sora",
+      "file": "sora.js",
+      "sourceSha": "43aa606afacd22d1f2da928e1450834315f49981",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "spotify",
+      "file": "spotify.js",
+      "sourceSha": "8a741c92631599dbc6bf9296787f8cdd3a017ba7",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "ss",
+      "file": "ss.js",
+      "sourceSha": "48c14784679fb20f49cd62707caab658809fbdd1",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "staff",
+      "file": "staff.js",
+      "sourceSha": "df1093cc9ce58931ca2bd6234cfe6956e0db9691",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "sticker-alt",
+      "file": "sticker-alt.js",
+      "sourceSha": "23d13192778eb094cf649ff5d17c489378acc050",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "sticker",
+      "file": "sticker.js",
+      "sourceSha": "6f3e20bf2c04feb5d026c339849911853154600e",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "stickercrop",
+      "file": "stickercrop.js",
+      "sourceSha": "7ecdc16560625f185466b634790ef4b1a69aea75",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "stickertelegram",
+      "file": "stickertelegram.js",
+      "sourceSha": "e103031e43458d35dba900bfb895e02a5d75da3a",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "stupid",
+      "file": "stupid.js",
+      "sourceSha": "0d1ff831d9462d7ef593d8e4ac2323974c7ed08c",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "sudo",
+      "file": "sudo.js",
+      "sourceSha": "2b967479a6cf892beb3fc7343a3b30c4dfa8fc82",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "tag",
+      "file": "tag.js",
+      "sourceSha": "c10878e85ee2588d9e634862191e3c73e124bc51",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "tagall",
+      "file": "tagall.js",
+      "sourceSha": "1a91b2c3f99d67b9a08b2ebfa58c414a3e668f7f",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "tagnotadmin",
+      "file": "tagnotadmin.js",
+      "sourceSha": "70c6455c42a22671fd2c3f0ee4b5fb6df06e25b9",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "take",
+      "file": "take.js",
+      "sourceSha": "166560c7f0bb0c68e28e204cbca3ec811759f83d",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "textmaker",
+      "file": "textmaker.js",
+      "sourceSha": "bdd30be100664ba8a4c40ec3f1e2928962db14c8",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "tictactoe",
+      "file": "tictactoe.js",
+      "sourceSha": "2fef48373c70eaffb090c4acafc94b67d882c90d",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "tiktok",
+      "file": "tiktok.js",
+      "sourceSha": "c397d28a0b660d45cf73fc65e6031da96d961783",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "topmembers",
+      "file": "topmembers.js",
+      "sourceSha": "57dd1c12d56e2e05c26884a4c22d9f77ac905aa2",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "translate",
+      "file": "translate.js",
+      "sourceSha": "42927f81dc2dff8267f7cc9a8121326b565955e5",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "trivia",
+      "file": "trivia.js",
+      "sourceSha": "5cb4f19032f690fdbf7cd63a69c359f39823931c",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "truth",
+      "file": "truth.js",
+      "sourceSha": "3667a55f0afe6262ada71f42bab2a755c5ce1f7d",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "tts",
+      "file": "tts.js",
+      "sourceSha": "46cef4fbaae7463798ef193798c79a00a640ccd6",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "twitter",
+      "file": "twitter.js",
+      "sourceSha": "6178e1c6ce1bf8a2ce567156c7f82e9ce97b5a20",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "unban",
+      "file": "unban.js",
+      "sourceSha": "2a4a38b71b18ae97e94237e2f9c92d1bf327696a",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "unmute",
+      "file": "unmute.js",
+      "sourceSha": "cc818ca8aad772b570d15d066b68d98ec94b0524",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "update",
+      "file": "update.js",
+      "sourceSha": "3d2496552141b6471233c0d38acad7c2414f279d",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "url",
+      "file": "url.js",
+      "sourceSha": "3a5de8bbb5ab42e19092efa2b409e35cd7c5b145",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "video",
+      "file": "video.js",
+      "sourceSha": "51cbed0bf997e4a4f7252b65d4cdea3cef865a39",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "viewonce",
+      "file": "viewonce.js",
+      "sourceSha": "99eedb25ef4a793e8e56ad1f310d9c642d1a7e90",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "vv2",
+      "file": "vv2.js",
+      "sourceSha": "8b4724bc4973f30278e330a12f3088b0e085c3b1",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "warn",
+      "file": "warn.js",
+      "sourceSha": "9df54de7858e00c2fbd95e46bba07f3b7fb929f2",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "warnings",
+      "file": "warnings.js",
+      "sourceSha": "5b16bc51e45804b9253179c5c514b72fef782e48",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "wasted",
+      "file": "wasted.js",
+      "sourceSha": "14ee3e9f649d420d5f1edecccbdd7fe2ff261adb",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "weather",
+      "file": "weather.js",
+      "sourceSha": "3ff7ee88d465ce33ff7aa5f3922a0d1399b085a2",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    },
+    {
+      "name": "welcome",
+      "file": "welcome.js",
+      "sourceSha": "f22a59edc3efbd8fada951b6ace0dfa5299ce5ef",
+      "platform": "whatsapp",
+      "enabled": false,
+      "status": "awaiting-adapter-and-security-review"
+    }
+  ]
+}

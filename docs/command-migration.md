@@ -1,22 +1,22 @@
-# NOVARA command migration
+# Knightbot-MD command migration
 
-## Shared command contract
-New cross-platform commands are registered in `src/core/command-registry.js`. A command receives a context object and returns a text response or performs a platform-specific action through the context.
+The pinned source revision contains exactly 106 JavaScript command files. They have been copied into `src/legacy/knightbot/commands` and indexed in `src/legacy/knightbot/manifest.json`.
 
-## Current shared commands
-- `.ping` / `.p`
-- `.alive` / `.bot`
-- `.help` / `.menu`
+## Migration states
+- `preserved`: source file is present in NOVARA.
+- `awaiting-adapter-and-security-review`: default status for imported commands.
+- `adapted`: rewritten to NOVARA's shared command contract.
+- `tested`: unit/integration tests pass.
+- `enabled`: approved for runtime use.
 
-These commands are available to both WhatsApp and Discord through separate adapters.
+Imported modules are deliberately not auto-required. The old project depended on globals, settings/config files, data stores, API wrappers and a broad dependency set. Blind loading could expose credentials or break the new process.
 
-## Legacy Knightbot-MD commands
-The 106 original JavaScript command files are preserved in the pinned `legacy/knightbot` submodule. They are not dynamically loaded yet. Each command must be reviewed for:
-- module imports and package dependencies;
-- owner/admin authorization;
-- API keys or embedded credentials;
-- file-system paths and session handling;
-- Baileys-specific message assumptions;
-- compatibility with the current WhatsApp and Discord command contexts.
+## Batch order
+1. Utilities and informational commands.
+2. Games and text responses.
+3. Media and social download commands, after reviewing API terms and providers.
+4. Moderation and group-management commands, with strict owner/admin checks.
+5. Status, automation and privacy-sensitive commands.
+6. AI commands through a provider adapter with environment-based secrets.
 
-Migrate commands in tested batches. WhatsApp-only features should remain behind the WhatsApp adapter; Discord equivalents should be implemented natively where appropriate.
+Every migrated command must have a NOVARA context adapter, input validation, permission policy, rate limits where relevant, tests and documentation. Discord equivalents should use Discord-native APIs; WhatsApp-only operations remain WhatsApp-only.

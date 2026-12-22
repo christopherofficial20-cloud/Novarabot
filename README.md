@@ -1,23 +1,23 @@
-# NOVARA
+# NOVARA Bot
 
-Unified WhatsApp and Discord automation platform.
+NOVARA is a unified WhatsApp + Discord bot with a shared command registry and platform-specific adapters.
 
-## Current foundation
-- WhatsApp Multi-Device connection via Baileys
-- Discord bot connection via discord.js
-- Independent platform start commands
-- Environment-based secrets (no credentials committed)
-- Legacy migration plan for all 106 Knightbot-MD command files
+## Requirements
+- Node.js 20+
+- WhatsApp account for Baileys pairing
+- Discord application + bot token (enable **Message Content Intent** in the Developer Portal for prefix commands)
 
 ## Setup
-1. Use Node.js 20 or newer.
-2. Copy `.env.example` to `.env`.
-3. Fill in the platform credentials you intend to use.
-4. Run `npm install`.
-5. Run `npm start` for both enabled platforms, or `npm run start:whatsapp` / `npm run start:discord`.
+1. Clone the repository.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env` and set the platform credentials.
+4. Start both platforms with `npm start`, or one platform with `npm run start:whatsapp` / `npm run start:discord`.
+5. Run `npm test` and `npm run check` before deployment.
 
-## Security
-Never commit `.env`, WhatsApp sessions, Discord tokens, or provider API keys. Store production secrets in Railway/Render environment variables.
+The default command prefix is `.`. Example: `.help`, `.ping`, `.about`.
 
-## Migration
-See [docs/migration-plan.md](docs/migration-plan.md). The original Knightbot-MD repository remains unchanged as the recovery source.
+## Deployment
+Use separate Railway or Render services for WhatsApp and Discord when possible. Configure the same GitHub repository but set `PLATFORMS=whatsapp` for one service and `PLATFORMS=discord` for the other. Store tokens and session data only in the host's secret/environment-variable manager. Use a persistent volume for `WHATSAPP_SESSION_DIR`; ephemeral storage can cause repeated pairing.
+
+## Legacy migration
+All 106 Knightbot-MD command files are included under `src/legacy/knightbot/commands`. They are quarantined as migration inputs and are not loaded automatically. See `src/legacy/knightbot/README.md` and `docs/command-migration.md`.

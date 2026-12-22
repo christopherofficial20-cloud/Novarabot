@@ -1,46 +1,30 @@
-const startedAt = Date.now();
+"use strict";
 const commands = new Map();
 
-function register(command) {
-  if (!command?.name || typeof command.execute !== "function") {
-    throw new TypeError("A command requires a name and execute function.");
+function registerCommand(command) {
+  if (!command || !/^[a-z0-9_-]+$/i.test(command.name || "") || typeof command.execute !== "function") {
+    throw new TypeError("Invalid NOVARA command definition.");
   }
-  commands.set(command.name.toLowerCase(), command);
-  for (const alias of command.aliases || []) commands.set(alias.toLowerCase(), command);
+  const normalized = { aliases:[], platforms:["whatsapp","discord"], permission:"user", enabled:true, ...command };
+  for (const key of [normalized.name, ...normalized.aliases]) {
+    const alias = String(key).toLowerCase();
+    if (commands.has(alias)) throw new Error("Duplicate command or alias: " + alias);
+    commands.set(alias, normalized);
+  }
+  return normalized;
 }
 
-register({
-  name: "ping",
-  aliases: ["p"],
-  description: "Check whether NOVARA is responding.",
-  async execute() {
-    return \`Pong! NOVARA is online.\nUptime: \${Math.floor(process.uptime())}s\`;
-  }
-});
-
-register({
-  name: "alive",
-  aliases: ["bot"],
-  description: "Show NOVARA status.",
-  async execute() {
-    return \`🤖 NOVARA is active.\nPlatform services are running.\nUptime: \${Math.floor(process.uptime())}s\`;
-  }
-});
-
-register({
-  name: "help",
-  aliases: ["menu"],
-  description: "Show available commands.",
-  async execute() {
-    const unique = [...new Set(commands.values())];
-    return \`🤖 NOVARA COMMANDS\n\n\${unique.map(c => \`• \${c.name} — \${c.description}\`).join("\n")}\n\nMore legacy commands are being reviewed and migrated.\`;
-  }
-});
+function getCommands({ platform, enabledOnly = true } = {}) {
+  return [...new Set(commands.values())].filter(command =>
+    (!enabledOnly || command.enabled) && (!platform || command.platforms.includes(platform))
+  );
+}
 
 async function executeCommand(name, context) {
   const command = commands.get(String(name || "").toLowerCase());
-  if (!command) return null;
+  if (!command || !command.enabled || !command.platforms.includes(context.platform)) return null;
+  if (command.permission === "owner" && !context.isOwner) return "⛔ Se sèlman owner NOVARA ki ka itilize command sa a.";
+  if (command.permission === "admin" && !context.isAdmin) return "⛔ Se sèlman admin ki ka itilize command sa a.";
   return command.execute(context);
 }
-
-module.exports = { register, executeCommand, startedAt };
+module.exports = { registerCommand, getCommands, executeCommand };

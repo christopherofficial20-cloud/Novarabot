@@ -1,24 +1,26 @@
 {
   "name": "novara-bot",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "NOVARA unified WhatsApp and Discord automation platform",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "start:whatsapp": "node src/index.js whatsapp",
-    "start:discord": "node src/index.js discord",
-    "check": "node --check src/index.js && node --check src/whatsapp.js && node --check src/discord.js && node --check src/core/command-registry.js && node --check src/platforms/whatsapp/command-handler.js && node --check src/platforms/discord/command-handler.js",
-    "test": "npm run check"
+    "start:whatsapp": "PLATFORMS=whatsapp node src/index.js",
+    "start:discord": "PLATFORMS=discord node src/index.js",
+    "check": "node scripts/check-syntax.js",
+    "test": "node --test",
+    "test:all": "npm run check && npm test"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "@whiskeysockets/baileys": "^7.2.4",
     "discord.js": "^14.21.0",
     "dotenv": "^16.4.7",
     "pino": "^9.6.0",
     "qrcode-terminal": "^0.12.0"
-  }
+  },
+  "devDependencies": {}
 }
