@@ -1,22 +1,19 @@
 # Knightbot-MD command migration
 
-The pinned source revision contains exactly 106 JavaScript command files. They have been copied into `src/legacy/knightbot/commands` and indexed in `src/legacy/knightbot/manifest.json`.
+The pinned source revision contains exactly 106 JavaScript command files. All 106 source files are copied into `src/legacy/knightbot/commands` and indexed in `src/legacy/knightbot/manifest.json`.
+
+## Current status
+- **106/106 preserved** in NOVARA.
+- **4/106 basic native equivalents active:** `.ping`, `.alive`, `.help`, and `.groupinfo`.
+- **102/106 awaiting adaptation and security review.**
+- The imported legacy modules are not auto-required or executed.
+
+## Why legacy files are isolated
+The old project relies on globals, `main.js`, `settings.js`, `config.js`, helper libraries, local data stores and external API wrappers. Loading them blindly could expose credentials or break the new process. The original public repository also contained hard-coded API credentials in its config file; that file was deliberately not copied. Rotate any credentials that were active.
 
 ## Migration states
-- `preserved`: source file is present in NOVARA.
-- `awaiting-adapter-and-security-review`: default status for imported commands.
-- `adapted`: rewritten to NOVARA's shared command contract.
-- `tested`: unit/integration tests pass.
-- `enabled`: approved for runtime use.
-
-Imported modules are deliberately not auto-required. The old project depended on globals, settings/config files, data stores, API wrappers and a broad dependency set. Blind loading could expose credentials or break the new process.
-
-## Batch order
-1. Utilities and informational commands.
-2. Games and text responses.
-3. Media and social download commands, after reviewing API terms and providers.
-4. Moderation and group-management commands, with strict owner/admin checks.
-5. Status, automation and privacy-sensitive commands.
-6. AI commands through a provider adapter with environment-based secrets.
+- `reimplemented-native-basic`: a minimal NOVARA-native equivalent exists; legacy source remains quarantined.
+- `awaiting-adapter-and-security-review`: preserved source only; not active.
+- Future states: `adapted`, `tested`, then `enabled`.
 
 Every migrated command must have a NOVARA context adapter, input validation, permission policy, rate limits where relevant, tests and documentation. Discord equivalents should use Discord-native APIs; WhatsApp-only operations remain WhatsApp-only.

@@ -16,8 +16,9 @@
       "file": "alive.js",
       "sourceSha": "9892881cd8ceac537c60e91486206ee5e6f6f0bd",
       "platform": "whatsapp",
-      "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "enabled": true,
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy module remains quarantined."
     },
     {
       "name": "anime",
@@ -264,8 +265,9 @@
       "file": "groupinfo.js",
       "sourceSha": "0be26badcb0d0f82587d993056d502c632633453",
       "platform": "whatsapp",
-      "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "enabled": true,
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy module remains quarantined."
     },
     {
       "name": "groupmanage",
@@ -296,8 +298,9 @@
       "file": "help.js",
       "sourceSha": "c26d4ffaf308ac23ed06b928dae495eaf86af4b9",
       "platform": "whatsapp",
-      "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "enabled": true,
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy module remains quarantined."
     },
     {
       "name": "hidetag",
@@ -440,8 +443,9 @@
       "file": "ping.js",
       "sourceSha": "34447cdc6473c0231d136073f1a78dfac14e7dce",
       "platform": "whatsapp",
-      "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "enabled": true,
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy module remains quarantined."
     },
     {
       "name": "play",
