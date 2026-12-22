@@ -6,7 +6,7 @@ NOVARA is a modular WhatsApp + Discord automation ecosystem with an administrati
 
 ## Architecture
 - `apps/api`: Fastify API and health endpoint
-- `apps/whatsapp`: Baileys WhatsApp engine (adapter implementation pending)
+- `apps/whatsapp`: Baileys engine with protected QR/pairing-code control API
 - `apps/discord`: Discord.js control plane (implementation pending)
 - `apps/dashboard`: administration UI (implementation pending)
 - `packages/commands`: command registry and legacy migration inventory
@@ -25,4 +25,4 @@ Never commit `.env`, WhatsApp session files, QR/pairing codes, Discord tokens, A
 All original Knightbot-MD commands are intended to be preserved and migrated into isolated NOVARA command plugins. Each command must pass compatibility and security tests before it is marked supported. See `packages/commands/legacy-inventory.json`.
 
 ## Status
-Foundation scaffold only. WhatsApp, Discord, database migrations, dashboard and legacy command adapters are not yet implemented or production-ready.
+Foundation + first WhatsApp authentication phase. WhatsApp QR/pairing control is implemented but not yet runtime-tested; Discord controls, database migrations, dashboard and legacy command adapters remain pending. Not production-ready.
