@@ -2,6 +2,7 @@
 const { registerCommand } = require("../../core/command-registry");
 const hangmanGames = new Map();
 const ticGames = new Map();
+const triviaGames = new Map();
 const triviaQuestions = [
  {q:"Ki planèt ki pi pre Solèy la?",a:["mèki","mercury"]},
  {q:"Konbyen kontinan ki genyen sou Latè?",a:["7","sèt"]},
@@ -17,9 +18,17 @@ function key(ctx) { return String(ctx.chatId || ctx.guild?.id || ctx.senderId ||
 function registerGameCommands() {
   registerCommand({ name:"trivia", aliases:["quiz"], description:"Jwe yon kesyon kilti jeneral.", execute:ctx => {
     const item = triviaQuestions[Math.floor(Math.random()*triviaQuestions.length)];
-    return "🧠 TRIVIA: "+item.q+"\nReponn ak .answer repons ou.";
+    triviaGames.set(key(ctx), item);
+    return "🧠 TRIVIA: "+item.q+"\\nReponn ak .answer repons ou."; 
   }});
-  registerCommand({ name:"answer", description:"Reponn yon kesyon trivia.", execute:ctx => "Mwen bezwen yon kesyon trivia aktif pou verifye repons sa a. Relanse .trivia pou yon nouvo kesyon." });
+  registerCommand({ name:"answer", description:"Reponn yon kesyon trivia.", execute:ctx => {
+    const item=triviaGames.get(key(ctx));
+    if (!item) return "Pa gen kesyon aktif. Kòmanse ak .trivia."; 
+    const answer=ctx.args.join(" ").trim().toLowerCase();
+    if (!answer) return "Itilizasyon: .answer repons_ou";
+    if (item.a.includes(answer)) { triviaGames.delete(key(ctx)); return "🎉 Bon repons! Ou genyen."; }
+    return "❌ Se pa bon repons lan. Eseye ankò oswa relanse .trivia."; 
+  }});
   registerCommand({ name:"hangman", description:"Kòmanse oswa kontinye jwèt Hangman.", execute:ctx => {
     const id=key(ctx); let game=hangmanGames.get(id);
     if (!game || !ctx.args[0]) { const word=words[Math.floor(Math.random()*words.length)]; game={word,guessed:new Set(),tries:6}; hangmanGames.set(id,game); }
