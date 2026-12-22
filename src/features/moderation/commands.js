@@ -22,7 +22,7 @@ async function whatsappGroup(ctx) {
   if (!groupOnly(ctx) || ctx.platform !== "whatsapp") throw new Error("WhatsApp group only.");
   const meta = await ctx.sock.groupMetadata(ctx.chatId);
   const botId = String(ctx.sock.user?.id || "").split(":")[0];
-  const botAdmin = (meta.participants || []).some(p => p.admin && [p.id, p.jid, p.phoneNumber].some(v => String(v || "").split(":")[0].startsWith(botId)));
+  const botAdmin = Boolean(botId) && (meta.participants || []).some(p => p.admin && [p.id, p.jid, p.phoneNumber].some(v => String(v || "").split(":")[0] === botId));
   if (!botAdmin) throw new Error("NOVARA dwe admin gwoup la anvan.");
   return meta;
 }
