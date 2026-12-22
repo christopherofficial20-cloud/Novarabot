@@ -58,5 +58,26 @@ function registerCommunityCommands() {
     "Mwen pa an reta, mwen jis sou lè pa m."
   ])});
   registerCommand({ name:"wasted", description:"A playful meme-style reaction.", execute:() => "💥 WASTED! Eseye ankò — NOVARA kwè nan dezyèm chans."});
+  registerCommand({ name:"goodbye", description:"Send a friendly goodbye.", execute:() => "N a wè pita! 👋 Pran swen tèt ou, epi retounen nenpòt lè."});
+  registerCommand({ name:"owner", description:"Show the configured bot owner contact.", execute:() => {
+    const owner = process.env.BOT_OWNER_NAME || "NOVARA Team";
+    const contact = process.env.BOT_OWNER_CONTACT;
+    return "👑 Pwopriyetè: " + owner + (contact ? "\\nKontak: " + contact : "\\nKontak administratè a poko konfigire.");
+  }});
+  registerCommand({ name:"character", description:"Get a playful personality score.", execute:() => {
+    const score = Math.floor(Math.random() * 101);
+    const label = score > 80 ? "Enèji prensipal!" : score > 55 ? "Bon karaktè!" : score > 30 ? "Misterye!" : "Ou gen sipriz!";
+    return "🎭 Nòt karaktè ou: " + score + "/100\\n" + label;
+  }});
+  registerCommand({ name:"simp", description:"A light-hearted, harmless simp meter.", execute:() => {
+    const score = Math.floor(Math.random() * 101);
+    return "💗 Simp meter: " + score + "%\\nSe yon jwèt sèlman — pa pran nòt la oserye.";
+  }});
+  registerCommand({ name:"ship", description:"Calculate a playful compatibility score for two mentioned people.", execute:ctx => {
+    const names = ctx.mentionedJids || [];
+    if (names.length < 2) return "Tag de moun pou .ship @moun1 @moun2.";
+    const score = Math.floor(Math.random() * 101);
+    return "💞 NOVARA Match: " + score + "%\\nSa se yon rezilta amizman sèlman.";
+  }});
 }
 module.exports = { registerCommunityCommands };
