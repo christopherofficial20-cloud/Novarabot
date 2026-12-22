@@ -16,9 +16,10 @@
       "file": "alive.js",
       "sourceSha": "9892881cd8ceac537c60e91486206ee5e6f6f0bd",
       "platform": "whatsapp",
-      "enabled": true,
+      "enabled": false,
       "status": "reimplemented-native-basic",
-      "notes": "NOVARA-native equivalent is active; legacy module remains quarantined."
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "anime",
@@ -162,7 +163,9 @@
       "sourceSha": "0fe6ef737888b9bd373bf766ba08310dd6abb5fe",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "dare",
@@ -170,7 +173,9 @@
       "sourceSha": "552f5c722fe982c9788a05ef308b52e953cd2978",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "delete",
@@ -194,7 +199,9 @@
       "sourceSha": "a73272ee0f2744916cad3409ba201abd18e719c9",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "emojimix",
@@ -218,7 +225,9 @@
       "sourceSha": "35c40e17db1f42015941ff23185558d7ba3e9c4e",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "flirt",
@@ -226,7 +235,9 @@
       "sourceSha": "61de22a0f65a481a240ea4288d4f1705cbf6ecb0",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "gif",
@@ -258,16 +269,19 @@
       "sourceSha": "10554dc409186ab7f0bf5be9e4be10c68c6c9f3c",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "groupinfo",
       "file": "groupinfo.js",
       "sourceSha": "0be26badcb0d0f82587d993056d502c632633453",
       "platform": "whatsapp",
-      "enabled": true,
+      "enabled": false,
       "status": "reimplemented-native-basic",
-      "notes": "NOVARA-native equivalent is active; legacy module remains quarantined."
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "groupmanage",
@@ -298,9 +312,10 @@
       "file": "help.js",
       "sourceSha": "c26d4ffaf308ac23ed06b928dae495eaf86af4b9",
       "platform": "whatsapp",
-      "enabled": true,
+      "enabled": false,
       "status": "reimplemented-native-basic",
-      "notes": "NOVARA-native equivalent is active; legacy module remains quarantined."
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "hidetag",
@@ -348,7 +363,9 @@
       "sourceSha": "8ddf2e4cd97fb08ae04a7237bb4c03267b7f15df",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "joke",
@@ -356,7 +373,9 @@
       "sourceSha": "a4729f0a28e4165b5a3e648f741f029e99a1cc1c",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "kick",
@@ -443,9 +462,10 @@
       "file": "ping.js",
       "sourceSha": "34447cdc6473c0231d136073f1a78dfac14e7dce",
       "platform": "whatsapp",
-      "enabled": true,
+      "enabled": false,
       "status": "reimplemented-native-basic",
-      "notes": "NOVARA-native equivalent is active; legacy module remains quarantined."
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "play",
@@ -477,7 +497,9 @@
       "sourceSha": "d0577b81fa25a2ff330a617aedb101c8a0bbac7f",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "remini",
@@ -509,7 +531,9 @@
       "sourceSha": "4f377b0077148c3d1777a8f3a6619aa7192cedb6",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "savestatus",
@@ -541,7 +565,9 @@
       "sourceSha": "5bc289a1c67bafe0a6706f23a4e3b596067cc4e9",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "ship",
@@ -645,7 +671,9 @@
       "sourceSha": "0d1ff831d9462d7ef593d8e4ac2323974c7ed08c",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "sudo",
@@ -741,7 +769,9 @@
       "sourceSha": "3667a55f0afe6262ada71f42bab2a755c5ce1f7d",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "tts",
@@ -837,7 +867,9 @@
       "sourceSha": "14ee3e9f649d420d5f1edecccbdd7fe2ff261adb",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "nativeEquivalent": true
     },
     {
       "name": "weather",
