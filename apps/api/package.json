@@ -1,0 +1,5 @@
+{
+  "name": "@novara/api",
+  "private": true,
+  "type": "module"
+}
