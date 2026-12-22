@@ -5,7 +5,7 @@ async function handleDiscordMessage(message) {
   const prefix = process.env.BOT_PREFIX || ".";
   if (!message.content.startsWith(prefix)) return;
 
-  const [name, ...args] = message.content.slice(prefix.length).trim().split(/\\s+/);
+  const [name, ...args] = message.content.slice(prefix.length).trim().split(/\s+/);
   if (!name) return;
 
   try {
