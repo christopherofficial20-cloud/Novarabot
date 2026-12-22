@@ -28,7 +28,7 @@ async function body(req) {
   return raw ? JSON.parse(raw) : {};
 }
 function startWhatsAppSessionApi() {
-  const port=Number(process.env.WHATSAPP_API_PORT || 3001);
+  const port=Number(process.env.PORT || process.env.WHATSAPP_API_PORT || 3001);
   const server=http.createServer(async(req,res)=>{
     try {
       if(req.method==="GET" && (req.url==="/" || req.url==="/dashboard")) {
