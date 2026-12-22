@@ -1,5 +1,4 @@
 const startedAt = Date.now();
-
 const commands = new Map();
 
 function register(command) {
@@ -15,7 +14,7 @@ register({
   aliases: ["p"],
   description: "Check whether NOVARA is responding.",
   async execute() {
-    return `Pong! NOVARA is online.\\nUptime: ${Math.floor(process.uptime())}s`;
+    return \`Pong! NOVARA is online.\nUptime: \${Math.floor(process.uptime())}s\`;
   }
 });
 
@@ -24,7 +23,7 @@ register({
   aliases: ["bot"],
   description: "Show NOVARA status.",
   async execute() {
-    return `🤖 NOVARA is active.\\nPlatform services are running.\\nUptime: ${Math.floor(process.uptime())}s`;
+    return \`🤖 NOVARA is active.\nPlatform services are running.\nUptime: \${Math.floor(process.uptime())}s\`;
   }
 });
 
@@ -34,7 +33,7 @@ register({
   description: "Show available commands.",
   async execute() {
     const unique = [...new Set(commands.values())];
-    return `🤖 NOVARA COMMANDS\\n\\n${unique.map(c => `• ${c.name} — ${c.description}`).join("\\n")}\\n\\nMore legacy commands are being reviewed and migrated.`;
+    return \`🤖 NOVARA COMMANDS\n\n\${unique.map(c => \`• \${c.name} — \${c.description}\`).join("\n")}\n\nMore legacy commands are being reviewed and migrated.\`;
   }
 });
 
