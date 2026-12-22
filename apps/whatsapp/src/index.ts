@@ -28,6 +28,7 @@ let qrDataUrl: string | undefined;
 let qrExpiresAt = 0;
 let reconnectTimer: NodeJS.Timeout | undefined;
 let stopping = false;
+let manuallyPaused = false;
 let pairingInProgress = false;
 let lastPairingAt = 0;
 
@@ -39,7 +40,7 @@ function authorized(header?: string): boolean {
 }
 
 async function connect(): Promise<void> {
-  if (stopping) return;
+  if (stopping || manuallyPaused) return;
   status = "connecting";
   const socket = makeWASocket({
     auth: state,
@@ -65,7 +66,7 @@ async function connect(): Promise<void> {
       qrExpiresAt = 0;
       logger.info("NOVARA WhatsApp connected.");
     }
-    if (connection === "close" && !stopping) {
+    if (connection === "close" && !stopping && !manuallyPaused) {
       qrDataUrl = undefined;
       qrExpiresAt = 0;
       const code = (lastDisconnect?.error as { output?: { statusCode?: number } } | undefined)?.output?.statusCode;
@@ -87,6 +88,31 @@ control.addHook("preHandler", async (request, reply) => {
   if (!authorized(request.headers.authorization)) {
     return reply.code(401).send({ error: "unauthorized" });
   }
+});
+
+control.post("/internal/v1/whatsapp/start", async () => {
+  manuallyPaused = false;
+  if (status !== "open" && !reconnectTimer) void connect();
+  return { accepted: true, status };
+});
+
+control.post("/internal/v1/whatsapp/stop", async () => {
+  manuallyPaused = true;
+  if (reconnectTimer) clearTimeout(reconnectTimer);
+  reconnectTimer = undefined;
+  activeSocket?.end(undefined);
+  status = "close";
+  qrDataUrl = undefined;
+  qrExpiresAt = 0;
+  return { accepted: true, status };
+});
+
+control.post("/internal/v1/whatsapp/restart", async () => {
+  manuallyPaused = false;
+  if (reconnectTimer) clearTimeout(reconnectTimer);
+  reconnectTimer = setTimeout(() => void connect(), 1_000);
+  activeSocket?.end(undefined);
+  return { accepted: true, message: "WhatsApp engine restart requested." };
 });
 
 control.get("/internal/v1/whatsapp/status", async () => ({
