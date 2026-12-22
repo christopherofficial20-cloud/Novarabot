@@ -155,3 +155,10 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# NOVARA runtime secrets and sessions
+sessions/
+auth_info_baileys/
+.baileys_auth_info/
+.wwebjs_auth/
+.wwebjs_cache/
