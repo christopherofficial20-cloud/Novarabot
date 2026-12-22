@@ -11,7 +11,9 @@
     "dev:api": "tsx watch apps/api/src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start:api": "node dist/apps/api/src/server.js",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dev:whatsapp": "tsx watch apps/whatsapp/src/index.ts",
+    "dev:discord": "tsx watch apps/discord/src/index.ts"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -19,13 +21,17 @@
   "dependencies": {
     "@fastify/cors": "^10.0.0",
     "@fastify/helmet": "^12.0.0",
+    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "discord.js": "^14.19.3",
     "dotenv": "^16.4.7",
     "fastify": "^5.2.1",
     "pino": "^9.6.0",
+    "qrcode": "^1.5.4",
     "zod": "^3.24.2"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
+    "@types/qrcode": "^1.5.5",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3"
   }
