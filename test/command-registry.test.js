@@ -16,3 +16,13 @@ test("does not execute commands on unsupported platforms", async () => {
 test("lists enabled commands", () => {
   assert.ok(getCommands().some(command => command.name === "test-ping"));
 });
+
+test("admin-only commands are denied without administrator context", async () => {
+  registerCommand({ name:"test-admin-only", permission:"admin", execute:()=>"allowed" });
+  assert.match(await executeCommand("test-admin-only", { platform:"whatsapp", isAdmin:false }), /admin/i);
+});
+
+test("admin-only commands execute with administrator context", async () => {
+  registerCommand({ name:"test-admin-allowed", permission:"admin", execute:()=>"allowed" });
+  assert.equal(await executeCommand("test-admin-allowed", { platform:"whatsapp", isAdmin:true }), "allowed");
+});

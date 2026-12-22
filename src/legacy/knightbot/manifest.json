@@ -191,7 +191,9 @@
       "sourceSha": "6a9a944bc5bb8dedf5183854a2e6aa1eebccc3d6",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native command implemented with platform context and permission checks; legacy module remains quarantined."
     },
     {
       "name": "eightball",
@@ -297,7 +299,9 @@
       "sourceSha": "63e6248e06798b6d439f5443d20336be9e09fa2e",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native command implemented with platform context and permission checks; legacy module remains quarantined."
     },
     {
       "name": "hangman",
@@ -323,7 +327,9 @@
       "sourceSha": "cff51a08b387e3e5ed94e2f9d5ddb16893bd1f4a",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native command implemented with platform context and permission checks; legacy module remains quarantined."
     },
     {
       "name": "igs",
@@ -383,7 +389,9 @@
       "sourceSha": "90c45caac0ea9b9ca8af3dabb73a8568b51d6eb5",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native command implemented with platform context and permission checks; legacy module remains quarantined."
     },
     {
       "name": "lyrics",
@@ -423,7 +431,9 @@
       "sourceSha": "d999d825b2b9b1777d22cac4089b09be5ed64531",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native command implemented with platform context and permission checks; legacy module remains quarantined."
     },
     {
       "name": "news",
@@ -489,7 +499,9 @@
       "sourceSha": "7458de8dba285347ed62e93a9161c0c83671bf91",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native command implemented with platform context and permission checks; legacy module remains quarantined."
     },
     {
       "name": "quote",
@@ -523,7 +535,9 @@
       "sourceSha": "397789c5e0d1cb9022ecd7f04f18ccbe183ff542",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native command implemented with platform context and permission checks; legacy module remains quarantined."
     },
     {
       "name": "roseday",
@@ -697,7 +711,9 @@
       "sourceSha": "1a91b2c3f99d67b9a08b2ebfa58c414a3e668f7f",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native command implemented with platform context and permission checks; legacy module remains quarantined."
     },
     {
       "name": "tagnotadmin",
@@ -803,7 +819,9 @@
       "sourceSha": "cc818ca8aad772b570d15d066b68d98ec94b0524",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native command implemented with platform context and permission checks; legacy module remains quarantined."
     },
     {
       "name": "update",
@@ -851,7 +869,9 @@
       "sourceSha": "9df54de7858e00c2fbd95e46bba07f3b7fb929f2",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native command implemented with platform context and permission checks; legacy module remains quarantined."
     },
     {
       "name": "warnings",
@@ -859,7 +879,9 @@
       "sourceSha": "5b16bc51e45804b9253179c5c514b72fef782e48",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native command implemented with platform context and permission checks; legacy module remains quarantined."
     },
     {
       "name": "wasted",

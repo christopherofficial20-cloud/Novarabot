@@ -1,10 +1,11 @@
 "use strict";
 const { registerNovaraCommands } = require("./features/novara/commands");
 const { registerCommunityCommands } = require("./features/community/commands");
-
+const { registerModerationCommands } = require("./features/moderation/commands");
 async function start() {
   registerNovaraCommands();
   registerCommunityCommands();
+  registerModerationCommands();
   const targets = String(process.env.PLATFORMS || "both").toLowerCase().split(",").map(x => x.trim());
   const runWhatsApp = targets.includes("both") || targets.includes("whatsapp");
   const runDiscord = targets.includes("both") || targets.includes("discord");

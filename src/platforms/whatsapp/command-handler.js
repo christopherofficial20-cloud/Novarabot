@@ -1,24 +1,20 @@
 "use strict";
 const { executeCommand } = require("../../core/command-registry");
 const { isOwner, isPlatformAdmin } = require("../../core/permissions");
-
 function extractText(message) {
   const m = message.message || {};
-  return m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption ||
-    m.videoMessage?.caption || m.documentMessage?.caption || "";
+  return m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || m.videoMessage?.caption || m.documentMessage?.caption || "";
 }
-
 async function handleWhatsAppMessage(sock, message) {
   if (!message?.message || message.key?.fromMe) return;
-  const body = extractText(message).trim();
-  const prefix = process.env.BOT_PREFIX || ".";
+  const body = extractText(message).trim(), prefix = process.env.BOT_PREFIX || ".";
   if (!body.startsWith(prefix)) return;
-  const [name, ...args] = body.slice(prefix.length).trim().split(/\s+/);
-  if (!name) return;
-  const chatId = message.key.remoteJid;
-  const senderId = message.key.participant || chatId;
-  const isGroup = chatId?.endsWith("@g.us");
-  const context = { platform:"whatsapp", sock, message, chatId, senderId, isGroup, args, text:args.join(" "), isOwner:false, authorized:true };
+  const [name, ...args] = body.slice(prefix.length).trim().split(/\s+/); if (!name) return;
+  const chatId = message.key.remoteJid, senderId = message.key.participant || chatId;
+  const contextInfo = message.message.extendedTextMessage?.contextInfo || {};
+  const context = { platform:"whatsapp", sock, message, chatId, senderId, isGroup:chatId?.endsWith("@g.us"),
+    args, text:args.join(" "), mentionedJids:contextInfo.mentionedJid || [],
+    repliedParticipant:contextInfo.participant || null, isOwner:false, isAdmin:false };
   context.isOwner = isOwner(context);
   context.isAdmin = await isPlatformAdmin(context);
   try {
@@ -26,8 +22,7 @@ async function handleWhatsAppMessage(sock, message) {
     if (response) await sock.sendMessage(chatId, { text:String(response) }, { quoted:message });
   } catch (error) {
     console.error("[NOVARA/WhatsApp] command error", name, error?.message || error);
-    await sock.sendMessage(chatId, { text:"NOVARA pa t kapab egzekite command sa a." }, { quoted:message });
+    await sock.sendMessage(chatId, { text:error?.message || "NOVARA pa t kapab egzekite command sa a." }, { quoted:message });
   }
 }
-
 module.exports = { handleWhatsAppMessage, extractText };
