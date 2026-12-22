@@ -1,0 +1,3 @@
+[submodule "legacy/knightbot"]
+	path = legacy/knightbot
+	url = https://github.com/christopherofficial20-cloud/Knightbot-MD.git
