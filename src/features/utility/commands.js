@@ -75,8 +75,9 @@ async function lyrics(args) {
   if (!response.ok) throw new Error("Sèvis lyrics la pa disponib kounye a.");
   const data = await response.json();
   if (!data.lyrics) return "Mwen pa jwenn pawòl mizik sa a.";
-  const text = String(data.lyrics);
-  return "🎵 Pawòl — " + artist + " / " + title + "\n\n" + (text.length > 3500 ? text.slice(0,3500) + "\n\n[Rezilta koupe pou rete nan limit mesaj la.]" : text);
+  const text = String(data.lyrics).trim();
+  const preview = text.split(/\\s+/).slice(0,10).join(" ");
+  return "🎵 Mwen jwenn yon rezilta pou " + artist + " / " + title + ".\nTi ekstrè (10 mo max): " + preview + (text.split(/\\s+/).length > 10 ? "…" : "");
 }
 function registerUtilityCommands() {
   registerCommand({ name:"weather", aliases:["meteo"], description:"Gade meteyo aktyèl yon vil.", execute:ctx => weather(ctx.args.join(" ")) });
