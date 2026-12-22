@@ -10,6 +10,21 @@ services:
       - postgres
       - redis
     restart: unless-stopped
+  whatsapp:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile
+    command: ["node", "dist/apps/whatsapp/src/index.js"]
+    env_file: .env
+    environment:
+      WHATSAPP_SESSION_DIR: /var/lib/novara/sessions
+      WHATSAPP_CONTROL_HOST: 0.0.0.0
+      WHATSAPP_CONTROL_PORT: 3001
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - whatsapp_sessions:/var/lib/novara/sessions
+    restart: unless-stopped
   postgres:
     image: postgres:16-alpine
     environment:
@@ -28,3 +43,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  whatsapp_sessions:
