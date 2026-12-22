@@ -1,0 +1,5 @@
+{
+  "name": "@novara/commands",
+  "private": true,
+  "type": "module"
+}
