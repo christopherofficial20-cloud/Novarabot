@@ -1,0 +1,7 @@
+{
+  "source": "Knightbot-MD",
+  "migrationStatus": "inventory_pending",
+  "policy": "Preserve every legacy command; port and test individually before marking supported.",
+  "commands": [],
+  "note": "Command inventory will be populated from the supplied ZIP archive; do not infer support from this placeholder."
+}
