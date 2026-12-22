@@ -263,7 +263,9 @@
       "sourceSha": "770f557b67ced72e0939f6782a841faa12fb910c",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native adapter added; requires live provider verification before production activation."
     },
     {
       "name": "goodbye",
@@ -391,8 +393,8 @@
       "sourceSha": "a4729f0a28e4165b5a3e648f741f029e99a1cc1c",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "reimplemented-native-basic",
-      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "status": "adapted-native",
+      "notes": "NOVARA native adapter added; requires live provider verification before production activation.",
       "nativeEquivalent": true
     },
     {
@@ -411,7 +413,9 @@
       "sourceSha": "cd3ed3182dbfcf8c5da3dd6e6258d581acf3a463",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native adapter added; requires live provider verification before production activation."
     },
     {
       "name": "meme",
@@ -861,7 +865,9 @@
       "sourceSha": "3a5de8bbb5ab42e19092efa2b409e35cd7c5b145",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native adapter added; requires live provider verification before production activation."
     },
     {
       "name": "video",
