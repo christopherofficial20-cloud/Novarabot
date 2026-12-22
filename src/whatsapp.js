@@ -2,6 +2,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const pino = require("pino");
 const qrcode = require("qrcode-terminal");
+const { handleWhatsAppMessage } = require("./platforms/whatsapp/command-handler");
 
 async function startWhatsApp() {
   const baileys = await import("@whiskeysockets/baileys");
@@ -35,8 +36,7 @@ async function startWhatsApp() {
     if (type !== "notify") return;
     for (const message of messages) {
       if (!message.message || message.key.fromMe) continue;
-      // Legacy Knightbot-MD command handlers will be integrated through the adapter layer.
-      // Do not log message bodies or authentication/session data.
+      await handleWhatsAppMessage(sock, message);
     }
   });
 
