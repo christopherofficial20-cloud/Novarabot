@@ -1,5 +1,7 @@
 "use strict";
 const http=require("node:http");
+const fs=require("node:fs");
+const path=require("node:path");
 const crypto=require("node:crypto");
 const manager=require("../platforms/whatsapp/session-manager");
 
@@ -29,6 +31,11 @@ function startWhatsAppSessionApi() {
   const port=Number(process.env.WHATSAPP_API_PORT || 3001);
   const server=http.createServer(async(req,res)=>{
     try {
+      if(req.method==="GET" && (req.url==="/" || req.url==="/dashboard")) {
+        const html=fs.readFileSync(path.resolve(__dirname,"../../dashboard/whatsapp/index.html"));
+        res.writeHead(200,{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"});
+        return res.end(html);
+      }
       if(req.method==="GET" && req.url==="/health") return send(res,200,{ok:true,service:"novara-whatsapp-session-api"});
       const ownerId=authenticate(req);
       if(!ownerId) return send(res,401,{error:"Unauthorized"});
