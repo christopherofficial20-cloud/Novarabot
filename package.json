@@ -5,15 +5,17 @@
   "description": "NOVARA unified WhatsApp and Discord automation platform",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
-    "start:whatsapp": "node src/index.js whatsapp",
-    "start:discord": "node src/index.js discord",
-    "check": "node --check src/index.js && node --check src/whatsapp.js && node --check src/discord.js"
+    "start": "node --require @opentelemetry/auto-instrumentations-node/register src/index.js",
+    "start:whatsapp": "node --require @opentelemetry/auto-instrumentations-node/register src/index.js whatsapp",
+    "start:discord": "node --require @opentelemetry/auto-instrumentations-node/register src/index.js discord",
+    "check": "node --check src/index.js && node --check src/whatsapp.js && node --check src/discord.js && node --check src/tracing.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.15.0"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.85.0",
     "@whiskeysockets/baileys": "^7.0.0-rc.9",
     "discord.js": "^14.21.0",
     "dotenv": "^16.4.7",

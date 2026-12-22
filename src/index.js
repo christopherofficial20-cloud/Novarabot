@@ -24,6 +24,10 @@ process.on("uncaughtException", error => {
   process.exitCode = 1;
 });
 
+// The OpenTelemetry register hook listens for SIGTERM to flush spans, which stops Node
+// from exiting by itself. Give the flush a moment, then exit.
+process.once("SIGTERM", () => setTimeout(() => process.exit(0), 2000));
+
 start().catch(error => {
   console.error("[NOVARA] Startup failed:", error);
   process.exit(1);

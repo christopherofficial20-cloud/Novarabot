@@ -1,4 +1,5 @@
 const { Client, GatewayIntentBits, Events } = require("discord.js");
+const { withSpan, SpanKind } = require("./tracing");
 
 async function startDiscord() {
   const token = process.env.DISCORD_BOT_TOKEN;
@@ -25,7 +26,11 @@ async function startDiscord() {
     if (!message.content.startsWith(prefix)) return;
     const [command] = message.content.slice(prefix.length).trim().split(/\s+/);
     if (command?.toLowerCase() === "ping") {
-      await message.reply("Pong! NOVARA is online.");
+      await withSpan(
+        "discord command ping",
+        { root: true, kind: SpanKind.CONSUMER, attributes: { "messaging.system": "discord" } },
+        () => message.reply("Pong! NOVARA is online.")
+      );
     }
     // More Discord commands and shared command services will be added here.
   });
