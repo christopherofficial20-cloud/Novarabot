@@ -9,7 +9,7 @@ async function handleWhatsAppMessage(sock, message) {
   const prefix = process.env.BOT_PREFIX || ".";
   if (!body.startsWith(prefix)) return;
 
-  const [name, ...args] = body.slice(prefix.length).trim().split(/\\s+/);
+  const [name, ...args] = body.slice(prefix.length).trim().split(/\s+/);
   if (!name) return;
 
   try {
