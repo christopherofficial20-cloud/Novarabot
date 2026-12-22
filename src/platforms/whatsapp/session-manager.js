@@ -5,7 +5,7 @@ const crypto = require("node:crypto");
 const pino = require("pino");
 const { handleWhatsAppMessage } = require("./command-handler");
 
-const root = path.resolve(process.env.WHATSAPP_SESSIONS_ROOT || "./sessions/whatsapp");
+const root = path.resolve(process.env.WHATSAPP_SESSIONS_ROOT || "./sessions/whatsapp-multi");
 const registryPath = path.join(root, "registry.json");
 const sessions = new Map();
 const registry = new Map();
@@ -131,11 +131,11 @@ async function deleteSession(id,ownerId) {
   await fs.rm(path.join(root,id),{recursive:true,force:true});
   return true;
 }
-async function stopAllSessions() {
+async function restoreSessions() {\n  await ensureRoot();\n  for (const row of registry.values()) {\n    if (sessions.has(row.id)) continue;\n    const entry={...row,status:"starting",updatedAt:new Date().toISOString(),qr:null,pairingCode:null,lastError:null};\n    sessions.set(row.id,entry);\n    startSocket(row.id).catch(error=>setError(entry,error));\n  }\n  return sessions.size;\n}\nasync function stopAllSessions() {
   for (const entry of sessions.values()) {
     entry.stopping=true; clearTimeout(entry.reconnectTimer);
     try { entry.socket?.end?.(new Error("NOVARA shutdown")); } catch {}
   }
   sessions.clear();
 }
-module.exports={createSession,listSessions,getSession,requestPairingCode,deleteSession,stopAllSessions};
+module.exports={createSession,listSessions,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions};
