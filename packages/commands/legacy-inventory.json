@@ -1,7 +1,438 @@
 {
-  "source": "Knightbot-MD",
-  "migrationStatus": "inventory_pending",
-  "policy": "Preserve every legacy command; port and test individually before marking supported.",
-  "commands": [],
-  "note": "Command inventory will be populated from the supplied ZIP archive; do not infer support from this placeholder."
+  "source": "Knightbot-MD-main.zip",
+  "sourceRepository": "christopherofficial20-cloud/Knightbot-MD",
+  "migrationStatus": "catalogued_not_yet_ported",
+  "totalCommands": 106,
+  "policy": "Preserve every legacy command. Port each command as an isolated plugin and run compatibility/security tests before enabling it.",
+  "commands": [
+    {
+      "name": "ai",
+      "status": "pending_port"
+    },
+    {
+      "name": "alive",
+      "status": "pending_port"
+    },
+    {
+      "name": "anime",
+      "status": "pending_port"
+    },
+    {
+      "name": "antibadword",
+      "status": "pending_port"
+    },
+    {
+      "name": "antibot",
+      "status": "pending_port"
+    },
+    {
+      "name": "anticall",
+      "status": "pending_port"
+    },
+    {
+      "name": "antidelete",
+      "status": "pending_port"
+    },
+    {
+      "name": "antilink",
+      "status": "pending_port"
+    },
+    {
+      "name": "antitag",
+      "status": "pending_port"
+    },
+    {
+      "name": "attp",
+      "status": "pending_port"
+    },
+    {
+      "name": "autoread",
+      "status": "pending_port"
+    },
+    {
+      "name": "autostatus",
+      "status": "pending_port"
+    },
+    {
+      "name": "autotyping",
+      "status": "pending_port"
+    },
+    {
+      "name": "ban",
+      "status": "pending_port"
+    },
+    {
+      "name": "character",
+      "status": "pending_port"
+    },
+    {
+      "name": "chatbot",
+      "status": "pending_port"
+    },
+    {
+      "name": "clear",
+      "status": "pending_port"
+    },
+    {
+      "name": "clearsession",
+      "status": "pending_port"
+    },
+    {
+      "name": "cleartmp",
+      "status": "pending_port"
+    },
+    {
+      "name": "compliment",
+      "status": "pending_port"
+    },
+    {
+      "name": "dare",
+      "status": "pending_port"
+    },
+    {
+      "name": "delete",
+      "status": "pending_port"
+    },
+    {
+      "name": "demote",
+      "status": "pending_port"
+    },
+    {
+      "name": "eightball",
+      "status": "pending_port"
+    },
+    {
+      "name": "emojimix",
+      "status": "pending_port"
+    },
+    {
+      "name": "facebook",
+      "status": "pending_port"
+    },
+    {
+      "name": "fact",
+      "status": "pending_port"
+    },
+    {
+      "name": "flirt",
+      "status": "pending_port"
+    },
+    {
+      "name": "gif",
+      "status": "pending_port"
+    },
+    {
+      "name": "github",
+      "status": "pending_port"
+    },
+    {
+      "name": "goodbye",
+      "status": "pending_port"
+    },
+    {
+      "name": "goodnight",
+      "status": "pending_port"
+    },
+    {
+      "name": "groupinfo",
+      "status": "pending_port"
+    },
+    {
+      "name": "groupmanage",
+      "status": "pending_port"
+    },
+    {
+      "name": "groupstatus",
+      "status": "pending_port"
+    },
+    {
+      "name": "hangman",
+      "status": "pending_port"
+    },
+    {
+      "name": "help",
+      "status": "pending_port"
+    },
+    {
+      "name": "hidetag",
+      "status": "pending_port"
+    },
+    {
+      "name": "igs",
+      "status": "pending_port"
+    },
+    {
+      "name": "imagine",
+      "status": "pending_port"
+    },
+    {
+      "name": "img-blur",
+      "status": "pending_port"
+    },
+    {
+      "name": "instagram",
+      "status": "pending_port"
+    },
+    {
+      "name": "insult",
+      "status": "pending_port"
+    },
+    {
+      "name": "joke",
+      "status": "pending_port"
+    },
+    {
+      "name": "kick",
+      "status": "pending_port"
+    },
+    {
+      "name": "lyrics",
+      "status": "pending_port"
+    },
+    {
+      "name": "meme",
+      "status": "pending_port"
+    },
+    {
+      "name": "mention",
+      "status": "pending_port"
+    },
+    {
+      "name": "misc",
+      "status": "pending_port"
+    },
+    {
+      "name": "mute",
+      "status": "pending_port"
+    },
+    {
+      "name": "news",
+      "status": "pending_port"
+    },
+    {
+      "name": "owner",
+      "status": "pending_port"
+    },
+    {
+      "name": "pair",
+      "status": "pending_port"
+    },
+    {
+      "name": "pies",
+      "status": "pending_port"
+    },
+    {
+      "name": "ping",
+      "status": "pending_port"
+    },
+    {
+      "name": "play",
+      "status": "pending_port"
+    },
+    {
+      "name": "pmblocker",
+      "status": "pending_port"
+    },
+    {
+      "name": "promote",
+      "status": "pending_port"
+    },
+    {
+      "name": "quote",
+      "status": "pending_port"
+    },
+    {
+      "name": "remini",
+      "status": "pending_port"
+    },
+    {
+      "name": "removebg",
+      "status": "pending_port"
+    },
+    {
+      "name": "resetlink",
+      "status": "pending_port"
+    },
+    {
+      "name": "roseday",
+      "status": "pending_port"
+    },
+    {
+      "name": "savestatus",
+      "status": "pending_port"
+    },
+    {
+      "name": "setpp",
+      "status": "pending_port"
+    },
+    {
+      "name": "settings",
+      "status": "pending_port"
+    },
+    {
+      "name": "shayari",
+      "status": "pending_port"
+    },
+    {
+      "name": "ship",
+      "status": "pending_port"
+    },
+    {
+      "name": "simage",
+      "status": "pending_port"
+    },
+    {
+      "name": "simp",
+      "status": "pending_port"
+    },
+    {
+      "name": "song",
+      "status": "pending_port"
+    },
+    {
+      "name": "sora",
+      "status": "pending_port"
+    },
+    {
+      "name": "spotify",
+      "status": "pending_port"
+    },
+    {
+      "name": "ss",
+      "status": "pending_port"
+    },
+    {
+      "name": "staff",
+      "status": "pending_port"
+    },
+    {
+      "name": "sticker",
+      "status": "pending_port"
+    },
+    {
+      "name": "sticker-alt",
+      "status": "pending_port"
+    },
+    {
+      "name": "stickercrop",
+      "status": "pending_port"
+    },
+    {
+      "name": "stickertelegram",
+      "status": "pending_port"
+    },
+    {
+      "name": "stupid",
+      "status": "pending_port"
+    },
+    {
+      "name": "sudo",
+      "status": "pending_port"
+    },
+    {
+      "name": "tag",
+      "status": "pending_port"
+    },
+    {
+      "name": "tagall",
+      "status": "pending_port"
+    },
+    {
+      "name": "tagnotadmin",
+      "status": "pending_port"
+    },
+    {
+      "name": "take",
+      "status": "pending_port"
+    },
+    {
+      "name": "textmaker",
+      "status": "pending_port"
+    },
+    {
+      "name": "tictactoe",
+      "status": "pending_port"
+    },
+    {
+      "name": "tiktok",
+      "status": "pending_port"
+    },
+    {
+      "name": "topmembers",
+      "status": "pending_port"
+    },
+    {
+      "name": "translate",
+      "status": "pending_port"
+    },
+    {
+      "name": "trivia",
+      "status": "pending_port"
+    },
+    {
+      "name": "truth",
+      "status": "pending_port"
+    },
+    {
+      "name": "tts",
+      "status": "pending_port"
+    },
+    {
+      "name": "twitter",
+      "status": "pending_port"
+    },
+    {
+      "name": "unban",
+      "status": "pending_port"
+    },
+    {
+      "name": "unmute",
+      "status": "pending_port"
+    },
+    {
+      "name": "update",
+      "status": "pending_port"
+    },
+    {
+      "name": "url",
+      "status": "pending_port"
+    },
+    {
+      "name": "video",
+      "status": "pending_port"
+    },
+    {
+      "name": "viewonce",
+      "status": "pending_port"
+    },
+    {
+      "name": "vv2",
+      "status": "pending_port"
+    },
+    {
+      "name": "warn",
+      "status": "pending_port"
+    },
+    {
+      "name": "warnings",
+      "status": "pending_port"
+    },
+    {
+      "name": "wasted",
+      "status": "pending_port"
+    },
+    {
+      "name": "weather",
+      "status": "pending_port"
+    },
+    {
+      "name": "welcome",
+      "status": "pending_port"
+    }
+  ],
+  "securityNotes": [
+    "Do not copy hard-coded API keys or tokens from legacy config/settings files.",
+    "Move credentials to environment variables and rotate credentials that may have been exposed.",
+    "Review external API endpoints and third-party downloaders before enabling commands."
+  ]
 }
