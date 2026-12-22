@@ -127,7 +127,9 @@
       "sourceSha": "904947677eabe4af0dde5ca801c3a94b96ef0572",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native entertainment/info implementation added; legacy source remains quarantined."
     },
     {
       "name": "chatbot",
@@ -269,7 +271,9 @@
       "sourceSha": "a07fa01aea64b497bfdbb688a545d3c650d87f8d",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native entertainment/info implementation added; legacy source remains quarantined."
     },
     {
       "name": "goodnight",
@@ -457,7 +461,9 @@
       "sourceSha": "eec6da1a5e702cc8eb8838b93ce9fe8997b00b1e",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native entertainment/info implementation added; legacy source remains quarantined."
     },
     {
       "name": "pair",
@@ -597,7 +603,9 @@
       "sourceSha": "d7bb6479b7ed7086d833fcd8d9aa03437dd2fe8e",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native entertainment/info implementation added; legacy source remains quarantined."
     },
     {
       "name": "simage",
@@ -613,7 +621,9 @@
       "sourceSha": "23c3fb03670487c5e282ddd815e03474e48c21bb",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "reimplemented-native-basic",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native entertainment/info implementation added; legacy source remains quarantined."
     },
     {
       "name": "song",
