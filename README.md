@@ -10,7 +10,7 @@ Unified WhatsApp and Discord automation platform.
 - Legacy migration plan for all 106 Knightbot-MD command files
 
 ## Setup
-1. Use Node.js 20 or newer.
+1. Use Node.js 22.15 or newer.
 2. Copy `.env.example` to `.env`.
 3. Fill in the platform credentials you intend to use.
 4. Run `npm install`.
