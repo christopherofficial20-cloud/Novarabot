@@ -1,4 +1,5 @@
 const { Client, GatewayIntentBits, Events } = require("discord.js");
+const { handleDiscordMessage } = require("./platforms/discord/command-handler");
 
 async function startDiscord() {
   const token = process.env.DISCORD_BOT_TOKEN;
@@ -21,13 +22,7 @@ async function startDiscord() {
 
   client.on(Events.MessageCreate, async message => {
     if (message.author.bot) return;
-    const prefix = process.env.BOT_PREFIX || "!";
-    if (!message.content.startsWith(prefix)) return;
-    const [command] = message.content.slice(prefix.length).trim().split(/\s+/);
-    if (command?.toLowerCase() === "ping") {
-      await message.reply("Pong! NOVARA is online.");
-    }
-    // More Discord commands and shared command services will be added here.
+    await handleDiscordMessage(message);
   });
 
   await client.login(token);
