@@ -155,3 +155,11 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# NOVARA / WhatsApp authentication data (never commit)
+.env
+.env.*
+!.env.example
+auth_info_baileys/
+sessions/
+**/auth_state/
