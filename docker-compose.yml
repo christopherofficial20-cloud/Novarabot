@@ -25,6 +25,15 @@ services:
     volumes:
       - whatsapp_sessions:/var/lib/novara/sessions
     restart: unless-stopped
+  discord:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile
+    command: ["node", "dist/apps/discord/src/index.js"]
+    env_file: .env
+    depends_on:
+      - whatsapp
+    restart: unless-stopped
   postgres:
     image: postgres:16-alpine
     environment:
