@@ -1,6 +1,7 @@
 "use strict";
 const { registerCommand } = require("../../core/command-registry");
 const { registerNewsCommand } = require("./news");
+const { registerEmojiMixCommand } = require("./emojimix");
 
 async function sendGif(ctx, query) {
   if (!query) return "Itilizasyon: .gif mo_ou_ap_chèche";
@@ -40,6 +41,7 @@ function registerMediaCommands() {
   registerCommand({ name:"gif", description:"Chèche epi voye yon GIF. Bezwen GIPHY_API_KEY.", execute:ctx => sendGif(ctx, ctx.args.join(" ")) });
   registerCommand({ name:"meme", description:"Voye yon meme ki pa NSFW.", execute:sendMeme });
   registerNewsCommand(registerCommand);
+  registerEmojiMixCommand(registerCommand);
 }
 
 module.exports = { registerMediaCommands, sendGif, sendMeme };
