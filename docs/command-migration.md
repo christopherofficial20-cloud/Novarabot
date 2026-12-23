@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 50/106 commands have NOVARA-native implementations tracked in the manifest.
-- 56/106 remain to be adapted and reviewed.
+- 52/106 commands have NOVARA-native implementations tracked in the manifest.
+- 54/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
