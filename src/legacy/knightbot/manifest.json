@@ -678,17 +678,17 @@
       "status": "awaiting-adapter-and-security-review"
     },
     {
-      "name": "sticker-alt",
-      "file": "sticker-alt.js",
-      "sourceSha": "23d13192778eb094cf649ff5d17c489378acc050",
+      "name": "sticker",
+      "file": "sticker.js",
+      "sourceSha": "6f3e20bf2c04feb5d026c339849911853154600e",
       "platform": "whatsapp",
       "enabled": false,
       "status": "awaiting-adapter-and-security-review"
     },
     {
-      "name": "sticker",
-      "file": "sticker.js",
-      "sourceSha": "6f3e20bf2c04feb5d026c339849911853154600e",
+      "name": "sticker-alt",
+      "file": "sticker-alt.js",
+      "sourceSha": "23d13192778eb094cf649ff5d17c489378acc050",
       "platform": "whatsapp",
       "enabled": false,
       "status": "awaiting-adapter-and-security-review"
@@ -947,7 +947,9 @@
       "sourceSha": "f22a59edc3efbd8fada951b6ace0dfa5299ce5ef",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp group welcome messages; per-group persistent configuration, admin command, and safe default-off behavior."
     }
   ]
 }
