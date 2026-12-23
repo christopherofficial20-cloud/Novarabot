@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { registerCommand } = require("../../core/command-registry");
 const { getAntilinkConfig, setAntilinkConfig } = require("./antilink");
+const { getBadwordConfig, updateBadwordConfig } = require("./antibadword");
 
 const warningFile = path.join(process.env.NOVARA_DATA_DIR || path.join(process.cwd(), "data"), "warnings.json");
 const groupOnly = ctx => Boolean(ctx.isGroup && (ctx.platform === "whatsapp" ? String(ctx.chatId).endsWith("@g.us") : ctx.guild));
@@ -80,6 +81,35 @@ function registerModerationCommands() {
     return action === "on" ? "Pwoteksyon lyen aktive. NOVARA ap efase lyen manm ki pa admin poste." : "Pwoteksyon lyen dezaktive.";
   }});
 
+  registerCommand({ name:"antibadword", aliases:["badword"], description:"Jere mo ki entèdi nan gwoup WhatsApp la.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
+    if (!groupOnly(ctx) || !ctx.chatId?.endsWith("@g.us")) return "Kòmand sa a mache sèlman nan gwoup WhatsApp.";
+    const [actionRaw, ...valueParts] = ctx.args || [];
+    const action = String(actionRaw || "get").toLowerCase();
+    const value = valueParts.join(" ").trim();
+    if (action === "get" || action === "list") {
+      const cfg = getBadwordConfig(ctx.chatId);
+      return "Pwoteksyon move mo: " + (cfg.enabled ? "ON" : "OFF") + "\\nMo bloke: " + (cfg.words.length ? cfg.words.join(", ") : "Pa gen mo ajoute.") + "\\nItilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
+    }
+    if (action === "on" || action === "off") {
+      const meta = await ctx.sock.groupMetadata(ctx.chatId);
+      const botId = ctx.sock.user?.id || ctx.sock.user?.lid;
+      const botAdmin = (meta.participants || []).some(p => ["admin","superadmin"].includes(p.admin) && [p.id,p.jid,p.phoneNumber].some(v => String(v || "").split(":")[0] === String(botId || "").split(":")[0]));
+      if (action === "on" && !botAdmin) return "Mete NOVARA kòm admin gwoup la anvan.";
+      updateBadwordConfig(ctx.chatId, cfg => ({ ...cfg, enabled: action === "on" }));
+      return action === "on" ? "Pwoteksyon move mo aktive." : "Pwoteksyon move mo dezaktive.";
+    }
+    if (action === "add" || action === "remove") {
+      if (!value) return "Bay mo a. Egzanp: .antibadword add mo-a";
+      updateBadwordConfig(ctx.chatId, cfg => {
+        const word = value.toLocaleLowerCase().replace(/\\s+/g, " ").slice(0, 64);
+        const words = new Set(cfg.words);
+        if (action === "add") words.add(word); else words.delete(word);
+        return { ...cfg, words: [...words].slice(0, 100) };
+      });
+      return action === "add" ? "Mo a ajoute nan lis entèdi a." : "Mo a retire nan lis la.";
+    }
+    return "Itilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
+  }});
   registerCommand({ name:"kick", description:"Retire yon manm nan gwoup/sèvè a.", permission:"admin", execute:ctx => changeMembers(ctx, "remove") });
   registerCommand({ name:"promote", description:"Bay yon manm dwa admin nan WhatsApp.", permission:"admin", platforms:["whatsapp"], execute:ctx => changeMembers(ctx, "promote") });
   registerCommand({ name:"demote", description:"Retire dwa admin yon manm WhatsApp.", permission:"admin", platforms:["whatsapp"], execute:ctx => changeMembers(ctx, "demote") });
