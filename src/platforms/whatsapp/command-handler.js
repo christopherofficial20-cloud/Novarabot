@@ -9,7 +9,7 @@ function extractText(message) {
 async function handleWhatsAppMessage(sock, message) {
   if (!message?.message || message.key?.fromMe) return;
   const body = extractText(message).trim(), prefix = process.env.BOT_PREFIX || ".";
-  if (!body.startsWith(prefix)) return;
+  if (!body.startsWith(prefix)) {\n    try { if (await handleInboundAntilink(sock, message, body)) return; }\n    catch (error) { console.error("[NOVARA/WhatsApp] antilink error", error?.message || error); }\n    return;\n  }
   const [name, ...args] = body.slice(prefix.length).trim().split(/\s+/); if (!name) return;
   const chatId = message.key.remoteJid, senderId = message.key.participant || chatId;
   const contextInfo = message.message.extendedTextMessage?.contextInfo || {};
