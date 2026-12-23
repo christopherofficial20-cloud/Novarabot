@@ -32,7 +32,7 @@ test("fetchTikTok validates provider response and returns video metadata", async
 test("sendTikTok sends a video for a valid public URL", async () => {
   const sent=[];
   const ctx={ args:["https://www.tiktok.com/@demo/video/123"], chatId:"chat", message:{id:"m"}, sock:{sendMessage:async (...args)=>sent.push(args)} };
-  const result=await sendTikTok(ctx);
+  const result=await sendTikTok(ctx, { fetchImpl:async () => ({ ok:true, json:async () => ({ code:0, data:{ play:"https://www.tikwm.com/video/test.mp4", title:"Demo" } }) }) });
   assert.equal(result, null);
   assert.equal(sent.length, 1);
   assert.equal(sent[0][1].video.url, "https://www.tikwm.com/video/test.mp4");
