@@ -8,6 +8,7 @@ const { registerMediaCommands } = require("../features/media/commands");
 const { registerWelcomeCommand } = require("../features/community/welcome");
 const { registerGoodbyeCommand } = require("../features/community/goodbye");
 const { registerTopMembersCommand } = require("../features/community/topmembers");
+const { registerDeleteCommand } = require("../features/moderation/delete");
 
 function registerAllCommands() {
   registerNovaraCommands();
@@ -19,6 +20,7 @@ function registerAllCommands() {
   registerWelcomeCommand();
   registerGoodbyeCommand();
   registerTopMembersCommand();
+  registerDeleteCommand();
 }
 
 module.exports = { registerAllCommands };
