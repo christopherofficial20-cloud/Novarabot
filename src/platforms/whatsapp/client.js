@@ -3,6 +3,7 @@ const path = require("node:path");
 const pino = require("pino");
 const qrcode = require("qrcode-terminal");
 const { handleWhatsAppMessage } = require("./command-handler");
+const { handleWelcomeJoin } = require("../../features/community/welcome");
 
 let activeSocket;
 let reconnectTimer;
@@ -29,6 +30,10 @@ async function startWhatsApp() {
     });
     activeSocket = sock;
     sock.ev.on("creds.update", saveCreds);
+    sock.ev.on("group-participants.update", async update => {
+      if (update.action !== "add") return;
+      await handleWelcomeJoin(sock, update.id, update.participants);
+    });
     sock.ev.on("messages.upsert", async ({ messages, type }) => {
       if (type !== "notify") return;
       for (const message of messages || []) await handleWhatsAppMessage(sock, message);
