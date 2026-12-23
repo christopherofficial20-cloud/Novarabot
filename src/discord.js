@@ -23,13 +23,14 @@ async function startDiscord() {
     if (!message.content.startsWith(prefix)) return;
     const [name, ...args] = message.content.slice(prefix.length).trim().split(/\s+/);
     if (!name) return;
+    const startedAt = Date.now();
 
     try {
       await withSpan(
         `discord command ${name.toLowerCase()}`,
         { root: true, kind: SpanKind.CONSUMER, attributes: { "messaging.system": "discord" } },
         async () => {
-          const response = await executeCommand(name, args, { platform: "Discord", startedAt: Date.now() });
+          const response = await executeCommand(name, args, { platform: "Discord", startedAt });
           if (response) await message.reply({ content: response, allowedMentions: { repliedUser: false } });
         }
       );
