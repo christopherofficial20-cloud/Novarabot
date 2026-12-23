@@ -4,13 +4,12 @@ const fs=require("node:fs");
 const path=require("node:path");
 const crypto=require("node:crypto");
 const manager=require("../platforms/whatsapp/session-manager");
+const autoLike=require("../features/utility/autolike");
 
 function tokenOwners() {
   try {
     const parsed=JSON.parse(process.env.NOVARA_DASHBOARD_TOKENS || "{}");
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new Error("Expected a JSON object mapping access tokens to owner IDs.");
-    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Expected a JSON object mapping access tokens to owner IDs.");
     return parsed;
   } catch {
     throw new Error("NOVARA_DASHBOARD_TOKENS must be a valid JSON object.");
@@ -22,13 +21,10 @@ function tokenMatches(expected,supplied) {
   return a.length===b.length && crypto.timingSafeEqual(a,b);
 }
 function authenticate(req) {
-  const supplied=String(req.headers.authorization || "").replace(/^Bearer\s+/i,"").trim();
+  const supplied=String(req.headers.authorization || "").replace(/^Bearer\\s+/i,"").trim();
   if (!supplied) return null;
   const owners=tokenOwners();
-  for (const [token,ownerId] of Object.entries(owners)) {
-    if (tokenMatches(token,supplied)) return String(ownerId);
-  }
-  // Backward-compatible single-admin token for the WhatsApp Sessions API.
+  for (const [token,ownerId] of Object.entries(owners)) if (tokenMatches(token,supplied)) return String(ownerId);
   if (tokenMatches(process.env.WHATSAPP_SESSION_API_TOKEN,supplied)) return "admin";
   return null;
 }
@@ -54,11 +50,24 @@ function startWhatsAppSessionApi() {
       if(req.method==="GET" && pathname==="/health") return send(res,200,{ok:true,service:"novara-whatsapp-session-api"});
       const ownerId=authenticate(req);
       if(!ownerId) return send(res,401,{error:"Unauthorized"});
+      if(req.method==="GET" && pathname==="/api/whatsapp/autolike")
+        return send(res,200,{settings:autoLike.getAutoLikeConfig(),emojis:autoLike.ALLOWED_EMOJIS});
+      if((req.method==="PUT" || req.method==="POST") && pathname==="/api/whatsapp/autolike") {
+        const input=await body(req);
+        const settings=autoLike.setAutoLikeConfig({
+          status:input.status,
+          message:input.message,
+          emoji:input.emoji,
+          scope:input.scope,
+          contacts:input.contacts
+        });
+        return send(res,200,{ok:true,settings});
+      }
       if(req.method==="GET" && pathname==="/api/whatsapp/sessions")
         return send(res,200,{sessions:await manager.listSessions(ownerId)});
       if(req.method==="POST" && pathname==="/api/whatsapp/sessions")
         return send(res,201,{session:await manager.createSession(ownerId)});
-      const match=pathname.match(/^\/api\/whatsapp\/sessions\/([a-zA-Z0-9_-]{8,80})(?:\/(pairing-code))?$/);
+      const match=pathname.match(/^\\/api\\/whatsapp\\/sessions\\/([a-zA-Z0-9_-]{8,80})(?:\\/(pairing-code))?$/);
       if(match && req.method==="GET" && !match[2]) {
         const session=await manager.getSession(match[1],ownerId);
         return session ? send(res,200,{session}) : send(res,404,{error:"Session not found"});
