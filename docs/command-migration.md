@@ -54,3 +54,5 @@ All native command modules are registered from one entry point, `src/core/regist
 - Weather/anime/meme use public endpoints; rate limits and availability are controlled by those providers. GIF search requires a GIPHY key.
 - Translation and AI remain unavailable until an operator configures a compatible provider.
 - The games in this batch are process-local; multi-instance shared game state is not yet implemented.
+
+- `.autolike status on|off`, `.autolike message on|off`, `.autolike all on|off`: owner-only WhatsApp automatic 🔥 reactions. Status reactions apply to incoming WhatsApp status updates; message reactions apply to incoming private chats only (not groups). Both are disabled by default, independently configurable, and use a fixed fire emoji. Recent duplicate events are suppressed in process memory.

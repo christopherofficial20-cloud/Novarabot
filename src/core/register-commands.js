@@ -11,6 +11,7 @@ const { registerTopMembersCommand } = require("../features/community/topmembers"
 const { registerGroupInfoCommand } = require("../features/community/groupinfo");
 const { registerStaffCommand } = require("../features/community/staff");
 const { registerDeleteCommand } = require("../features/moderation/delete");
+const { registerAutoLikeCommand } = require("../features/utility/autolike");
 
 function registerAllCommands() {
   registerNovaraCommands();
@@ -25,6 +26,7 @@ function registerAllCommands() {
   registerGroupInfoCommand();
   registerStaffCommand();
   registerDeleteCommand();
+  registerAutoLikeCommand();
 }
 
 module.exports = { registerAllCommands };
