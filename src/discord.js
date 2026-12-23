@@ -42,18 +42,30 @@ const commands = [
     .setDescription("Close the current NOVARA support ticket"),
   new SlashCommandBuilder()
     .setName("ticket-claim")
-    .setDescription("Assign the current ticket to you")
+    .setDescription("Assign the current ticket to you"),
+  new SlashCommandBuilder()
+    .setName("help")
+    .setDescription("Show NOVARA support commands"),
+  new SlashCommandBuilder()
+    .setName("status")
+    .setDescription("Show NOVARA bot health (authorized staff only)")
 ].map(command => command.toJSON());
 
 function isStaff(interaction) {
   const roleId = process.env.SUPPORT_STAFF_ROLE_ID;
   if (!roleId) return false;
 
-  // discord.js may expose a cached GuildMember or the raw API role ID array.
   const roles = interaction.member?.roles;
   if (roles?.cache?.has) return roles.cache.has(roleId);
   if (Array.isArray(roles)) return roles.includes(roleId);
   return false;
+}
+
+function isAuthorizedAdmin(interaction) {
+  const ownerId = process.env.OWNER_DISCORD_ID;
+  if (ownerId && interaction.user?.id === ownerId) return true;
+  if (interaction.memberPermissions?.has?.(PermissionFlagsBits.Administrator)) return true;
+  return isStaff(interaction);
 }
 
 function ticketOwnerId(channel) {
@@ -63,6 +75,16 @@ function ticketOwnerId(channel) {
 
 function isTicket(channel) {
   return Boolean(channel?.topic?.startsWith(TICKET_TOPIC_PREFIX));
+}
+
+function formatUptime(milliseconds) {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return [days ? `${days}d` : null, hours ? `${hours}h` : null, minutes ? `${minutes}m` : null, `${seconds}s`]
+    .filter(Boolean).join(" ");
 }
 
 async function openTicket(interaction) {
@@ -177,6 +199,43 @@ async function closeTicket(interaction) {
   await interaction.reply({ content: `🔒 Tikè a fèmen pa ${interaction.user}. Ekip sipò a ka toujou wè achiv la.` });
 }
 
+async function showHelp(interaction) {
+  const embed = new EmbedBuilder()
+    .setColor(0xD6B56D)
+    .setTitle("NOVARA — Help Center")
+    .setDescription("Kòmand ki disponib nan Discord:")
+    .addFields(
+      { name: "/support", value: "Louvri yon tikè prive pou jwenn èd." },
+      { name: "/ticket-claim", value: "Pran responsablite yon tikè (ekip sipò sèlman)." },
+      { name: "/ticket-close", value: "Fèmen tikè ou oswa yon tikè w ap jere." },
+      { name: "/status", value: "Verifye sante bot la (ekip sipò/administratè sèlman)." }
+    )
+    .setFooter({ text: "NOVARA Support Center" });
+  return interaction.reply({ embeds: [embed], ephemeral: true });
+}
+
+async function showStatus(interaction) {
+  if (!isAuthorizedAdmin(interaction)) {
+    return interaction.reply({
+      content: "⛔ Kòmand sa a rezève pou administratè ak ekip sipò NOVARA ki otorize.",
+      ephemeral: true
+    });
+  }
+
+  const client = interaction.client;
+  const online = Boolean(client.isReady());
+  const embed = new EmbedBuilder()
+    .setColor(online ? 0x2ECC71 : 0xE74C3C)
+    .setTitle("NOVARA — Bot Status")
+    .addFields(
+      { name: "Connection", value: online ? "🟢 Online" : "🔴 Offline", inline: true },
+      { name: "Uptime", value: online ? formatUptime(client.uptime || 0) : "N/A", inline: true },
+      { name: "Discord latency", value: online && client.ws.ping >= 0 ? `${Math.round(client.ws.ping)} ms` : "N/A", inline: true }
+    )
+    .setTimestamp();
+  return interaction.reply({ embeds: [embed], ephemeral: true });
+}
+
 async function startDiscord() {
   const token = process.env.DISCORD_BOT_TOKEN;
   const clientId = process.env.DISCORD_CLIENT_ID;
@@ -217,6 +276,8 @@ async function startDiscord() {
             if (interaction.commandName === "support") return openTicket(interaction);
             if (interaction.commandName === "ticket-close") return closeTicket(interaction);
             if (interaction.commandName === "ticket-claim") return claimTicket(interaction);
+            if (interaction.commandName === "help") return showHelp(interaction);
+            if (interaction.commandName === "status") return showStatus(interaction);
           }
 
           if (interaction.isButton()) {
@@ -248,4 +309,4 @@ async function startDiscord() {
   }
 }
 
-module.exports = { startDiscord, isStaff, ticketOwnerId, isTicket };
+module.exports = { startDiscord, isStaff, isAuthorizedAdmin, ticketOwnerId, isTicket, formatUptime };
