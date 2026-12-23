@@ -37,8 +37,10 @@ async function handleWhatsAppMessage(sock, message) {
   const context = { platform:"whatsapp", sock, message, chatId, senderId, isGroup:chatId?.endsWith("@g.us"),
     args, text:args.join(" "), mentionedJids:contextInfo.mentionedJid || [],
     repliedParticipant:contextInfo.participant || null, repliedMessageId:contextInfo.stanzaId || null, isOwner:false, isAdmin:false };
-  context.isOwner = isOwner(context);
-  context.isAdmin = await isPlatformAdmin(context);
+  // A fromMe command is accepted only after the self-chat check above; that verified
+  // account identity is sufficient owner proof and avoids requiring OWNER_NUMBER.
+  context.isOwner = fromMe ? true : isOwner(context);
+  context.isAdmin = context.isOwner ? true : await isPlatformAdmin(context);
   try {
     const response = await executeCommand(name, context);
     if (response) await sock.sendMessage(chatId, { text:String(response) }, { quoted:message });
