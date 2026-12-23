@@ -19,7 +19,12 @@ const COMMANDS = Object.freeze({
   roll: { aliases: ["dice"], description: "Lanse yon zo." },
   choose: { aliases: ["pick"], description: "Chwazi yon opsyon o aza." },
   reverse: { aliases: ["backwards"], description: "Ekri tèks la tèt anba." },
-  count: { aliases: ["length"], description: "Konte karaktè ak mo nan tèks la." }
+  count: { aliases: ["length"], description: "Konte karaktè ak mo nan tèks la." },
+  kick: { aliases: ["remove"], description: "Retire yon manm nan gwoup la (admin)." },
+  promote: { aliases: ["admin"], description: "Bay yon manm dwa admin (admin)." },
+  demote: { aliases: ["unadmin"], description: "Retire dwa admin yon manm (admin)." },
+  tagall: { aliases: ["everyone"], description: "Mansyone manm gwoup la (admin)." },
+  groupinfo: { aliases: ["infogroup"], description: "Montre enfòmasyon gwoup la." }
 });
 
 const JOKES = [
@@ -165,6 +170,57 @@ async function executeCommand(name, args = [], context = {}) {
     if (!value) return "❗ Itilizasyon: !count ekri tèks ou.";
     const words = value.split(/\s+/).filter(Boolean).length;
     return `🔢 Tèks la gen ${Array.from(value).length} karaktè ak ${words} mo.`;
+  }
+
+  if (["kick", "promote", "demote", "tagall", "groupinfo"].includes(command)) {
+    const chatId = context.chatId || "";
+    if (!chatId.endsWith("@g.us") || !context.sock) {
+      return "⛔ Kòmand sa a disponib sèlman nan gwoup WhatsApp.";
+    }
+    let metadata;
+    try {
+      metadata = await context.sock.groupMetadata(chatId);
+    } catch {
+      return "❌ NOVARA pa rive jwenn enfòmasyon gwoup la. Eseye ankò.";
+    }
+    const participants = metadata.participants || [];
+    const normalizeJid = value => String(value || "").toLowerCase().replace(/:\\d+@/, "@");
+    const sender = normalizeJid(context.senderJid);
+    const bot = normalizeJid(context.sock.user?.id);
+    const senderRecord = participants.find(item => normalizeJid(item.id) === sender);
+    const botRecord = participants.find(item => normalizeJid(item.id) === bot);
+    const isAdmin = item => item?.admin === "admin" || item?.admin === "superadmin";
+    if (!isAdmin(botRecord)) return "⛔ NOVARA dwe admin nan gwoup la pou l fè aksyon sa a.";
+    if (command === "groupinfo") {
+      const admins = participants.filter(isAdmin).length;
+      return `📋 *ENFÒMASYON GWOUP*\nNon: ${metadata.subject || "San non"}\nManm: ${participants.length}\nAdmin: ${admins}\nID: ${chatId}`;
+    }
+    if (!isAdmin(senderRecord)) return "⛔ Se sèlman admin gwoup la ki ka itilize kòmand sa a.";
+    if (command === "tagall") {
+      const mentions = participants.map(item => item.id).filter(Boolean);
+      if (!mentions.length) return "Pa gen manm pou mansyone.";
+      const lines = mentions.map((jid, index) => `${index + 1}. @${jid.split("@")[0]}`);
+      return { text: `📢 *ATANSYON TOUT MOUN*\n\n${lines.join("\n")}`, mentions };
+    }
+    const mentioned = context.mentionedJids || [];
+    let target = mentioned[0] || "";
+    if (!target) {
+      const digits = args.join("").replace(/\\D/g, "");
+      if (digits) target = participants.find(item => item.id?.split("@")[0].replace(/\\D/g, "").endsWith(digits))?.id || "";
+    }
+    const targetRecord = participants.find(item => normalizeJid(item.id) === normalizeJid(target));
+    if (!targetRecord) return "✍️ Mansyone yon manm gwoup la pou NOVARA ka idantifye li.";
+    if (normalizeJid(targetRecord.id) === bot) return "⛔ NOVARA pa ka fè aksyon sa a sou tèt li.";
+    if (isAdmin(targetRecord) && command === "kick") return "⛔ NOVARA pap retire yon admin. Retire dwa admin li anvan.";
+    try {
+      const action = command === "kick" ? "remove" : command === "promote" ? "promote" : "demote";
+      await context.sock.groupParticipantsUpdate(chatId, [targetRecord.id], action);
+      const label = command === "kick" ? "retire nan gwoup la" : command === "promote" ? "vin admin" : "pèdi dwa admin";
+      return `✅ @${targetRecord.id.split("@")[0]} ${label}.`;
+    } catch (error) {
+      console.error(`[NOVARA/WhatsApp] Group command ${command} failed:`, error);
+      return "❌ WhatsApp pa t pèmèt aksyon an. Verifye dwa admin NOVARA yo.";
+    }
   }
   return null;
 }
