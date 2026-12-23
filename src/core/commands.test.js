@@ -7,13 +7,17 @@ test("command aliases resolve to canonical commands", () => {
   assert.equal(getCommandName("STATUS"), "alive");
   assert.equal(getCommandName("blague"), "joke");
   assert.equal(getCommandName("ask"), "8ball");
+  assert.equal(getCommandName("verite"), "truth");
+  assert.equal(getCommandName("defi"), "dare");
+  assert.equal(getCommandName("quiz"), "trivia");
+  assert.equal(getCommandName("repons"), "answer");
   assert.equal(getCommandName("unknown"), null);
 });
 
 test("help lists all registered NOVARA commands", async () => {
   const result = await executeCommand("help");
   assert.match(result, /NOVARA/);
-  for (const command of Object.keys(COMMANDS)) assert.match(result, new RegExp(command.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  for (const command of Object.keys(COMMANDS)) assert.ok(result.includes(command));
 });
 
 test("WhatsApp ping and alive commands respond", async () => {
@@ -37,6 +41,28 @@ test("entertainment commands return responses", async () => {
 test("8ball requires a question and answers when provided", async () => {
   assert.match(await executeCommand("8ball"), /Itilizasyon/);
   assert.match(await executeCommand("8ball", ["Èske", "mwen", "ap", "reyisi?"]), /🎱/);
+});
+
+test("truth and dare commands return safe prompts", async () => {
+  assert.match(await executeCommand("truth"), /VERITE/);
+  assert.match(await executeCommand("dare"), /DEFI/);
+});
+
+test("trivia starts per chat and answer resolves the active question", async () => {
+  const context = { chatId: "test-chat-1" };
+  const question = await executeCommand("trivia", [], context);
+  assert.match(question, /TRIVIA NOVARA/);
+  assert.match(question, /!answer A/);
+  const answer = await executeCommand("answer", ["A"], context);
+  assert.match(answer, /Bon repons|Se pa sa/);
+  assert.match(await executeCommand("answer", ["A"], context), /Pa gen kesyon trivia aktif/);
+});
+
+test("trivia games are isolated by chat", async () => {
+  const first = { chatId: "chat-a" };
+  const second = { chatId: "chat-b" };
+  await executeCommand("trivia", [], first);
+  assert.match(await executeCommand("answer", ["B"], second), /Pa gen kesyon trivia aktif/);
 });
 
 test("unknown commands are ignored", async () => {
