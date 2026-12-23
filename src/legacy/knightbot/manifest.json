@@ -129,7 +129,9 @@
       "sourceSha": "c13cb84416dd29027e4b5489dfc3f2063dcb108a",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp group command: blocks the member from using NOVARA commands in that group without removing them; admin-only, excludes group admins, and persists in the data directory."
     },
     {
       "name": "character",
@@ -765,7 +767,9 @@
       "sourceSha": "70c6455c42a22671fd2c3f0ee4b5fb6df06e25b9",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp group command: mentions non-admin members only, requires sender and bot to be group admins, caps mentions at 100, and does not auto-remove anyone."
     },
     {
       "name": "take",
@@ -863,7 +867,9 @@
       "sourceSha": "2a4a38b71b18ae97e94237e2f9c92d1bf327696a",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp group command: blocks the member from using NOVARA commands in that group without removing them; admin-only, excludes group admins, and persists in the data directory."
     },
     {
       "name": "unmute",

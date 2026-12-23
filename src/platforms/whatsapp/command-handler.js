@@ -1,6 +1,7 @@
 "use strict";
 const { executeCommand } = require("../../core/command-registry");
 const { isOwner, isPlatformAdmin } = require("../../core/permissions");
+const { isBanned } = require("../../features/moderation/ban");
 const { handleInboundAntilink } = require("../../features/moderation/antilink");
 const { handleInboundBadword } = require("../../features/moderation/antibadword");
 const { handleInboundAntitag } = require("../../features/moderation/antitag");
@@ -22,6 +23,9 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
   if (!message?.message) return;
   const fromMe = message.key?.fromMe === true;
   if (fromMe && !isSelfChatMessage(sock, message)) return;
+  const chatId = message.key.remoteJid;
+  const senderId = fromMe ? (sock?.user?.id || chatId) : (message.key.participant || chatId);
+  if (!fromMe && String(chatId || "").endsWith("@g.us") && isBanned(chatId, senderId)) return;
   const body = extractText(message).trim(), prefix = process.env.BOT_PREFIX || "!";
   const activePrefix = body.startsWith(prefix) ? prefix : (prefix !== "." && body.startsWith(".") ? "." : null);
   if (!activePrefix) {
@@ -35,8 +39,6 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
   }
   const [name, ...args] = body.slice(activePrefix.length).trim().split(/\s+/);
   if (!name) return;
-  const chatId = message.key.remoteJid;
-  const senderId = fromMe ? (sock?.user?.id || chatId) : (message.key.participant || chatId);
   const contextInfo = message.message.extendedTextMessage?.contextInfo || {};
   const context = {
     platform:"whatsapp", sock, message, chatId, senderId, sessionId:options.sessionId || "default", isGroup:chatId?.endsWith("@g.us"),
