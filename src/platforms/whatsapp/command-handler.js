@@ -23,8 +23,8 @@ async function handleWhatsAppMessage(sock, message) {
   const fromMe = message.key?.fromMe === true;
   // Accept commands authored by the connected account only in its own self-chat.
   if (fromMe && !isSelfChatMessage(sock, message)) return;
-  const body = extractText(message).trim(), prefix = process.env.BOT_PREFIX || ".";
-  if (!body.startsWith(prefix)) {
+  const body = extractText(message).trim(), prefix = process.env.BOT_PREFIX || "!";
+  const activePrefix = body.startsWith(prefix) ? prefix : (prefix !== "." && body.startsWith(".") ? "." : null);\n  if (!activePrefix) {
     if (fromMe) return;
     try { if (await handleInboundAntitag(sock, message, body)) return; if (await handleInboundAntilink(sock, message, body)) return; if (await handleInboundBadword(sock, message, body)) return; }
     catch (error) { console.error("[NOVARA/WhatsApp] antilink error", error?.message || error); }
