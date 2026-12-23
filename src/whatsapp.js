@@ -78,8 +78,9 @@ async function startWhatsApp() {
         if (!text.startsWith(prefix)) continue;
         const [name, ...args] = text.slice(prefix.length).trim().split(/\s+/);
         if (!name) continue;
+        const startedAt = Date.now();
         try {
-          const response = await executeCommand(name, args, { platform: "WhatsApp", startedAt: Date.now() });
+          const response = await executeCommand(name, args, { platform: "WhatsApp", startedAt });
           if (response) await sock.sendMessage(message.key.remoteJid, { text: response }, { quoted: message });
         } catch (error) {
           console.error(`[NOVARA/WhatsApp] Command ${name} failed:`, error);
