@@ -12,14 +12,14 @@ function extractText(message) {
   return m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || m.videoMessage?.caption || m.documentMessage?.caption || "";
 }
 function normalizeJid(jid) {
-  return String(jid || "").trim().replace(/:\d+(?=@)/, "").toLowerCase();
+  return String(jid || "").trim().replace(/:\\d+(?=@)/, "").toLowerCase();
 }
 function jidPhone(jid) {
   const value = normalizeJid(jid);
   // LIDs are opaque identifiers, not phone numbers. Never compare their digits
   // with a phone number; use the explicit alternate JID when Baileys supplies it.
   if (!value.endsWith("@s.whatsapp.net") && !value.endsWith("@c.us")) return "";
-  return value.split("@")[0].replace(/\D/g, "");
+  return value.split("@")[0].replace(/\\D/g, "");
 }
 function isSelfChatMessage(sock, message) {
   if (!message?.key?.fromMe) return true;
@@ -31,6 +31,17 @@ function isSelfChatMessage(sock, message) {
   const ownPhones = ownJids.map(jidPhone).filter(Boolean);
   const chatPhones = chatJids.map(jidPhone).filter(Boolean);
   return ownPhones.some(phone => chatPhones.includes(phone));
+}
+function shouldProcessWhatsAppUpsert(type, message, nowMs = Date.now()) {
+  if (type === "notify") return true;
+  // Baileys may publish messages sent by this account (including self-chat
+  // commands) as "append". Only accept fresh outgoing messages so reconnect
+  // history cannot replay old commands.
+  if (type !== "append" || message?.key?.fromMe !== true) return false;
+  const timestampSeconds = Number(message.messageTimestamp);
+  if (!Number.isFinite(timestampSeconds) || timestampSeconds <= 0) return false;
+  const ageMs = nowMs - timestampSeconds * 1000;
+  return ageMs >= -30000 && ageMs <= 120000;
 }
 function hasCommandPrefix(body) {
   const prefix = process.env.BOT_PREFIX || "!";
@@ -60,7 +71,7 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
     } catch (error) { console.error("[NOVARA/WhatsApp] moderation error", error?.message || error); }
     return;
   }
-  const [name, ...args] = body.slice(activePrefix.length).trim().split(/\s+/);
+  const [name, ...args] = body.slice(activePrefix.length).trim().split(/\\s+/);
   if (!name) return;
   const contextInfo = message.message.extendedTextMessage?.contextInfo
     || message.message.imageMessage?.contextInfo
@@ -90,4 +101,4 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
     await sock.sendMessage(chatId, { text:error?.message || "NOVARA pa t kapab egzekite command sa a." }, { quoted:message });
   }
 }
-module.exports = { handleWhatsAppMessage, extractText, isSelfChatMessage, hasCommandPrefix, jidPhone };
+module.exports = { handleWhatsAppMessage, extractText, isSelfChatMessage, hasCommandPrefix, jidPhone, shouldProcessWhatsAppUpsert };
