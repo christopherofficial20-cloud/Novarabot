@@ -18,6 +18,7 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.meme`: retrieves a meme from a public provider, rejects NSFW/spoiler results, and only sends media from an allowlisted HTTPS host.
 
 ## Native moderation batch
+- `.antibot on|off|get`: per-group WhatsApp detection of message IDs matching common Baileys bot fingerprints. Disabled by default; requires NOVARA to be a group admin. Because message-ID patterns are heuristic and can produce false positives, NOVARA only posts a warning; it never deletes messages or kicks members.
 - `.delete` / `.del`: deletes the message being replied to. WhatsApp requires NOVARA to be a group admin; Discord requires the bot to have Manage Messages. It does not bulk-delete messages.
 - `.antilink on|off|get`: persistent per-group WhatsApp link protection. Non-admin link messages are deleted only when NOVARA is a group admin; group admins and NOVARA are exempt. The protection is disabled by default.
 - `.antibadword on|off|add <word>|remove <word>|list`: per-group prohibited-word list. Admins manage up to 100 terms; matching non-admin messages are deleted only when NOVARA is a group admin. Disabled by default.
