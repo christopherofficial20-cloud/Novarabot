@@ -83,7 +83,9 @@
       "sourceSha": "e8174c78deb2f0ea96ddd87e1f02b5c429fe37fb",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp group anti-tag protection; admins configure per group, mass-tag messages are deleted only, and automatic member removal is not supported."
     },
     {
       "name": "attp",
