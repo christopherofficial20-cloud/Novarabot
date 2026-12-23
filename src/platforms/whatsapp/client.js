@@ -5,6 +5,7 @@ const qrcode = require("qrcode-terminal");
 const { handleWhatsAppMessage } = require("./command-handler");
 const { handleWelcomeJoin } = require("../../features/community/welcome");
 const { handleAutoread } = require("../../features/utility/autoread");
+const { handleAutotyping } = require("../../features/utility/autotyping");
 
 let activeSocket;
 let reconnectTimer;
@@ -38,6 +39,7 @@ async function startWhatsApp() {
     sock.ev.on("messages.upsert", async ({ messages, type }) => {
       if (type !== "notify") return;
       for (const message of messages || []) {
+        await handleAutotyping(sock, message);
         await handleAutoread(sock, message);
         await handleWhatsAppMessage(sock, message);
       }
