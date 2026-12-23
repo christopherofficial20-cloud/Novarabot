@@ -11,26 +11,28 @@ async function start() {
     .filter(Boolean);
   const whatsappEnabled = String(process.env.ENABLE_WHATSAPP || "true").toLowerCase() !== "false";
   const discordEnabled = String(process.env.ENABLE_DISCORD || "true").toLowerCase() !== "false";
-  const runWhatsApp = whatsappEnabled && (targets.includes("both") || targets.includes("whatsapp"));
+  const sessionApiEnabled = String(process.env.ENABLE_WHATSAPP_SESSION_API || "false").toLowerCase() === "true";
+  const runWhatsApp = !sessionApiEnabled && whatsappEnabled && (targets.includes("both") || targets.includes("whatsapp"));
   const runDiscord = discordEnabled && (targets.includes("both") || targets.includes("discord"));
 
   console.log("[NOVARA] platform configuration:", {
-    whatsapp: runWhatsApp ? "enabled" : "disabled",
+    whatsapp: runWhatsApp ? "enabled" : sessionApiEnabled ? "managed by private pairing dashboard" : "disabled",
     discord: runDiscord ? "enabled" : "disabled"
   });
 
-  if (!runWhatsApp && !runDiscord) {
-    throw new Error("No platform selected. Enable WhatsApp and/or Discord in the environment configuration.");
+  if (!runWhatsApp && !runDiscord && !sessionApiEnabled) {
+    throw new Error("No platform selected. Enable WhatsApp and/or Discord, or the private WhatsApp pairing dashboard.");
   }
 
   const tasks = [];
-  if (String(process.env.ENABLE_WHATSAPP_SESSION_API || "false").toLowerCase() === "true") {
-    const manager = require("./platforms/whatsapp/session-manager");
-    await manager.restoreSessions();
-    require("./services/whatsapp-session-api").startWhatsAppSessionApi();
-    console.log("[NOVARA] Multi-session WhatsApp API enabled.");
-  }
-  if (runWhatsApp) {
+  if (sessionApiEnabled) {
+    tasks.push((async () => {
+      const manager = require("./platforms/whatsapp/session-manager");
+      await manager.restoreSessions();
+      require("./services/whatsapp-session-api").startWhatsAppSessionApi();
+      console.log("[NOVARA] Private WhatsApp pairing dashboard enabled; standard WhatsApp socket is disabled to prevent duplicate logins.");
+    })());
+  } else if (runWhatsApp) {
     tasks.push(
       require("./platforms/whatsapp/client").startWhatsApp()
         .then(() => console.log("[NOVARA] WhatsApp startup initiated"))
@@ -68,9 +70,7 @@ async function start() {
   if (failures.length === results.length) {
     throw new AggregateError(failures.map(result => result.reason), "All configured NOVARA platforms failed to start.");
   }
-  if (failures.length) {
-    console.error("[NOVARA] One platform failed; the other platform remains active.");
-  }
+  if (failures.length) console.error("[NOVARA] One platform failed; another platform remains active.");
   return results;
 }
 
