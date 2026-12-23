@@ -469,7 +469,9 @@
       "sourceSha": "3864c388bac53d3a6eb14ebc665d2ea7a9c58558",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native news reader uses the BBC World RSS feed; text-only output, bounded results, HTTPS allowlisted BBC links, and no embedded API key."
     },
     {
       "name": "owner",
@@ -958,4 +960,4 @@
       "notes": "NOVARA-native WhatsApp group welcome messages; per-group persistent configuration, admin command, and safe default-off behavior."
     }
   ]
-}
+}\n
