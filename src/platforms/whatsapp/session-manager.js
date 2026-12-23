@@ -30,8 +30,71 @@ function safeId(value) {
 function isRateLimited(error) {
   return error?.data === 429 || error?.output?.statusCode === 429 || error?.statusCode === 429;
 }
+async function migrateLegacySessions() {
+  // Railway's persistent volume is mounted at a new path so it cannot mask
+  // the previous container directory. Copy old account data only when the
+  // matching destination does not exist; never overwrite or delete sessions.
+  if (!process.env.WHATSAPP_SESSIONS_ROOT) return 0;
+  const legacyRoot = path.resolve("./sessions/whatsapp-multi");
+  if (legacyRoot === root) return 0;
+
+  let legacyRows = [];
+  try {
+    const parsed = JSON.parse(await fs.readFile(path.join(legacyRoot, "registry.json"), "utf8"));
+    if (Array.isArray(parsed)) legacyRows = parsed.filter(row =>
+      row && /^[a-zA-Z0-9_-]{8,80}$/.test(String(row.id || "")) &&
+      typeof row.ownerId === "string" && row.ownerId.length > 0
+    );
+  } catch (error) {
+    if (error.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+    if (error instanceof SyntaxError) console.error("[NOVARA/WhatsApp] legacy registry is invalid; preserving it without migration.");
+  }
+
+  let copied = 0;
+  for (const row of legacyRows) {
+    const source = path.join(legacyRoot, row.id);
+    const destination = path.join(root, row.id);
+    try {
+      await fs.access(source);
+      try {
+        await fs.access(destination);
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+        await fs.cp(source, destination, { recursive: true, errorOnExist: true, force: false });
+        copied += 1;
+      }
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+
+  const targetRegistry = new Map();
+  try {
+    const rows = JSON.parse(await fs.readFile(registryPath, "utf8"));
+    if (Array.isArray(rows)) {
+      for (const row of rows) if (row?.id && row?.ownerId) targetRegistry.set(row.id, row);
+    }
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  for (const row of legacyRows) if (!targetRegistry.has(row.id)) targetRegistry.set(row.id, row);
+  if (targetRegistry.size) {
+    const tmp = registryPath + ".migration.tmp";
+    await fs.writeFile(tmp, JSON.stringify([...targetRegistry.values()], null, 2), { mode: 0o600 });
+    await fs.rename(tmp, registryPath);
+  }
+  if (copied || legacyRows.length) {
+    console.log("[NOVARA/WhatsApp] persistent session migration checked", {
+      accountFoldersCopied: copied,
+      registryEntriesAvailable: legacyRows.length
+    });
+  }
+  return copied;
+}
+
 async function ensureRoot() {
   await fs.mkdir(root, { recursive: true, mode: 0o700 });
+  await migrateLegacySessions();
   try {
     const rows = JSON.parse(await fs.readFile(registryPath, "utf8"));
     for (const row of rows) if (row?.id && row?.ownerId) registry.set(row.id, row);
