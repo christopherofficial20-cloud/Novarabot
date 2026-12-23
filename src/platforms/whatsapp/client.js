@@ -9,6 +9,7 @@ const { handleAutoread } = require("../../features/utility/autoread");
 const { handleAutotyping } = require("../../features/utility/autotyping");
 const { incrementMessageCount } = require("../../features/community/topmembers");
 const { handleAutoLike } = require("../../features/utility/autolike");
+const { rememberStatusMessage } = require("../../features/utility/savestatus");
 
 let activeSocket;
 let reconnectTimer;
@@ -49,8 +50,9 @@ async function startWhatsApp() {
       if (update.action === "remove") await handleGoodbyeLeave(sock, update.id, update.participants);
     });
     sock.ev.on("messages.upsert", async ({ messages, type }) => {
-      if (type !== "notify") return;
       for (const message of messages || []) {
+        rememberStatusMessage(message);
+        if (type !== "notify") continue;
         incrementMessageCount(message);
         await handleAutoLike(sock, message);
         await handleAutotyping(sock, message);

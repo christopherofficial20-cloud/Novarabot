@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 61/106 commands have NOVARA-native implementations tracked in the migration inventory.
-- 45/106 remain to be adapted and reviewed.
+- 62/106 commands have NOVARA-native implementations tracked in the migration inventory.
+- 44/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -14,7 +14,6 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.anime`: anime title search through Jikan API.
 - `.translate` / `.tr`: LibreTranslate-compatible endpoint configured with `TRANSLATE_API_URL`; optional `TRANSLATE_API_KEY`.
 - `.trivia` / `.quiz`, `.hangman`, `.tictactoe` / `.ttt`: local lightweight games. Game state is process-memory only and resets on restart.
-
 - `.gif`: GIPHY search. Requires `GIPHY_API_KEY` in hosting environment variables; media links are restricted to GIPHY HTTPS hosts.
 - `.meme`: retrieves a meme from a public provider, rejects NSFW/spoiler results, and only sends media from an allowlisted HTTPS host.
 
@@ -25,7 +24,6 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.antitag on|off|get`: per-group protection against mass tagging. Deletes a message that tags at least half the group (minimum three) or ten unique numeric mentions; admins are exempt. Requires NOVARA to be a group admin and is disabled by default. It never kicks or bans members.
 - `.tag` / `.tagall`: admin-only group announcement that mentions up to 100 WhatsApp participants. It sends a text announcement and does not download or resend arbitrary quoted media.
 - `.hidetag`: WhatsApp-only admin command that sends a text message mentioning up to 100 non-admin group members. NOVARA must also be a group admin. It does not resend quoted media; Discord is not supported for this command.
-
 - `.welcome on|off|get|set <message>|reset`: persistent per-group WhatsApp welcome message. Supports `{user}`, `{group}`, and `{description}` placeholders; disabled by default.
 - `.goodbye on|off|get|set <message>|reset`: persistent per-group WhatsApp departure message. Supports `{user}` and `{group}` placeholders; disabled by default.
 - `.topmembers`: shows the five most active members in the current WhatsApp group. NOVARA counts incoming group messages from the moment the feature is deployed; counts are stored in `data/message-counts.json` or `NOVARA_DATA_DIR`.
@@ -41,6 +39,7 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.settings`: owner-only, read-only summary of configured features; hides API secrets and shows per-group moderation/welcome toggles when used in a group.
 - `.ping` / `.alive`: reports NOVARA response timing when the incoming message timestamp is available, plus process uptime and app version; no external API or secret is required.
 - `.emojimix 😎+🥰`: finds a transparent WebP emoji sticker through Tenor API v2. Requires `TENOR_API_KEY` in Railway/Render; no FFmpeg or embedded legacy key.
+- `.savestatus` / `.save-status`: owner-only, manual WhatsApp status saving. Reply directly to an incoming status and send `.savestatus`; supported content is text, image, video, and audio. It forwards only to the owner's private chat, keeps a short in-memory cache for status media, and has no automatic-save mode.
 
 ## Startup registration
 All native command modules are registered from one entry point, `src/core/register-commands.js`. Duplicate `owner` and `joke` definitions were removed so startup does not fail on duplicate command names.
@@ -55,5 +54,5 @@ All native command modules are registered from one entry point, `src/core/regist
 - Weather/anime/meme use public endpoints; rate limits and availability are controlled by those providers. GIF search requires a GIPHY key.
 - Translation and AI remain unavailable until an operator configures a compatible provider.
 - The games in this batch are process-local; multi-instance shared game state is not yet implemented.
-
 - `.autolike status on|off`, `.autolike message on|off`, `.autolike all on|off`: owner-only WhatsApp automatic 🔥 reactions. Status reactions apply to incoming WhatsApp status updates; message reactions apply to incoming private chats only (not groups). Both are disabled by default, independently configurable, and use a fixed fire emoji. Recent duplicate events are suppressed in process memory.
+- Manual `.savestatus` requires the bot to have received the status while online for the best chance of saving media. Its cache is memory-only and clears when the process restarts.
