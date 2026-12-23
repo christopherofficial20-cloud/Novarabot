@@ -48,7 +48,8 @@ function registerTopMembersCommand() {
       const top = getTopMembers(ctx.chatId, 5);
       if (!top.length) return "Pa gen aktivite anrejistre pou gwoup sa a ankò. NOVARA ap kòmanse konte mesaj depi kounye a.";
       const lines = top.map((member,index) => (index + 1) + ". @" + member.id.split("@")[0].split(":")[0] + " — " + member.count + " mesaj");
-      return { text:"🏆 *Top manm gwoup la*\n\n" + lines.join("\n"), mentions:top.map(member => member.id) };
+      await ctx.sock.sendMessage(ctx.chatId, { text:"🏆 *Top manm gwoup la*\n\n" + lines.join("\n"), mentions:top.map(member => member.id) });
+      return null;
     }
   });
 }
