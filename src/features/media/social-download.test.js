@@ -16,6 +16,11 @@ test("requires a clean HTTPS Cobalt API base URL", () => {
   assert.equal(getCobaltEndpoint("https://user:pass@cobalt.example"), null);
 });
 
+test("allows HTTP only for Railway private Cobalt endpoints", () => {
+  assert.equal(getCobaltEndpoint("http://novara-cobalt.railway.internal:9000"), "http://novara-cobalt.railway.internal:9000/");
+  assert.equal(getCobaltEndpoint("http://cobalt.example"), null);
+});
+
 test("validates media URLs and identifies picker media types", () => {
   assert.equal(validateMediaUrl("javascript:alert(1)"), null);
   assert.equal(mediaKind({type:"photo"}), "image");
