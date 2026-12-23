@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 58/106 commands have NOVARA-native implementations tracked in the manifest.
-- 48/106 remain to be adapted and reviewed.
+- 59/106 commands have NOVARA-native implementations tracked in the migration inventory.
+- 47/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -19,6 +19,7 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.meme`: retrieves a meme from a public provider, rejects NSFW/spoiler results, and only sends media from an allowlisted HTTPS host.
 
 ## Native moderation batch
+- `.delete` / `.del`: deletes the message being replied to. WhatsApp requires NOVARA to be a group admin; Discord requires the bot to have Manage Messages. It does not bulk-delete messages.
 - `.antilink on|off|get`: persistent per-group WhatsApp link protection. Non-admin link messages are deleted only when NOVARA is a group admin; group admins and NOVARA are exempt. The protection is disabled by default.
 - `.antibadword on|off|add <word>|remove <word>|list`: per-group prohibited-word list. Admins manage up to 100 terms; matching non-admin messages are deleted only when NOVARA is a group admin. Disabled by default.
 - `.antitag on|off|get`: per-group protection against mass tagging. Deletes a message that tags at least half the group (minimum three) or ten unique numeric mentions; admins are exempt. Requires NOVARA to be a group admin and is disabled by default. It never kicks or bans members.
