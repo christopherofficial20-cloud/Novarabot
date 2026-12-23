@@ -227,7 +227,9 @@
       "sourceSha": "cc13e4caafee733a2a4fad04b3bbe76c1d6d9921",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native emoji sticker search through Tenor API v2; requires TENOR_API_KEY, requests transparent WebP stickers, validates Tenor media hosts and caps downloads at 512 KiB. No legacy API key or FFmpeg dependency."
     },
     {
       "name": "facebook",
