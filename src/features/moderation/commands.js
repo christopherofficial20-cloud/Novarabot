@@ -171,12 +171,6 @@ Itilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
     const users = [...members.values()].filter(m => !m.user.bot).slice(0,50);
     return (ctx.text || "Atansyon tout moun:") + "\n" + users.map(m => "<@" + m.id + ">").join(" ");
   }});
-  registerCommand({ name:"hidetag", description:"Voye yon mesaj san afiche lis moun yo tag.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
-    await whatsappGroup(ctx); const meta = await ctx.sock.groupMetadata(ctx.chatId);
-    const mentions = (meta.participants || []).slice(0,100).map(p => p.id);
-    if (!mentions.length) return "Pa gen manm nan gwoup la.";
-    await ctx.sock.sendMessage(ctx.chatId, { text:ctx.text || "📢", mentions }); return null;
-  }});
   registerCommand({ name:"warn", description:"Bay yon manm yon avètisman.", permission:"admin", execute:ctx => {
     if (!groupOnly(ctx)) return "Kòmand sa a mache sèlman nan gwoup/sèvè.";
     const target = replyTarget(ctx); if (!target) return "Tag yon manm oswa reponn mesaj li.";
