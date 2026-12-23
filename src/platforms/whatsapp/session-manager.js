@@ -2,6 +2,7 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const database = require("../../services/database");
 const pino = require("pino");
 const { handleWhatsAppMessage, shouldProcessWhatsAppUpsert } = require("./command-handler");
 const { handleWelcomeJoin } = require("../../features/community/welcome");
@@ -176,11 +177,42 @@ async function ensureRoot() {
     const rows = JSON.parse(await fs.readFile(registryPath, "utf8"));
     for (const row of rows) if (row?.id && row?.ownerId) registry.set(row.id, row);
   } catch (error) { if (error.code !== "ENOENT") throw error; }
+
+  // Neon mirrors account ownership metadata only. Baileys auth keys stay on
+  // the Railway persistent volume and are never uploaded to Postgres.
+  try {
+    const remoteRows = await database.loadWhatsAppRegistry();
+    let recovered = false;
+    for (const row of remoteRows) {
+      if (!row?.id || !row?.ownerId || registry.has(row.id)) continue;
+      try {
+        await fs.access(path.join(root, row.id));
+        registry.set(row.id, { id: row.id, ownerId: row.ownerId, createdAt: row.createdAt });
+        recovered = true;
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+    }
+    if (recovered) {
+      const tmp = registryPath + ".neon-recovery.tmp";
+      await fs.writeFile(tmp, JSON.stringify([...registry.values()], null, 2), { mode: 0o600 });
+      await fs.rename(tmp, registryPath);
+      console.log("[NOVARA/DB] recovered WhatsApp registry metadata from Neon; session files remain on Railway.");
+    }
+    await database.syncWhatsAppRegistry([...registry.values()]);
+  } catch (error) {
+    console.warn("[NOVARA/DB] Neon registry sync unavailable; Railway volume remains authoritative:", error?.message || error);
+  }
 }
 async function saveRegistry() {
   const tmp = registryPath + ".tmp";
   await fs.writeFile(tmp, JSON.stringify([...registry.values()], null, 2), { mode: 0o600 });
   await fs.rename(tmp, registryPath);
+  try {
+    await database.syncWhatsAppRegistry([...registry.values()]);
+  } catch (error) {
+    console.warn("[NOVARA/DB] registry mirror failed; local Railway registry is preserved:", error?.message || error);
+  }
 }
 function publicState(entry) {
   return { id:entry.id, status:entry.status, phone:entry.phone || null, qr:entry.qr || null,
