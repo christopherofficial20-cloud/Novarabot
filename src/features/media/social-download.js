@@ -17,7 +17,7 @@ function parseSocialUrl(value, platform) {
 function getCobaltEndpoint(value) {
   if (!value) return null;
   try {
-    const url = new URL(value);
+    url.pathname = url.pathname.replace(/\/+$/, "") + "/";
     if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return null;
     url.pathname = url.pathname.replace(/\\/+$/, "") + "/";
     return url.toString();
@@ -29,7 +29,7 @@ function validateMediaUrl(value) {
     const url = new URL(value);
     return url.protocol === "https:" ? url.toString() : null;
   } catch { return null; }
-}
+  return /\.(jpe?g|png|webp)(?:[?#]|$)/.test(filename) ? "image" : "video";
 
 function mediaKind(item) {
   if (item?.type === "photo") return "image";
