@@ -745,7 +745,9 @@
       "sourceSha": "c10878e85ee2588d9e634862191e3c73e124bc51",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "Covered by NOVARA's native .tag/.tagall command: WhatsApp group admin-only, tags up to 100 members, and does not download or resend arbitrary quoted media."
     },
     {
       "name": "tagall",
