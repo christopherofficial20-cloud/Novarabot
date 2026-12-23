@@ -6,17 +6,30 @@ const crypto=require("node:crypto");
 const manager=require("../platforms/whatsapp/session-manager");
 
 function tokenOwners() {
-  try { return JSON.parse(process.env.NOVARA_DASHBOARD_TOKENS || "{}"); }
-  catch { throw new Error("NOVARA_DASHBOARD_TOKENS must be valid JSON."); }
+  try {
+    const parsed=JSON.parse(process.env.NOVARA_DASHBOARD_TOKENS || "{}");
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Expected a JSON object mapping access tokens to owner IDs.");
+    }
+    return parsed;
+  } catch {
+    throw new Error("NOVARA_DASHBOARD_TOKENS must be a valid JSON object.");
+  }
+}
+function tokenMatches(expected,supplied) {
+  if (!expected || !supplied) return false;
+  const a=Buffer.from(String(expected)), b=Buffer.from(String(supplied));
+  return a.length===b.length && crypto.timingSafeEqual(a,b);
 }
 function authenticate(req) {
-  const supplied=String(req.headers.authorization || "").replace(/^Bearer\s+/i,"");
+  const supplied=String(req.headers.authorization || "").replace(/^Bearer\s+/i,"").trim();
   if (!supplied) return null;
   const owners=tokenOwners();
   for (const [token,ownerId] of Object.entries(owners)) {
-    const a=Buffer.from(token), b=Buffer.from(supplied);
-    if (a.length===b.length && crypto.timingSafeEqual(a,b)) return String(ownerId);
+    if (tokenMatches(token,supplied)) return String(ownerId);
   }
+  // Backward-compatible single-admin token for the WhatsApp Sessions API.
+  if (tokenMatches(process.env.WHATSAPP_SESSION_API_TOKEN,supplied)) return "admin";
   return null;
 }
 function send(res,status,data) {
