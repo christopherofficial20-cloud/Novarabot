@@ -21,7 +21,7 @@ async function handleWhatsAppMessage(sock, message) {
   const contextInfo = message.message.extendedTextMessage?.contextInfo || {};
   const context = { platform:"whatsapp", sock, message, chatId, senderId, isGroup:chatId?.endsWith("@g.us"),
     args, text:args.join(" "), mentionedJids:contextInfo.mentionedJid || [],
-    repliedParticipant:contextInfo.participant || null, isOwner:false, isAdmin:false };
+    repliedParticipant:contextInfo.participant || null, repliedMessageId:contextInfo.stanzaId || null, isOwner:false, isAdmin:false };
   context.isOwner = isOwner(context);
   context.isAdmin = await isPlatformAdmin(context);
   try {
