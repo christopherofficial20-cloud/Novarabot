@@ -4,20 +4,35 @@ const { isOwner, isPlatformAdmin } = require("../../core/permissions");
 const { handleInboundAntilink } = require("../../features/moderation/antilink");
 const { handleInboundBadword } = require("../../features/moderation/antibadword");
 const { handleInboundAntitag } = require("../../features/moderation/antitag");
+
 function extractText(message) {
   const m = message.message || {};
   return m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || m.videoMessage?.caption || m.documentMessage?.caption || "";
 }
+function jidPhone(jid) {
+  return String(jid || "").split("@")[0].split(":")[0].replace(/\D/g, "");
+}
+function isSelfChatMessage(sock, message) {
+  if (!message?.key?.fromMe) return true;
+  const ownPhone = jidPhone(sock?.user?.id);
+  const chatPhone = jidPhone(message.key.remoteJid);
+  return Boolean(ownPhone && chatPhone && ownPhone === chatPhone);
+}
 async function handleWhatsAppMessage(sock, message) {
-  if (!message?.message || message.key?.fromMe) return;
+  if (!message?.message) return;
+  const fromMe = message.key?.fromMe === true;
+  // Accept commands authored by the connected account only in its own self-chat.
+  if (fromMe && !isSelfChatMessage(sock, message)) return;
   const body = extractText(message).trim(), prefix = process.env.BOT_PREFIX || ".";
   if (!body.startsWith(prefix)) {
+    if (fromMe) return;
     try { if (await handleInboundAntitag(sock, message, body)) return; if (await handleInboundAntilink(sock, message, body)) return; if (await handleInboundBadword(sock, message, body)) return; }
     catch (error) { console.error("[NOVARA/WhatsApp] antilink error", error?.message || error); }
     return;
   }
   const [name, ...args] = body.slice(prefix.length).trim().split(/\s+/); if (!name) return;
-  const chatId = message.key.remoteJid, senderId = message.key.participant || chatId;
+  const chatId = message.key.remoteJid;
+  const senderId = fromMe ? (sock?.user?.id || chatId) : (message.key.participant || chatId);
   const contextInfo = message.message.extendedTextMessage?.contextInfo || {};
   const context = { platform:"whatsapp", sock, message, chatId, senderId, isGroup:chatId?.endsWith("@g.us"),
     args, text:args.join(" "), mentionedJids:contextInfo.mentionedJid || [],
@@ -32,4 +47,4 @@ async function handleWhatsAppMessage(sock, message) {
     await sock.sendMessage(chatId, { text:error?.message || "NOVARA pa t kapab egzekite command sa a." }, { quoted:message });
   }
 }
-module.exports = { handleWhatsAppMessage, extractText };
+module.exports = { handleWhatsAppMessage, extractText, isSelfChatMessage };
