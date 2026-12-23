@@ -219,7 +219,29 @@ async function startSocket(id) {
   entry.socket = sock;
   entry.status = state.creds.registered ? "connecting" : "waiting_for_scan";
   entry.updatedAt = new Date().toISOString();
-  sock.ev.on("creds.update", saveCreds);
+  // Baileys emits creds.update asynchronously. A full Railway volume can make
+  // saveCreds reject with ENOSPC; never let that rejection crash the whole bot.
+  // Keep all existing session files untouched and expose the storage failure.
+  sock.ev.on("creds.update", async () => {
+    try {
+      await saveCreds();
+      if (entry.storageWriteFailed) {
+        entry.storageWriteFailed = false;
+        if (entry.status === "storage_error") entry.status = "connected";
+      }
+    } catch (error) {
+      const code = error?.code || error?.cause?.code;
+      entry.storageWriteFailed = true;
+      entry.status = code === "ENOSPC" || code === "EDQUOT" ? "storage_error" : "error";
+      entry.lastError = code === "ENOSPC" || code === "EDQUOT"
+        ? "WhatsApp storage is full. Free space or increase the Railway volume before pairing or saving session changes."
+        : (error?.message || "Could not persist WhatsApp credentials.");
+      entry.updatedAt = new Date().toISOString();
+      console.error("[NOVARA/WhatsApp] credential persistence failed; session data was not deleted", {
+        sessionId: id, code: code || "UNKNOWN", message: error?.message || String(error)
+      });
+    }
+  });
   sock.ev.on("call", calls => handleIncomingCalls(sock, calls, id).catch(error => console.error("[NOVARA/Anticall]", error?.message || error)));
   sock.ev.on("group-participants.update", async update => {
     try {
