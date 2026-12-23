@@ -4,6 +4,7 @@ const { registerNewsCommand } = require("./news");
 const { registerEmojiMixCommand } = require("./emojimix");
 const { registerTikTokCommand } = require("./tiktok");
 const { registerSocialDownloadCommands } = require("./social-download");
+const { sendSticker } = require("./sticker");
 
 async function sendGif(ctx, query) {
   if (!query) return "Itilizasyon: .gif mo_ou_ap_chèche";
@@ -42,10 +43,13 @@ async function sendMeme(ctx) {
 function registerMediaCommands() {
   registerCommand({ name:"gif", description:"Chèche epi voye yon GIF. Bezwen GIPHY_API_KEY.", execute:ctx => sendGif(ctx, ctx.args.join(" ")) });
   registerCommand({ name:"meme", description:"Voye yon meme ki pa NSFW.", execute:sendMeme });
+  const stickerCommand = { description:"Konvèti yon imaj an sticker WhatsApp WebP.", execute:sendSticker };
+  registerCommand({ name:"sticker", ...stickerCommand });
+  registerCommand({ name:"s", ...stickerCommand });
   registerNewsCommand(registerCommand);
   registerEmojiMixCommand(registerCommand);
   registerTikTokCommand(registerCommand);
   registerSocialDownloadCommands(registerCommand);
 }
 
-module.exports = { registerMediaCommands, sendGif, sendMeme };
+module.exports = { registerMediaCommands, sendGif, sendMeme, sendSticker };

@@ -41,11 +41,16 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
   }
   const [name, ...args] = body.slice(activePrefix.length).trim().split(/\s+/);
   if (!name) return;
-  const contextInfo = message.message.extendedTextMessage?.contextInfo || {};
+  const contextInfo = message.message.extendedTextMessage?.contextInfo
+    || message.message.imageMessage?.contextInfo
+    || message.message.videoMessage?.contextInfo
+    || message.message.documentMessage?.contextInfo
+    || {};
   const context = {
     platform:"whatsapp", sock, message, chatId, senderId, sessionId:options.sessionId || "default", isGroup:chatId?.endsWith("@g.us"),
     args, text:args.join(" "), mentionedJids:contextInfo.mentionedJid || [],
     repliedParticipant:contextInfo.participant || null, repliedMessageId:contextInfo.stanzaId || null,
+    quotedMessage:contextInfo.quotedMessage || null,
     isOwner:false, isAdmin:false
   };
   context.isOwner = fromMe ? true : isOwner(context);
