@@ -4,15 +4,15 @@ const { registerCommand, getCommands } = require("../../core/command-registry");
 const { generateText } = require("../ai/provider");
 const { createPingResponse } = require("../utility/ping");
 function registerNovaraCommands() {
-  registerCommand({ name:"ping", aliases:["p","alive","bot"], description:"Verify NOVARA status, response timing and uptime.", execute:ctx=>createPingResponse({ message:ctx.message }) });
+  registerCommand({ name:"ping", aliases:["p","alive","bot","status"], description:"Verify NOVARA status, response timing and uptime.", execute:ctx=>createPingResponse({ message:ctx.message }) });
   registerCommand({ name:"about", aliases:["novara"], description:"About NOVARA.", execute:()=>"NOVARA — Unified WhatsApp + Discord assistant. Built for extensible commands, moderation, media, AI and automation." });
-  registerCommand({ name:"uptime", aliases:["runtime"], description:"Show uptime and memory.", execute:() => {
+  registerCommand({ name:"info", aliases:["botinfo"], description:"Show NOVARA bot information.", execute:ctx => "🤖 NOVARA WhatsApp Bot\\nVersion: " + (process.env.npm_package_version || "3.x") + "\\nPlatform: " + (ctx.platform || "WhatsApp") + "\\nUptime: " + Math.floor(process.uptime()) + " seconds\\nCommands: " + getCommands({ platform: ctx.platform || "whatsapp" }).length });\n  registerCommand({ name:"restart", description:"Safely reconnect this WhatsApp session (admin only).", permission:"admin", platforms:["whatsapp"], execute:ctx => { if (!ctx.sock?.end) return "Pa kapab rekòmanse sesyon sa a."; setTimeout(() => { try { ctx.sock.end(new Error("Restart requested by NOVARA admin")); } catch (error) { console.error("[NOVARA] restart failed:", error.message); } }, 700); return "♻️ NOVARA ap rekonekte sesyon WhatsApp sa a..."; } });\n  registerCommand({ name:"uptime", aliases:["runtime"], description:"Show uptime and memory.", execute:() => {
     const seconds = Math.floor(process.uptime());
     const memory = Math.round(process.memoryUsage().rss / 1024 / 1024);
     return "⏱️ Uptime: " + seconds + "s\n🧠 RAM: " + memory + " MB\n🖥️ Host: " + os.platform();
   }});
   registerCommand({ name:"help", aliases:["menu","commands"], description:"List active commands.", execute:() => {
-    const lines = getCommands().map(c => "• ." + c.name + " — " + c.description);
+    const prefix = process.env.BOT_PREFIX || "!";\n    const lines = getCommands({ platform:"whatsapp" }).map(c => "• " + prefix + c.name + " — " + c.description);
     return "🤖 NOVARA COMMANDS\n\n" + lines.join("\n") + "\n\nLegacy modules are being adapted and tested before activation.";
   }});
   registerCommand({ name:"id", description:"Show chat and user identifiers.", execute:ctx =>
