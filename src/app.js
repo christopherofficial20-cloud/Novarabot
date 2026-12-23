@@ -10,8 +10,9 @@ async function start() {
     .map(value => value.trim())
     .filter(Boolean);
   const whatsappEnabled = String(process.env.ENABLE_WHATSAPP || "true").toLowerCase() !== "false";
+  const discordEnabled = String(process.env.ENABLE_DISCORD || "true").toLowerCase() !== "false";
   const runWhatsApp = whatsappEnabled && (targets.includes("both") || targets.includes("whatsapp"));
-  const runDiscord = targets.includes("both") || targets.includes("discord");
+  const runDiscord = discordEnabled && (targets.includes("both") || targets.includes("discord"));
 
   console.log("[NOVARA] platform configuration:", {
     whatsapp: runWhatsApp ? "enabled" : "disabled",
@@ -19,7 +20,7 @@ async function start() {
   });
 
   if (!runWhatsApp && !runDiscord) {
-    throw new Error("No platform selected. Set ENABLE_WHATSAPP=true and/or PLATFORMS=discord.");
+    throw new Error("No platform selected. Enable WhatsApp and/or Discord in the environment configuration.");
   }
 
   const tasks = [];
@@ -54,6 +55,8 @@ async function start() {
           })
       );
     }
+  } else {
+    console.log("[NOVARA/Discord] disabled by configuration.");
   }
 
   if (!tasks.length) {
