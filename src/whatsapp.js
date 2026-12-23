@@ -3,6 +3,21 @@ const fs = require("node:fs");
 const pino = require("pino");
 const qrcode = require("qrcode-terminal");
 const { context, trace, tracer, withSpan, SpanKind, SpanStatusCode } = require("./tracing");
+const { executeCommand } = require("./core/commands");
+
+function extractText(message) {
+  const content = message?.message;
+  if (!content) return "";
+  const type = Object.keys(content).find(key => !["senderKeyDistributionMessage", "messageContextInfo"].includes(key));
+  const item = type ? content[type] : null;
+  return content.conversation ||
+    content.extendedTextMessage?.text ||
+    item?.text ||
+    item?.caption ||
+    content.imageMessage?.caption ||
+    content.videoMessage?.caption ||
+    "";
+}
 
 async function startWhatsApp() {
   const baileys = await import("@whiskeysockets/baileys");
@@ -11,8 +26,6 @@ async function startWhatsApp() {
   fs.mkdirSync(sessionDir, { recursive: true });
 
   const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
-  // One trace per connection attempt, ended once WhatsApp answers (connected or asking
-  // to pair) or the connection closes.
   let connectSpan = tracer.startSpan("whatsapp connect", {
     root: true,
     kind: SpanKind.CLIENT,
@@ -23,7 +36,6 @@ async function startWhatsApp() {
     connectSpan = null;
   };
 
-  // Created inside the span's context so the WebSocket upgrade request nests under it.
   const sock = context.with(trace.setSpan(context.active(), connectSpan), () => makeWASocket({
     auth: state,
     logger: pino({ level: process.env.NODE_ENV === "production" ? "warn" : "info" }),
@@ -61,8 +73,18 @@ async function startWhatsApp() {
     await withSpan("whatsapp messages.upsert", { root: true, kind: SpanKind.CONSUMER, attributes }, async () => {
       for (const message of messages) {
         if (!message.message || message.key.fromMe) continue;
-        // Legacy Knightbot-MD command handlers will be integrated through the adapter layer.
-        // Do not log message bodies or authentication/session data.
+        const text = extractText(message).trim();
+        const prefix = process.env.BOT_PREFIX || "!";
+        if (!text.startsWith(prefix)) continue;
+        const [name, ...args] = text.slice(prefix.length).trim().split(/\s+/);
+        if (!name) continue;
+        try {
+          const response = await executeCommand(name, args, { platform: "WhatsApp", startedAt: Date.now() });
+          if (response) await sock.sendMessage(message.key.remoteJid, { text: response }, { quoted: message });
+        } catch (error) {
+          console.error(`[NOVARA/WhatsApp] Command ${name} failed:`, error);
+          await sock.sendMessage(message.key.remoteJid, { text: "❌ Gen yon erè pandan NOVARA t ap egzekite kòmand sa a." }, { quoted: message }).catch(() => {});
+        }
       }
     });
   });
