@@ -3,6 +3,7 @@ const { executeCommand } = require("../../core/command-registry");
 const { isOwner, isPlatformAdmin } = require("../../core/permissions");
 const { handleInboundAntilink } = require("../../features/moderation/antilink");
 const { handleInboundBadword } = require("../../features/moderation/antibadword");
+const { handleInboundAntitag } = require("../../features/moderation/antitag");
 function extractText(message) {
   const m = message.message || {};
   return m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || m.videoMessage?.caption || m.documentMessage?.caption || "";
@@ -11,7 +12,7 @@ async function handleWhatsAppMessage(sock, message) {
   if (!message?.message || message.key?.fromMe) return;
   const body = extractText(message).trim(), prefix = process.env.BOT_PREFIX || ".";
   if (!body.startsWith(prefix)) {
-    try { if (await handleInboundAntilink(sock, message, body)) return; if (await handleInboundBadword(sock, message, body)) return; }
+    try { if (await handleInboundAntitag(sock, message, body)) return; if (await handleInboundAntilink(sock, message, body)) return; if (await handleInboundBadword(sock, message, body)) return; }
     catch (error) { console.error("[NOVARA/WhatsApp] antilink error", error?.message || error); }
     return;
   }
