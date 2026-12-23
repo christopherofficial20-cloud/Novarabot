@@ -13,6 +13,7 @@ const { handleAutoLike } = require("../../features/utility/autolike");
 const { rememberStatusMessage } = require("../../features/utility/savestatus");
 const { handleViewOnceAlert } = require("../../features/utility/viewonce-alert");
 const { handleDeletedMessage } = require("../../features/moderation/antidelete");
+const { handleIncomingCalls } = require("../../features/moderation/anticall");
 
 const root = path.resolve(process.env.WHATSAPP_SESSIONS_ROOT || "./sessions/whatsapp-multi");
 const registryPath = path.join(root, "registry.json");
@@ -79,6 +80,7 @@ async function startSocket(id) {
   entry.status = state.creds.registered ? "connecting" : "waiting_for_scan";
   entry.updatedAt = new Date().toISOString();
   sock.ev.on("creds.update", saveCreds);
+  sock.ev.on("call", calls => handleIncomingCalls(sock, calls, id).catch(error => console.error("[NOVARA/Anticall]", error?.message || error)));
   sock.ev.on("group-participants.update", async update => {
     try {
       if (update.action === "add") await handleWelcomeJoin(sock, update.id, update.participants);
