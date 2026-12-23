@@ -35,6 +35,7 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.autoread on|off|get`: owner-only global WhatsApp read-receipt control. Disabled by default; marks incoming messages as read when enabled.
 - `.autotyping on|off|get`: owner-only WhatsApp composing-presence indicator. Disabled by default; briefly shows NOVARA as typing when incoming messages arrive.
 - `.settings`: owner-only, read-only summary of configured features; hides API secrets and shows per-group moderation/welcome toggles when used in a group.
+- `.ping` / `.alive`: reports NOVARA response timing when the incoming message timestamp is available, plus process uptime and app version; no external API or secret is required.
 - `.emojimix 😎+🥰`: finds a transparent WebP emoji sticker through Tenor API v2. Requires `TENOR_API_KEY` in Railway/Render; no FFmpeg or embedded legacy key.
 
 ## Startup registration
