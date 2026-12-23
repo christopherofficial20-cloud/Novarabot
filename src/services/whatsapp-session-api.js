@@ -32,7 +32,7 @@ function startWhatsAppSessionApi() {
   const server=http.createServer(async(req,res)=>{
     try {
       const url=new URL(req.url,"http://localhost");
-      const pathname=url.pathname.replace(/\\/+$/, "") || "/";
+      const pathname=url.pathname.endsWith("/") && url.pathname.length>1 ? url.pathname.slice(0,-1) : url.pathname;
       if(req.method==="GET" && (pathname==="/" || pathname==="/dashboard")) {
         const html=fs.readFileSync(path.resolve(__dirname,"../../dashboard/whatsapp/index.html"));
         res.writeHead(200,{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"});
