@@ -80,8 +80,24 @@ async function startWhatsApp() {
         if (!name) continue;
         const startedAt = Date.now();
         try {
-          const response = await executeCommand(name, args, { platform: "WhatsApp", startedAt });
-          if (response) await sock.sendMessage(message.key.remoteJid, { text: response }, { quoted: message });
+          const messageContent = message.message || {};
+          const contextInfo = messageContent.extendedTextMessage?.contextInfo ||
+            messageContent.imageMessage?.contextInfo ||
+            messageContent.videoMessage?.contextInfo ||
+            messageContent.documentMessage?.contextInfo ||
+            {};
+          const response = await executeCommand(name, args, {
+            platform: "WhatsApp",
+            startedAt,
+            chatId: message.key.remoteJid,
+            senderJid: message.key.participant || message.key.remoteJid,
+            mentionedJids: contextInfo.mentionedJid || [],
+            sock
+          });
+          if (response) {
+            const payload = typeof response === "string" ? { text: response } : response;
+            await sock.sendMessage(message.key.remoteJid, payload, { quoted: message });
+          }
         } catch (error) {
           console.error(`[NOVARA/WhatsApp] Command ${name} failed:`, error);
           await sock.sendMessage(message.key.remoteJid, { text: "❌ Gen yon erè pandan NOVARA t ap egzekite kòmand sa a." }, { quoted: message }).catch(() => {});
