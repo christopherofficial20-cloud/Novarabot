@@ -30,7 +30,7 @@ async function handleWhatsAppMessage(sock, message) {
     catch (error) { console.error("[NOVARA/WhatsApp] antilink error", error?.message || error); }
     return;
   }
-  const [name, ...args] = body.slice(prefix.length).trim().split(/\s+/); if (!name) return;
+  const [name, ...args] = body.slice(activePrefix.length).trim().split(/\s+/); if (!name) return;
   const chatId = message.key.remoteJid;
   const senderId = fromMe ? (sock?.user?.id || chatId) : (message.key.participant || chatId);
   const contextInfo = message.message.extendedTextMessage?.contextInfo || {};
