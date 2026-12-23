@@ -24,13 +24,13 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 - `.welcome on|off|get|set <message>|reset`: persistent per-group WhatsApp welcome message. Supports `{user}`, `{group}`, and `{description}` placeholders; disabled by default.
 
-## Startup registration
+## Native utility batch\n- `.autoread on|off|get`: owner-only global WhatsApp read-receipt control. Disabled by default; marks incoming messages as read when enabled.\n\n## Startup registration
 All native command modules are registered from one entry point, `src/core/register-commands.js`. Duplicate `owner` and `joke` definitions were removed so startup does not fail on duplicate command names.
 
 ## Security and operational notes
 - External HTTP calls have timeouts and use server-side configuration.
 - Antilink and antibadword require NOVARA to be a WhatsApp group admin; if it lacks admin rights, they leave messages untouched. Both are disabled by default.
-- Welcome messages are disabled by default and stored per group in the persistent data directory.
+- Welcome messages are disabled by default and stored per group in the persistent data directory.\n- Auto-read is owner-only, globally configured, and disabled by default.
 - Do not expose API keys in command text, logs, GitHub, or client code.
 - Weather/anime/meme use public endpoints; rate limits and availability are controlled by those providers. GIF search requires a GIPHY key.
 - Translation and AI remain unavailable until an operator configures a compatible provider.
