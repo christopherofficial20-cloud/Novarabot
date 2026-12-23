@@ -2,6 +2,7 @@
 const { registerNovaraCommands } = require("../features/novara/commands");
 const { registerCommunityCommands } = require("../features/community/commands");
 const { registerModerationCommands } = require("../features/moderation/commands");
+const { registerAntideleteCommand } = require("../features/moderation/antidelete");
 const { registerUtilityCommands } = require("../features/utility/commands");
 const { registerGameCommands } = require("../features/games/commands");
 const { registerMediaCommands } = require("../features/media/commands");
@@ -19,6 +20,7 @@ function registerAllCommands() {
   registerNovaraCommands();
   registerCommunityCommands();
   registerModerationCommands();
+  registerAntideleteCommand();
   registerUtilityCommands();
   registerGameCommands();
   registerMediaCommands();
