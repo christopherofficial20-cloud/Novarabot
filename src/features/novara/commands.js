@@ -21,7 +21,6 @@ function registerNovaraCommands() {
   registerCommand({ name:"owner", description:"Show owner configuration status.", execute:() =>
     process.env.OWNER_NUMBER || process.env.OWNER_DISCORD_ID ? "NOVARA owner is configured." : "Owner contact is not configured."
   });
-);
   registerCommand({ name:"ai", aliases:["gpt"], description:"AI assistant (OpenAI-compatible API).", execute:ctx => generateText(ctx.text) });
   registerCommand({ name:"chatbot", description:"Chat with the configured NOVARA AI provider.", execute:ctx => generateText(ctx.text) });
   registerCommand({ name:"features", description:"Show NOVARA feature modules.", execute:() =>
