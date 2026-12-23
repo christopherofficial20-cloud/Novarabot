@@ -8,7 +8,7 @@ registerModerationCommands();
 
 test("moderation migration registers the intended native commands", () => {
   const names = new Set(getCommands().map(command => command.name));
-  for (const name of ["kick","promote","demote","mute","unmute","resetlink","tagall","hidetag","warn","warnings","groupstatus"]) {
+  for (const name of ["kick","promote","demote","antilink","mute","unmute","resetlink","tagall","hidetag","warn","warnings","groupstatus"]) {
     assert.ok(names.has(name), "missing command: " + name);
   }
 });
