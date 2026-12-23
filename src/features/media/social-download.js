@@ -19,7 +19,7 @@ function getCobaltEndpoint(value) {
   try {
     url.pathname = url.pathname.replace(/\/+$/, "") + "/";
     if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return null;
-    url.pathname = url.pathname.replace(/\\/+$/, "") + "/";
+    url.pathname = url.pathname.replace(/\/+$/, "") + "/";
     return url.toString();
   } catch { return null; }
 }
@@ -36,7 +36,7 @@ function mediaKind(item) {
   if (item?.type === "gif") return "gif";
   if (item?.type === "video") return "video";
   const filename = String(item?.filename || item?.url || "").toLowerCase();
-  return /\\.(jpe?g|png|webp)(?:[?#]|$)/.test(filename) ? "image" : "video";
+  return /\.(jpe?g|png|webp)(?:[?#]|$)/.test(filename) ? "image" : "video";
 }
 
 async function requestCobalt(url, { fetchImpl = fetch, env = process.env } = {}) {
