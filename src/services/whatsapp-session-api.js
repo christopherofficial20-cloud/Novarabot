@@ -22,7 +22,7 @@ function tokenMatches(expected,supplied) {
   return a.length===b.length && crypto.timingSafeEqual(a,b);
 }
 function authenticate(req) {
-  const supplied=String(req.headers.authorization || "").replace(/^Bearer\\s+/i,"").trim();
+  const supplied=String(req.headers.authorization || "").replace(/^Bearer\s+/i,"").trim();
   if (!supplied) return null;
   const owners=tokenOwners();
   for (const [token,ownerId] of Object.entries(owners)) {
@@ -58,7 +58,7 @@ function startWhatsAppSessionApi() {
         return send(res,200,{sessions:await manager.listSessions(ownerId)});
       if(req.method==="POST" && pathname==="/api/whatsapp/sessions")
         return send(res,201,{session:await manager.createSession(ownerId)});
-      const match=pathname.match(/^\\/api\\/whatsapp\\/sessions\\/([a-zA-Z0-9_-]{8,80})(?:\\/(pairing-code))?$/);
+      const match=pathname.match(/^\/api\/whatsapp\/sessions\/([a-zA-Z0-9_-]{8,80})(?:\/(pairing-code))?$/);
       if(match && req.method==="GET" && !match[2]) {
         const session=await manager.getSession(match[1],ownerId);
         return session ? send(res,200,{session}) : send(res,404,{error:"Session not found"});
