@@ -20,7 +20,7 @@ test("expires old cached statuses", () => {
 
 test("manually saves a quoted text status to the owner's private chat", async () => {
   const sent = [];
-  const sock = { sendMessage: async (...args) => sent.push(args) };
+  const sock = { sendMessage: async (...args) => { sent.push(args); } };
   const message = {
     key: { remoteJid: "owner@s.whatsapp.net", fromMe: true },
     message: { extendedTextMessage: { text: ".savestatus", contextInfo: {
