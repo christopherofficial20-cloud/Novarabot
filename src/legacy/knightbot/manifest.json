@@ -509,8 +509,8 @@
       "sourceSha": "34447cdc6473c0231d136073f1a78dfac14e7dce",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "reimplemented-native-basic",
-      "notes": "NOVARA-native equivalent is active; legacy source remains quarantined.",
+      "status": "adapted-native",
+      "notes": "NOVARA-native .ping command with .alive alias; reports message age when available and process uptime without external services.",
       "nativeEquivalent": true
     },
     {
