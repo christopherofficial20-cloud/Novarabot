@@ -5,7 +5,7 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 45/106 commands have NOVARA-native implementations tracked in the manifest.
+- 47/106 commands have NOVARA-native implementations tracked in the manifest.
 - 61/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
@@ -15,12 +15,15 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.translate` / `.tr`: LibreTranslate-compatible endpoint configured with `TRANSLATE_API_URL`; optional `TRANSLATE_API_KEY`.
 - `.trivia` / `.quiz`, `.hangman`, `.tictactoe` / `.ttt`: local lightweight games. Game state is process-memory only and resets on restart.
 
+- `.gif`: GIPHY search. Requires `GIPHY_API_KEY` in hosting environment variables; media links are restricted to GIPHY HTTPS hosts.
+- `.meme`: retrieves a meme from a public provider, rejects NSFW/spoiler results, and only sends media from an allowlisted HTTPS host.
+
 ## Startup registration
 All native command modules are registered from one entry point, `src/core/register-commands.js`. Duplicate `owner` and `joke` definitions were removed so startup does not fail on duplicate command names.
 
 ## Security and operational notes
 - External HTTP calls have timeouts and use server-side configuration.
 - Do not expose API keys in command text, logs, GitHub, or client code.
-- Weather/anime use public endpoints; rate limits and availability are controlled by those providers.
+- Weather/anime/meme use public endpoints; rate limits and availability are controlled by those providers. GIF search requires a GIPHY key.
 - Translation and AI remain unavailable until an operator configures a compatible provider.
 - The games in this batch are process-local; multi-instance shared game state is not yet implemented.
