@@ -21,12 +21,7 @@ function registerNovaraCommands() {
   registerCommand({ name:"owner", description:"Show owner configuration status.", execute:() =>
     process.env.OWNER_NUMBER || process.env.OWNER_DISCORD_ID ? "NOVARA owner is configured." : "Owner contact is not configured."
   });
-  registerCommand({ name:"groupinfo", description:"Show current group/server details.", execute:async ctx => {
-    if (ctx.platform === "discord") return ctx.guild ? "Server: " + ctx.guild.name + "\nMembers: " + ctx.guild.memberCount : "This command needs a server.";
-    if (!ctx.isGroup) return "Use this command inside a WhatsApp group.";
-    const g = await ctx.sock.groupMetadata(ctx.chatId);
-    return "Group: " + g.subject + "\nMembers: " + g.participants.length + "\nOwner: " + (g.owner || "unknown");
-  }});
+);
   registerCommand({ name:"ai", aliases:["gpt"], description:"AI assistant (OpenAI-compatible API).", execute:ctx => generateText(ctx.text) });
   registerCommand({ name:"chatbot", description:"Chat with the configured NOVARA AI provider.", execute:ctx => generateText(ctx.text) });
   registerCommand({ name:"features", description:"Show NOVARA feature modules.", execute:() =>
