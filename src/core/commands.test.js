@@ -11,6 +11,11 @@ test("command aliases resolve to canonical commands", () => {
   assert.equal(getCommandName("defi"), "dare");
   assert.equal(getCommandName("quiz"), "trivia");
   assert.equal(getCommandName("repons"), "answer");
+  assert.equal(getCommandName("flip"), "coinflip");
+  assert.equal(getCommandName("dice"), "roll");
+  assert.equal(getCommandName("pick"), "choose");
+  assert.equal(getCommandName("backwards"), "reverse");
+  assert.equal(getCommandName("length"), "count");
   assert.equal(getCommandName("unknown"), null);
 });
 
@@ -63,6 +68,16 @@ test("trivia games are isolated by chat", async () => {
   const second = { chatId: "chat-b" };
   await executeCommand("trivia", [], first);
   assert.match(await executeCommand("answer", ["B"], second), /Pa gen kesyon trivia aktif/);
+});
+
+test("offline utility commands validate and return results", async () => {
+  assert.match(await executeCommand("coinflip"), /PILE|FAS/);
+  assert.match(await executeCommand("roll"), /zo 6 fas/);
+  assert.match(await executeCommand("roll", ["1"]), /2-1000/);
+  assert.match(await executeCommand("choose", ["wouj,", "ble"], {}), /Mwen chwazi: (wouj|ble)/);
+  assert.match(await executeCommand("choose", ["yon sèl opsyon"]), /Itilizasyon/);
+  assert.equal(await executeCommand("reverse", ["NOVARA"]), "ARAVON");
+  assert.match(await executeCommand("count", ["Bon", "jou"]), /2 mo/);
 });
 
 test("unknown commands are ignored", async () => {
