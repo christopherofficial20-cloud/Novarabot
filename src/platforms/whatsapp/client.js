@@ -71,6 +71,8 @@ async function startWhatsApp() {
     });
     if (!state.creds.registered && process.env.WHATSAPP_PAIRING_NUMBER) {
       const number = process.env.WHATSAPP_PAIRING_NUMBER.replace(/\D/g, "");
+      // Give the WhatsApp Web socket time to finish its initial handshake before requesting a pairing code.
+      await new Promise(resolve => setTimeout(resolve, 5000));
       const code = await sock.requestPairingCode(number);
       console.log("[NOVARA/WhatsApp] pairing code:", code);
     }
