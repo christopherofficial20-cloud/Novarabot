@@ -10,6 +10,7 @@ const { registerGoodbyeCommand } = require("../features/community/goodbye");
 const { registerTopMembersCommand } = require("../features/community/topmembers");
 const { registerGroupInfoCommand } = require("../features/community/groupinfo");
 const { registerDeleteCommand } = require("../features/moderation/delete");
+const { registerHidetagCommand } = require("../features/community/hidetag");
 
 function registerAllCommands() {
   registerNovaraCommands();
@@ -23,6 +24,7 @@ function registerAllCommands() {
   registerTopMembersCommand();
   registerGroupInfoCommand();
   registerDeleteCommand();
+  registerHidetagCommand();
 }
 
 module.exports = { registerAllCommands };
