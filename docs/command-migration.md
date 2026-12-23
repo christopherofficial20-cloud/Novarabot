@@ -26,7 +26,7 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.goodbye on|off|get|set <message>|reset`: persistent per-group WhatsApp departure message. Supports `{user}` and `{group}` placeholders; disabled by default.
 - `.topmembers`: shows the five most active members in the current WhatsApp group. NOVARA counts incoming group messages from the moment the feature is deployed; counts are stored in `data/message-counts.json` or `NOVARA_DATA_DIR`.
 
-## Native utility batch
+## Native media and news batch\n- `.news [keyword]`: reads up to five international headlines from BBC World RSS. Output is text-only, links are restricted to BBC HTTPS hosts, and no API key is required.\n\n## Native utility batch
 - `.autoread on|off|get`: owner-only global WhatsApp read-receipt control. Disabled by default; marks incoming messages as read when enabled.
 - `.autotyping on|off|get`: owner-only WhatsApp composing-presence indicator. Disabled by default; briefly shows NOVARA as typing when incoming messages arrive.
 
