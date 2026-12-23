@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 53/106 commands have NOVARA-native implementations tracked in the manifest.
-- 53/106 remain to be adapted and reviewed.
+- 54/106 commands have NOVARA-native implementations tracked in the manifest.
+- 52/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -26,7 +26,10 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.goodbye on|off|get|set <message>|reset`: persistent per-group WhatsApp departure message. Supports `{user}` and `{group}` placeholders; disabled by default.
 - `.topmembers`: shows the five most active members in the current WhatsApp group. NOVARA counts incoming group messages from the moment the feature is deployed; counts are stored in `data/message-counts.json` or `NOVARA_DATA_DIR`.
 
-## Native media and news batch\n- `.news [keyword]`: reads up to five international headlines from BBC World RSS. Output is text-only, links are restricted to BBC HTTPS hosts, and no API key is required.\n\n## Native utility batch
+## Native media and news batch
+- `.news [keyword]`: reads up to five international headlines from BBC World RSS. Output is text-only, links are restricted to BBC HTTPS hosts, and no API key is required.
+
+## Native utility batch
 - `.autoread on|off|get`: owner-only global WhatsApp read-receipt control. Disabled by default; marks incoming messages as read when enabled.
 - `.autotyping on|off|get`: owner-only WhatsApp composing-presence indicator. Disabled by default; briefly shows NOVARA as typing when incoming messages arrive.
 
