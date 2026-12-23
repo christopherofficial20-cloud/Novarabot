@@ -5,6 +5,7 @@ const { registerCommand } = require("../../core/command-registry");
 const { getAntilinkConfig, setAntilinkConfig } = require("./antilink");
 const { getBadwordConfig, updateBadwordConfig } = require("./antibadword");
 const { getAntitagConfig, setAntitagEnabled } = require("./antitag");
+const { getAntibotConfig, setAntibotEnabled } = require("./antibot");
 const { getAutoreadConfig, setAutoreadEnabled } = require("../utility/autoread");
 const { getAutotypingConfig, setAutotypingEnabled } = require("../utility/autotyping");
 
@@ -145,6 +146,14 @@ Itilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
       return action === "add" ? "Mo a ajoute nan lis entèdi a." : "Mo a retire nan lis la.";
     }
     return "Itilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
+  }});
+  registerCommand({ name:"antibot", description:"Detekte ID mesaj ki sanble soti nan lòt bot nan gwoup WhatsApp la; avètisman sèlman.", permission:"admin", platforms:["whatsapp"], execute:ctx => {
+    if (!groupOnly(ctx) || !ctx.chatId?.endsWith("@g.us")) return "Kòmand sa a mache sèlman nan gwoup WhatsApp.";
+    const action = String(ctx.args?.[0] || "get").toLowerCase();
+    if (action === "get" || action === "status") return "Pwoteksyon antibot: " + (getAntibotConfig(ctx.chatId).enabled ? "ON" : "OFF") + "\\nDeteksyon an baze sou modèl ID mesaj; li bay avètisman sèlman.";
+    if (!["on","off"].includes(action)) return "Itilizasyon: .antibot on | off | get";
+    setAntibotEnabled(ctx.chatId, action === "on");
+    return action === "on" ? "Pwoteksyon antibot aktive. NOVARA ap avèti sèlman; li pap efase mesaj ni retire manm." : "Pwoteksyon antibot dezaktive.";
   }});
   registerCommand({ name:"kick", description:"Retire yon manm nan gwoup/sèvè a.", permission:"admin", execute:ctx => changeMembers(ctx, "remove") });
   registerCommand({ name:"promote", description:"Bay yon manm dwa admin nan WhatsApp.", permission:"admin", platforms:["whatsapp"], execute:ctx => changeMembers(ctx, "promote") });
