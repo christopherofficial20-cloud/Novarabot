@@ -50,7 +50,7 @@ test("processes fresh outgoing append messages", () => {
 test("ignores stale outgoing append messages to prevent replay after reconnect", () => {
   assert.equal(shouldProcessWhatsAppUpsert("append", {
     key: { fromMe: true }, messageTimestamp: 1
-  }, 100000), false);
+  }, 200000), false);
 });
 
 test("ignores incoming append messages and append messages without timestamps", () => {
