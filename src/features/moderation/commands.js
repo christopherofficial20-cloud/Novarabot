@@ -2,6 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { registerCommand } = require("../../core/command-registry");
+const { getAntilinkConfig, setAntilinkConfig } = require("./antilink");
 
 const warningFile = path.join(process.env.NOVARA_DATA_DIR || path.join(process.cwd(), "data"), "warnings.json");
 const groupOnly = ctx => Boolean(ctx.isGroup && (ctx.platform === "whatsapp" ? String(ctx.chatId).endsWith("@g.us") : ctx.guild));
@@ -60,6 +61,25 @@ async function changeMembers(ctx, action) {
   return "Platfòm sa a pa sipòte aksyon an.";
 }
 function registerModerationCommands() {
+  registerCommand({ name:"antilink", description:"Efase otomatikman lyen manm poste nan gwoup WhatsApp la.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
+    if (!groupOnly(ctx) || !ctx.chatId?.endsWith("@g.us")) return "Kòmand sa a mache sèlman nan gwoup WhatsApp.";
+    const action = String(ctx.args?.[0] || "get").toLowerCase();
+    if (action === "get" || !action) {
+      const cfg = getAntilinkConfig(ctx.chatId);
+      return "Pwoteksyon lyen: " + (cfg.enabled ? "ON" : "OFF") + "\\nItilize .antilink on oswa .antilink off.";
+    }
+    if (!["on","off"].includes(action)) return "Itilizasyon: .antilink on | off";
+    const meta = await ctx.sock.groupMetadata(ctx.chatId);
+    const botId = String(ctx.sock.user?.id || ctx.sock.user?.lid || "").split(":")[0];
+    const botAdmin = (meta.participants || []).some(p =>
+      ["admin","superadmin"].includes(p.admin) &&
+      [p.id,p.jid,p.phoneNumber].some(v => String(v || "").split(":")[0] === botId)
+    );
+    if (action === "on" && !botAdmin) return "Mete NOVARA kòm admin gwoup la anvan pou li kapab efase lyen.";
+    setAntilinkConfig(ctx.chatId, action === "on");
+    return action === "on" ? "Pwoteksyon lyen aktive. NOVARA ap efase lyen manm ki pa admin poste." : "Pwoteksyon lyen dezaktive.";
+  }});
+
   registerCommand({ name:"kick", description:"Retire yon manm nan gwoup/sèvè a.", permission:"admin", execute:ctx => changeMembers(ctx, "remove") });
   registerCommand({ name:"promote", description:"Bay yon manm dwa admin nan WhatsApp.", permission:"admin", platforms:["whatsapp"], execute:ctx => changeMembers(ctx, "promote") });
   registerCommand({ name:"demote", description:"Retire dwa admin yon manm WhatsApp.", permission:"admin", platforms:["whatsapp"], execute:ctx => changeMembers(ctx, "demote") });
