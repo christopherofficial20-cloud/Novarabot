@@ -4,16 +4,29 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const pino = require("pino");
 const { handleWhatsAppMessage } = require("./command-handler");
+const { handleWelcomeJoin } = require("../../features/community/welcome");
+const { handleGoodbyeLeave } = require("../../features/community/goodbye");
+const { handleAutoread } = require("../../features/utility/autoread");
+const { handleAutotyping } = require("../../features/utility/autotyping");
+const { incrementMessageCount } = require("../../features/community/topmembers");
+const { handleAutoLike } = require("../../features/utility/autolike");
+const { rememberStatusMessage } = require("../../features/utility/savestatus");
+const { handleViewOnceAlert } = require("../../features/utility/viewonce-alert");
 
 const root = path.resolve(process.env.WHATSAPP_SESSIONS_ROOT || "./sessions/whatsapp-multi");
 const registryPath = path.join(root, "registry.json");
 const sessions = new Map();
 const registry = new Map();
 let baileysPromise;
+const PAIRING_COOLDOWN_MS = Math.max(15 * 60 * 1000, Number(process.env.WHATSAPP_PAIRING_COOLDOWN_MS || 15 * 60 * 1000));
+const RATE_LIMIT_BACKOFF_MS = Math.max(15 * 60 * 1000, Number(process.env.WHATSAPP_RATE_LIMIT_RETRY_MS || 15 * 60 * 1000));
 
 function safeId(value) {
   if (typeof value !== "string" || !/^[a-zA-Z0-9_-]{8,80}$/.test(value)) throw new Error("Invalid WhatsApp session ID.");
   return value;
+}
+function isRateLimited(error) {
+  return error?.data === 429 || error?.output?.statusCode === 429 || error?.statusCode === 429;
 }
 async function ensureRoot() {
   await fs.mkdir(root, { recursive: true, mode: 0o700 });
@@ -42,7 +55,7 @@ async function createSession(ownerId) {
   const id = crypto.randomUUID();
   const row = { id, ownerId:String(ownerId), createdAt:new Date().toISOString() };
   registry.set(id, row); await saveRegistry();
-  const entry = { ...row, status:"starting", updatedAt:new Date().toISOString(), qr:null, pairingCode:null, lastError:null };
+  const entry = { ...row, status:"starting", updatedAt:new Date().toISOString(), qr:null, pairingCode:null, lastError:null, lastPairingAttemptAt:0, retry:0 };
   sessions.set(id, entry);
   startSocket(id).catch(error => setError(entry, error));
   return publicState(entry);
@@ -65,19 +78,32 @@ async function startSocket(id) {
   entry.status = state.creds.registered ? "connecting" : "waiting_for_scan";
   entry.updatedAt = new Date().toISOString();
   sock.ev.on("creds.update", saveCreds);
+  sock.ev.on("group-participants.update", async update => {
+    try {
+      if (update.action === "add") await handleWelcomeJoin(sock, update.id, update.participants);
+      if (update.action === "remove") await handleGoodbyeLeave(sock, update.id, update.participants);
+    } catch (error) { console.error("[NOVARA/WhatsApp] group event failed", error?.message || error); }
+  });
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
-    if (type !== "notify") return;
     for (const message of messages || []) {
-      try { await handleWhatsAppMessage(sock, message); }
-      catch (error) { console.error("[NOVARA/WhatsApp]", id, error?.message || error); }
+      try {
+        if (await handleViewOnceAlert(sock, message)) continue;
+        rememberStatusMessage(message);
+        if (type !== "notify") continue;
+        incrementMessageCount(message);
+        await handleAutoLike(sock, message);
+        await handleAutotyping(sock, message);
+        await handleAutoread(sock, message);
+        await handleWhatsAppMessage(sock, message);
+      } catch (error) { console.error("[NOVARA/WhatsApp]", id, error?.message || error); }
     }
   });
   sock.ev.on("connection.update", update => {
     const { connection, lastDisconnect, qr } = update;
-    if (qr) { entry.qr = qr; entry.status = "waiting_for_scan"; entry.updatedAt = new Date().toISOString(); }
+    if (qr) { entry.qr = qr; entry.pairingCode = null; entry.status = "waiting_for_scan"; entry.updatedAt = new Date().toISOString(); }
     if (connection === "open") {
       entry.qr = null; entry.pairingCode = null; entry.status = "connected";
-      entry.phone = sock.user?.id?.split(":")[0] || null; entry.updatedAt = new Date().toISOString();
+      entry.phone = sock.user?.id?.split(":")[0] || null; entry.updatedAt = new Date().toISOString(); entry.retry = 0;
       console.log("[NOVARA/WhatsApp] session connected", id);
     }
     if (connection === "close" && !entry.stopping) {
@@ -88,7 +114,9 @@ async function startSocket(id) {
         entry.updatedAt = new Date().toISOString(); return;
       }
       entry.status = "reconnecting"; entry.updatedAt = new Date().toISOString();
-      const delay = Math.min(1000 * (2 ** (entry.retry || 0)), Number(process.env.WHATSAPP_RECONNECT_MAX_MS || 60000));
+      const rateLimited = isRateLimited(lastDisconnect?.error);
+      const delay = rateLimited ? RATE_LIMIT_BACKOFF_MS :
+        Math.min(5000 * (2 ** (entry.retry || 0)), Number(process.env.WHATSAPP_RECONNECT_MAX_MS || 60000));
       entry.retry = (entry.retry || 0) + 1;
       clearTimeout(entry.reconnectTimer);
       entry.reconnectTimer = setTimeout(() => startSocket(id).catch(error => setError(entry,error)), delay);
@@ -114,10 +142,22 @@ async function requestPairingCode(id,ownerId,phoneNumber) {
   await ensureRoot(); if (!owns(id,ownerId)) throw new Error("Session not found.");
   const entry=sessions.get(id);
   if (!entry?.socket) throw new Error("WhatsApp session is not ready. Wait a moment and retry.");
+  if (entry.status === "connected") throw new Error("This WhatsApp session is already connected.");
   if (!/^[1-9]\d{7,14}$/.test(String(phoneNumber))) throw new Error("Use international format with country code, digits only.");
-  const code=await entry.socket.requestPairingCode(String(phoneNumber));
-  entry.pairingCode=code; entry.qr=null; entry.status="waiting_for_pairing";
-  entry.updatedAt=new Date().toISOString(); return publicState(entry);
+  const now=Date.now();
+  const elapsed=now-(entry.lastPairingAttemptAt||0);
+  if(elapsed<PAIRING_COOLDOWN_MS) throw new Error("Pairing cooldown active. Wait at least 15 minutes before requesting another code.");
+  entry.lastPairingAttemptAt=now;
+  try {
+    const code=await entry.socket.requestPairingCode(String(phoneNumber));
+    entry.pairingCode=code; entry.qr=null; entry.status="waiting_for_pairing";
+    entry.updatedAt=new Date().toISOString(); return publicState(entry);
+  } catch(error) {
+    entry.status="waiting_for_scan";
+    entry.lastError=isRateLimited(error) ? "WhatsApp rate-limited pairing. Wait at least 15 minutes before retrying." : (error?.message||"Pairing request failed.");
+    entry.updatedAt=new Date().toISOString();
+    throw new Error(entry.lastError);
+  }
 }
 async function deleteSession(id,ownerId) {
   await ensureRoot(); if (!owns(id,ownerId)) return false;
@@ -135,7 +175,7 @@ async function restoreSessions() {
   await ensureRoot();
   for (const row of registry.values()) {
     if (sessions.has(row.id)) continue;
-    const entry={...row,status:"starting",updatedAt:new Date().toISOString(),qr:null,pairingCode:null,lastError:null};
+    const entry={...row,status:"starting",updatedAt:new Date().toISOString(),qr:null,pairingCode:null,lastError:null,lastPairingAttemptAt:0,retry:0};
     sessions.set(row.id,entry);
     startSocket(row.id).catch(error=>setError(entry,error));
   }
