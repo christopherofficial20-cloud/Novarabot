@@ -57,3 +57,5 @@ All native command modules are registered from one entry point, `src/core/regist
 - The games in this batch are process-local; multi-instance shared game state is not yet implemented.
 
 - `.autolike status on|off`, `.autolike message on|off`, `.autolike all on|off`: owner-only WhatsApp automatic 🔥 reactions. Status reactions apply to incoming WhatsApp status updates; message reactions apply to incoming private chats only (not groups). Both are disabled by default, independently configurable, and use a fixed fire emoji. Recent duplicate events are suppressed in process memory.
+
+- `.savestatus` / `.ss`: owner-only manual WhatsApp status saver. Reply to a status and send the command to save text, image, video, or audio to the owner chat. It does not auto-save, and media downloads are capped at 15 MB. Statuses are cached in memory for up to 24 hours (maximum 100 entries); saving requires the replied-to status to be in cache or include WhatsApp status context metadata.
