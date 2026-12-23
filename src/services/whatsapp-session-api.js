@@ -21,7 +21,7 @@ function tokenMatches(expected,supplied) {
   return a.length===b.length && crypto.timingSafeEqual(a,b);
 }
 function authenticate(req) {
-  const supplied=String(req.headers.authorization || "").replace(/^Bearer\\s+/i,"").trim();
+  const supplied=String(req.headers.authorization || "").replace(/^Bearer\s+/i,"").trim();
   if (!supplied) return null;
   const owners=tokenOwners();
   for (const [token,ownerId] of Object.entries(owners)) if (tokenMatches(token,supplied)) return String(ownerId);
