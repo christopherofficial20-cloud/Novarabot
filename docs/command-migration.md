@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 54/106 commands have NOVARA-native implementations tracked in the manifest.
-- 52/106 remain to be adapted and reviewed.
+- 56/106 commands have NOVARA-native implementations tracked in the manifest.
+- 50/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -32,6 +32,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 ## Native utility batch
 - `.autoread on|off|get`: owner-only global WhatsApp read-receipt control. Disabled by default; marks incoming messages as read when enabled.
 - `.autotyping on|off|get`: owner-only WhatsApp composing-presence indicator. Disabled by default; briefly shows NOVARA as typing when incoming messages arrive.
+- `.settings`: owner-only, read-only summary of configured features; hides API secrets and shows per-group moderation/welcome toggles when used in a group.
+- `.emojimix 😎+🥰`: finds a transparent WebP emoji sticker through Tenor API v2. Requires `TENOR_API_KEY` in Railway/Render; no FFmpeg or embedded legacy key.
 
 ## Startup registration
 All native command modules are registered from one entry point, `src/core/register-commands.js`. Duplicate `owner` and `joke` definitions were removed so startup does not fail on duplicate command names.
