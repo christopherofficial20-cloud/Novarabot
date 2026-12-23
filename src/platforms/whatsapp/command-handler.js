@@ -21,29 +21,40 @@ function isSelfChatMessage(sock, message) {
 async function handleWhatsAppMessage(sock, message) {
   if (!message?.message) return;
   const fromMe = message.key?.fromMe === true;
-  // Accept commands authored by the connected account only in its own self-chat.
   if (fromMe && !isSelfChatMessage(sock, message)) return;
-  const body = extractText(message).trim(), prefix = process.env.BOT_PREFIX || ".";
-  if (!body.startsWith(prefix)) {
+  const body = extractText(message).trim(), prefix = process.env.BOT_PREFIX || "!";
+  const activePrefix = body.startsWith(prefix) ? prefix : (prefix !== "." && body.startsWith(".") ? "." : null);
+  if (!activePrefix) {
     if (fromMe) return;
-    try { if (await handleInboundAntitag(sock, message, body)) return; if (await handleInboundAntilink(sock, message, body)) return; if (await handleInboundBadword(sock, message, body)) return; }
-    catch (error) { console.error("[NOVARA/WhatsApp] antilink error", error?.message || error); }
+    try {
+      if (await handleInboundAntitag(sock, message, body)) return;
+      if (await handleInboundAntilink(sock, message, body)) return;
+      if (await handleInboundBadword(sock, message, body)) return;
+    } catch (error) { console.error("[NOVARA/WhatsApp] moderation error", error?.message || error); }
     return;
   }
-  const [name, ...args] = body.slice(prefix.length).trim().split(/\s+/); if (!name) return;
+  const [name, ...args] = body.slice(activePrefix.length).trim().split(/\s+/);
+  if (!name) return;
   const chatId = message.key.remoteJid;
   const senderId = fromMe ? (sock?.user?.id || chatId) : (message.key.participant || chatId);
   const contextInfo = message.message.extendedTextMessage?.contextInfo || {};
-  const context = { platform:"whatsapp", sock, message, chatId, senderId, isGroup:chatId?.endsWith("@g.us"),
+  const context = {
+    platform:"whatsapp", sock, message, chatId, senderId, isGroup:chatId?.endsWith("@g.us"),
     args, text:args.join(" "), mentionedJids:contextInfo.mentionedJid || [],
-    repliedParticipant:contextInfo.participant || null, repliedMessageId:contextInfo.stanzaId || null, isOwner:false, isAdmin:false };
-  // A fromMe command is accepted only after the self-chat check above; that verified
-  // account identity is sufficient owner proof and avoids requiring OWNER_NUMBER.
+    repliedParticipant:contextInfo.participant || null, repliedMessageId:contextInfo.stanzaId || null,
+    isOwner:false, isAdmin:false
+  };
   context.isOwner = fromMe ? true : isOwner(context);
   context.isAdmin = context.isOwner ? true : await isPlatformAdmin(context);
   try {
     const response = await executeCommand(name, context);
-    if (response) await sock.sendMessage(chatId, { text:String(response) }, { quoted:message });
+    if (response) {
+      if (typeof response === "object" && response.text) {
+        await sock.sendMessage(chatId, response, { quoted:message });
+      } else {
+        await sock.sendMessage(chatId, { text:String(response) }, { quoted:message });
+      }
+    }
   } catch (error) {
     console.error("[NOVARA/WhatsApp] command error", name, error?.message || error);
     await sock.sendMessage(chatId, { text:error?.message || "NOVARA pa t kapab egzekite command sa a." }, { quoted:message });
