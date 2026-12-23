@@ -3,7 +3,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const pino = require("pino");
-const { handleWhatsAppMessage } = require("./command-handler");
+const { handleWhatsAppMessage, shouldProcessWhatsAppUpsert } = require("./command-handler");
 const { handleWelcomeJoin } = require("../../features/community/welcome");
 const { handleGoodbyeLeave } = require("../../features/community/goodbye");
 const { handleAutoread } = require("../../features/utility/autoread");
@@ -153,10 +153,14 @@ async function startSocket(id) {
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
     for (const message of messages || []) {
       try {
+        // In multi-session mode, process fresh outgoing append events too.
+        // Baileys uses append for messages sent by the connected account,
+        // including commands typed in its own "Message yourself" chat.
+        // The helper rejects stale append history to prevent command replay.
+        if (!shouldProcessWhatsAppUpsert(type, message)) continue;
         if (await handleDeletedMessage(sock, message, id)) continue;
         if (await handleViewOnceAlert(sock, message)) continue;
         rememberStatusMessage(message);
-        if (type !== "notify") continue;
         incrementMessageCount(message);
         await handleAutoLike(sock, message);
         await handleAutotyping(sock, message);
