@@ -11,17 +11,26 @@ function extractText(message) {
   const m = message.message || {};
   return m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || m.videoMessage?.caption || m.documentMessage?.caption || "";
 }
+function normalizeJid(jid) {
+  return String(jid || "").trim().replace(/:\\d+(?=@)/, "").toLowerCase();
+}
 function jidPhone(jid) {
-  return String(jid || "").split("@")[0].split(":")[0].replace(/\D/g, "");
+  const value = normalizeJid(jid);
+  // LIDs are opaque identifiers, not phone numbers. Never compare their digits
+  // with a phone number; use the explicit alternate JID when Baileys supplies it.
+  if (!value.endsWith("@s.whatsapp.net") && !value.endsWith("@c.us")) return "";
+  return value.split("@")[0].replace(/\\D/g, "");
 }
 function isSelfChatMessage(sock, message) {
   if (!message?.key?.fromMe) return true;
-  const remoteJid = String(message.key.remoteJid || "");
-  const ownJid = String(sock?.user?.id || "");
-  if (remoteJid && ownJid && remoteJid === ownJid) return true;
-  const ownPhone = jidPhone(ownJid);
-  const chatPhone = jidPhone(remoteJid);
-  return Boolean(ownPhone && chatPhone && ownPhone === chatPhone);
+  const key = message.key || {};
+  const ownJids = [sock?.user?.id, sock?.user?.lid].map(normalizeJid).filter(Boolean);
+  const chatJids = [key.remoteJid, key.remoteJidAlt].map(normalizeJid).filter(Boolean);
+  if (chatJids.some(chat => ownJids.includes(chat))) return true;
+
+  const ownPhones = ownJids.map(jidPhone).filter(Boolean);
+  const chatPhones = chatJids.map(jidPhone).filter(Boolean);
+  return ownPhones.some(phone => chatPhones.includes(phone));
 }
 function hasCommandPrefix(body) {
   const prefix = process.env.BOT_PREFIX || "!";
@@ -81,4 +90,4 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
     await sock.sendMessage(chatId, { text:error?.message || "NOVARA pa t kapab egzekite command sa a." }, { quoted:message });
   }
 }
-module.exports = { handleWhatsAppMessage, extractText, isSelfChatMessage, hasCommandPrefix };
+module.exports = { handleWhatsAppMessage, extractText, isSelfChatMessage, hasCommandPrefix, jidPhone };
