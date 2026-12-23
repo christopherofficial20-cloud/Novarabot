@@ -12,6 +12,7 @@ const { handleAutoLike } = require("../../features/utility/autolike");
 const { rememberStatusMessage } = require("../../features/utility/savestatus");
 const { handleViewOnceAlert } = require("../../features/utility/viewonce-alert");
 const { handleDeletedMessage } = require("../../features/moderation/antidelete");
+const { handleIncomingCalls } = require("../../features/moderation/anticall");
 
 let activeSocket;
 let reconnectTimer;
@@ -47,6 +48,7 @@ async function startWhatsApp() {
     });
     activeSocket = sock;
     sock.ev.on("creds.update", saveCreds);
+    sock.ev.on("call", calls => handleIncomingCalls(sock, calls, "default").catch(error => console.error("[NOVARA/Anticall]", error?.message || error)));
     sock.ev.on("group-participants.update", async update => {
       if (update.action === "add") await handleWelcomeJoin(sock, update.id, update.participants);
       if (update.action === "remove") await handleGoodbyeLeave(sock, update.id, update.participants);
