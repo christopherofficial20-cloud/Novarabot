@@ -13,11 +13,13 @@ async function deleteRepliedMessage(ctx) {
       [member.id, member.jid, member.phoneNumber].some(value => String(value || "").split(":")[0] === botId)
     );
     if (!botAdmin) return "NOVARA dwe admin gwoup la pou efase mesaj lòt manm.";
+    const botId = String(ctx.sock.user?.id || ctx.sock.user?.lid || "").split(":")[0];
+    const targetId = String(ctx.repliedParticipant || "").split(":")[0];
     await ctx.sock.sendMessage(ctx.chatId, {
       delete: {
         remoteJid: ctx.chatId,
         id: ctx.repliedMessageId,
-        fromMe: false,
+        fromMe: Boolean(botId && targetId && botId === targetId),
         participant: ctx.repliedParticipant || undefined
       }
     });
