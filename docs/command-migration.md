@@ -24,6 +24,7 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.antibadword on|off|add <word>|remove <word>|list`: per-group prohibited-word list. Admins manage up to 100 terms; matching non-admin messages are deleted only when NOVARA is a group admin. Disabled by default.
 - `.antitag on|off|get`: per-group protection against mass tagging. Deletes a message that tags at least half the group (minimum three) or ten unique numeric mentions; admins are exempt. Requires NOVARA to be a group admin and is disabled by default. It never kicks or bans members.
 - `.tag` / `.tagall`: admin-only group announcement that mentions up to 100 WhatsApp participants. It sends a text announcement and does not download or resend arbitrary quoted media.
+- `.hidetag`: WhatsApp-only admin command that sends a text message mentioning up to 100 non-admin group members. NOVARA must also be a group admin. It does not resend quoted media; Discord is not supported for this command.
 
 - `.welcome on|off|get|set <message>|reset`: persistent per-group WhatsApp welcome message. Supports `{user}`, `{group}`, and `{description}` placeholders; disabled by default.
 - `.goodbye on|off|get|set <message>|reset`: persistent per-group WhatsApp departure message. Supports `{user}` and `{group}` placeholders; disabled by default.
