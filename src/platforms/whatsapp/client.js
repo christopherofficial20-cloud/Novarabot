@@ -37,7 +37,10 @@ async function startWhatsApp() {
     });
     sock.ev.on("messages.upsert", async ({ messages, type }) => {
       if (type !== "notify") return;
-      for (const message of messages || []) {\n        await handleAutoread(sock, message);\n        await handleWhatsAppMessage(sock, message);\n      }
+      for (const message of messages || []) {
+        await handleAutoread(sock, message);
+        await handleWhatsAppMessage(sock, message);
+      }
     });
     sock.ev.on("connection.update", update => {
       const { connection, lastDisconnect, qr } = update;
