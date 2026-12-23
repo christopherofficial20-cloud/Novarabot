@@ -31,20 +31,21 @@ function startWhatsAppSessionApi() {
   const port=Number(process.env.PORT || process.env.WHATSAPP_API_PORT || 3001);
   const server=http.createServer(async(req,res)=>{
     try {
-      if(req.method==="GET" && (req.url==="/" || req.url==="/dashboard")) {
+      const url=new URL(req.url,"http://localhost");
+      const pathname=url.pathname.endsWith("/") && url.pathname.length>1 ? url.pathname.slice(0,-1) : url.pathname;
+      if(req.method==="GET" && (pathname==="/" || pathname==="/dashboard")) {
         const html=fs.readFileSync(path.resolve(__dirname,"../../dashboard/whatsapp/index.html"));
         res.writeHead(200,{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"});
         return res.end(html);
       }
-      if(req.method==="GET" && req.url==="/health") return send(res,200,{ok:true,service:"novara-whatsapp-session-api"});
+      if(req.method==="GET" && pathname==="/health") return send(res,200,{ok:true,service:"novara-whatsapp-session-api"});
       const ownerId=authenticate(req);
       if(!ownerId) return send(res,401,{error:"Unauthorized"});
-      const url=new URL(req.url,"http://localhost");
-      if(req.method==="GET" && url.pathname==="/api/whatsapp/sessions")
+      if(req.method==="GET" && pathname==="/api/whatsapp/sessions")
         return send(res,200,{sessions:await manager.listSessions(ownerId)});
-      if(req.method==="POST" && url.pathname==="/api/whatsapp/sessions")
+      if(req.method==="POST" && pathname==="/api/whatsapp/sessions")
         return send(res,201,{session:await manager.createSession(ownerId)});
-      const match=url.pathname.match(/^\/api\/whatsapp\/sessions\/([a-zA-Z0-9_-]{8,80})(?:\/(pairing-code))?$/);
+      const match=pathname.match(/^\/api\/whatsapp\/sessions\/([a-zA-Z0-9_-]{8,80})(?:\/(pairing-code))?$/);
       if(match && req.method==="GET" && !match[2]) {
         const session=await manager.getSession(match[1],ownerId);
         return session ? send(res,200,{session}) : send(res,404,{error:"Session not found"});
