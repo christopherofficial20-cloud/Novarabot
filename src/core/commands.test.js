@@ -16,6 +16,11 @@ test("command aliases resolve to canonical commands", () => {
   assert.equal(getCommandName("pick"), "choose");
   assert.equal(getCommandName("backwards"), "reverse");
   assert.equal(getCommandName("length"), "count");
+  assert.equal(getCommandName("remove"), "kick");
+  assert.equal(getCommandName("admin"), "promote");
+  assert.equal(getCommandName("unadmin"), "demote");
+  assert.equal(getCommandName("everyone"), "tagall");
+  assert.equal(getCommandName("infogroup"), "groupinfo");
   assert.equal(getCommandName("unknown"), null);
 });
 
@@ -78,6 +83,77 @@ test("offline utility commands validate and return results", async () => {
   assert.match(await executeCommand("choose", ["yon sèl opsyon"]), /Itilizasyon/);
   assert.equal(await executeCommand("reverse", ["NOVARA"]), "ARAVON");
   assert.match(await executeCommand("count", ["Bon", "jou"]), /2 mo/);
+});
+
+test("group commands reject private chats", async () => {
+  assert.match(await executeCommand("groupinfo", [], { chatId: "123@s.whatsapp.net" }), /sèlman nan gwoup/);
+  assert.match(await executeCommand("kick", [], { chatId: "123@s.whatsapp.net" }), /sèlman nan gwoup/);
+});
+
+test("groupinfo returns metadata only after bot admin check", async () => {
+  const sock = {
+    user: { id: "999:1@s.whatsapp.net" },
+    groupMetadata: async () => ({
+      subject: "NOVARA Test",
+      participants: [
+        { id: "999:1@s.whatsapp.net", admin: "admin" },
+        { id: "111:2@s.whatsapp.net", admin: null },
+        { id: "222:3@s.whatsapp.net", admin: "superadmin" }
+      ]
+    })
+  };
+  const result = await executeCommand("groupinfo", [], {
+    chatId: "group@g.us", senderJid: "111:2@s.whatsapp.net", sock
+  });
+  assert.match(result, /NOVARA Test/);
+  assert.match(result, /Manm: 3/);
+  const denied = await executeCommand("tagall", [], {
+    chatId: "group@g.us", senderJid: "111:2@s.whatsapp.net",
+    sock: { ...sock, user: { id: "999:1@s.whatsapp.net" } }
+  });
+  assert.match(denied, /admin gwoup la/);
+});
+
+test("group admin actions require bot and sender admin rights", async () => {
+  let action;
+  const participants = [
+    { id: "999:1@s.whatsapp.net", admin: "admin" },
+    { id: "111:2@s.whatsapp.net", admin: "admin" },
+    { id: "333:4@s.whatsapp.net", admin: null }
+  ];
+  const sock = {
+    user: { id: "999:1@s.whatsapp.net" },
+    groupMetadata: async () => ({ subject: "Test", participants }),
+    groupParticipantsUpdate: async (group, targets, type) => {
+      action = { group, targets, type };
+      return [];
+    }
+  };
+  const result = await executeCommand("kick", [], {
+    chatId: "group@g.us", senderJid: "111:2@s.whatsapp.net",
+    mentionedJids: ["333:4@s.whatsapp.net"], sock
+  });
+  assert.match(result, /retire nan gwoup la/);
+  assert.deepEqual(action, {
+    group: "group@g.us", targets: ["333:4@s.whatsapp.net"], type: "remove"
+  });
+});
+
+test("tagall returns explicit WhatsApp mentions", async () => {
+  const sock = {
+    user: { id: "999:1@s.whatsapp.net" },
+    groupMetadata: async () => ({
+      participants: [
+        { id: "999:1@s.whatsapp.net", admin: "admin" },
+        { id: "111:2@s.whatsapp.net", admin: null }
+      ]
+    })
+  };
+  const result = await executeCommand("tagall", [], {
+    chatId: "group@g.us", senderJid: "999:1@s.whatsapp.net", sock
+  });
+  assert.deepEqual(result.mentions, ["999:1@s.whatsapp.net", "111:2@s.whatsapp.net"]);
+  assert.match(result.text, /ATANSYON TOUT MOUN/);
 });
 
 test("unknown commands are ignored", async () => {
