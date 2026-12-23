@@ -9,7 +9,7 @@ test("registers all native feature modules without duplicate command names", () 
   const commands = getCommands();
   const names = commands.map(command => command.name);
   assert.equal(new Set(names).size, names.length, "command names must be unique");
-  for (const name of ["owner", "joke", "kick", "weather", "trivia", "ship"]) {
+  for (const name of ["owner", "joke", "kick", "weather", "trivia", "ship", "gif", "meme"]) {
     assert.ok(names.includes(name), name + " should be registered");
   }
 });
