@@ -184,7 +184,7 @@ async function executeCommand(name, args = [], context = {}) {
       return "❌ NOVARA pa rive jwenn enfòmasyon gwoup la. Eseye ankò.";
     }
     const participants = metadata.participants || [];
-    const normalizeJid = value => String(value || "").toLowerCase().replace(/:\\d+@/, "@");
+    const normalizeJid = value => String(value || "").toLowerCase().replace(/:\d+@/, "@");
     const sender = normalizeJid(context.senderJid);
     const bot = normalizeJid(context.sock.user?.id);
     const senderRecord = participants.find(item => normalizeJid(item.id) === sender);
@@ -205,8 +205,8 @@ async function executeCommand(name, args = [], context = {}) {
     const mentioned = context.mentionedJids || [];
     let target = mentioned[0] || "";
     if (!target) {
-      const digits = args.join("").replace(/\\D/g, "");
-      if (digits) target = participants.find(item => item.id?.split("@")[0].replace(/\\D/g, "").endsWith(digits))?.id || "";
+      const digits = args.join("").replace(/\D/g, "");
+      if (digits) target = participants.find(item => item.id?.split("@")[0].replace(/\D/g, "").endsWith(digits))?.id || "";
     }
     const targetRecord = participants.find(item => normalizeJid(item.id) === normalizeJid(target));
     if (!targetRecord) return "✍️ Mansyone yon manm gwoup la pou NOVARA ka idantifye li.";
