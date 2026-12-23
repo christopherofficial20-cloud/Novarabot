@@ -2,7 +2,7 @@
 const path = require("node:path");
 const pino = require("pino");
 const qrcode = require("qrcode-terminal");
-const { handleWhatsAppMessage } = require("./command-handler");
+const { handleWhatsAppMessage, shouldProcessWhatsAppUpsert } = require("./command-handler");
 const { handleWelcomeJoin } = require("../../features/community/welcome");
 const { handleGoodbyeLeave } = require("../../features/community/goodbye");
 const { handleAutoread } = require("../../features/utility/autoread");
@@ -21,7 +21,6 @@ let stopping = false;
 let starting = false;
 let lastPairingAttemptAt = 0;
 
-// WhatsApp pairing/rate-limit cooldowns: 15 minutes minimum.
 const RATE_LIMIT_BACKOFF_MS = Math.max(15 * 60 * 1000, Number(process.env.WHATSAPP_RATE_LIMIT_RETRY_MS || 15 * 60 * 1000));
 const PAIRING_COOLDOWN_MS = Math.max(15 * 60 * 1000, Number(process.env.WHATSAPP_PAIRING_COOLDOWN_MS || 15 * 60 * 1000));
 
@@ -55,10 +54,10 @@ async function startWhatsApp() {
     });
     sock.ev.on("messages.upsert", async ({ messages, type }) => {
       for (const message of messages || []) {
+        if (!shouldProcessWhatsAppUpsert(type, message)) continue;
         if (await handleDeletedMessage(sock, message, "default")) continue;
         if (await handleViewOnceAlert(sock, message)) continue;
         rememberStatusMessage(message);
-        if (type !== "notify") continue;
         incrementMessageCount(message);
         await handleAutoLike(sock, message);
         await handleAutotyping(sock, message);
@@ -94,10 +93,9 @@ async function startWhatsApp() {
       const elapsed = now - lastPairingAttemptAt;
       if (elapsed < PAIRING_COOLDOWN_MS) {
         const remaining = Math.ceil((PAIRING_COOLDOWN_MS - elapsed) / 1000);
-        console.warn(`[NOVARA/WhatsApp] pairing request skipped; retry in ${remaining}s.`);
+        console.warn("[NOVARA/WhatsApp] pairing request skipped; retry in " + remaining + "s.");
       } else {
-        const number = process.env.WHATSAPP_PAIRING_NUMBER.replace(/\\D/g, "");
-        // Wait for the initial WhatsApp Web handshake before requesting a code.
+        const number = process.env.WHATSAPP_PAIRING_NUMBER.replace(/\D/g, "");
         lastPairingAttemptAt = now;
         await new Promise(resolve => setTimeout(resolve, 10000));
         try {
@@ -106,7 +104,7 @@ async function startWhatsApp() {
         } catch (error) {
           const limited = isRateLimited(error);
           console.error(
-            `[NOVARA/WhatsApp] pairing request failed${limited ? " (HTTP 429 rate limit)" : ""}; automatic retry is paused for at least 15 minutes.`,
+            "[NOVARA/WhatsApp] pairing request failed" + (limited ? " (HTTP 429 rate limit)" : "") + "; automatic retry is paused for at least 15 minutes.",
             error?.message || error
           );
         }
