@@ -16,18 +16,30 @@ function jidPhone(jid) {
 }
 function isSelfChatMessage(sock, message) {
   if (!message?.key?.fromMe) return true;
-  const ownPhone = jidPhone(sock?.user?.id);
-  const chatPhone = jidPhone(message.key.remoteJid);
+  const remoteJid = String(message.key.remoteJid || "");
+  const ownJid = String(sock?.user?.id || "");
+  if (remoteJid && ownJid && remoteJid === ownJid) return true;
+  const ownPhone = jidPhone(ownJid);
+  const chatPhone = jidPhone(remoteJid);
   return Boolean(ownPhone && chatPhone && ownPhone === chatPhone);
+}
+function hasCommandPrefix(body) {
+  const prefix = process.env.BOT_PREFIX || "!";
+  return body.startsWith(prefix) || (prefix !== "." && body.startsWith("."));
 }
 async function handleWhatsAppMessage(sock, message, options = {}) {
   if (!message?.message) return;
   const fromMe = message.key?.fromMe === true;
-  if (fromMe && !isSelfChatMessage(sock, message)) return;
   const chatId = message.key.remoteJid;
+  const body = extractText(message).trim();
+  const isGroup = String(chatId || "").endsWith("@g.us");
+  const isSelfChat = isSelfChatMessage(sock, message);
+  // Own-account messages are accepted only as explicit commands in self-chat or groups.
+  // All other outgoing messages are ignored to prevent bot loops and unintended replies.
+  if (fromMe && !(hasCommandPrefix(body) && (isSelfChat || isGroup))) return;
   const senderId = fromMe ? (sock?.user?.id || chatId) : (message.key.participant || chatId);
-  if (!fromMe && String(chatId || "").endsWith("@g.us") && isBanned(chatId, senderId)) return;
-  const body = extractText(message).trim(), prefix = process.env.BOT_PREFIX || "!";
+  if (!fromMe && isGroup && isBanned(chatId, senderId)) return;
+  const prefix = process.env.BOT_PREFIX || "!";
   const activePrefix = body.startsWith(prefix) ? prefix : (prefix !== "." && body.startsWith(".") ? "." : null);
   if (!activePrefix) {
     if (fromMe) return;
@@ -47,7 +59,7 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
     || message.message.documentMessage?.contextInfo
     || {};
   const context = {
-    platform:"whatsapp", sock, message, chatId, senderId, sessionId:options.sessionId || "default", isGroup:chatId?.endsWith("@g.us"),
+    platform:"whatsapp", sock, message, chatId, senderId, sessionId:options.sessionId || "default", isGroup,
     args, text:args.join(" "), mentionedJids:contextInfo.mentionedJid || [],
     repliedParticipant:contextInfo.participant || null, repliedMessageId:contextInfo.stanzaId || null,
     quotedMessage:contextInfo.quotedMessage || null,
@@ -69,4 +81,4 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
     await sock.sendMessage(chatId, { text:error?.message || "NOVARA pa t kapab egzekite command sa a." }, { quoted:message });
   }
 }
-module.exports = { handleWhatsAppMessage, extractText, isSelfChatMessage };
+module.exports = { handleWhatsAppMessage, extractText, isSelfChatMessage, hasCommandPrefix };
