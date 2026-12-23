@@ -27,6 +27,7 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Native utility batch
 - `.autoread on|off|get`: owner-only global WhatsApp read-receipt control. Disabled by default; marks incoming messages as read when enabled.
+- `.autotyping on|off|get`: owner-only WhatsApp composing-presence indicator. Disabled by default; briefly shows NOVARA as typing when incoming messages arrive.
 
 ## Startup registration
 All native command modules are registered from one entry point, `src/core/register-commands.js`. Duplicate `owner` and `joke` definitions were removed so startup does not fail on duplicate command names.
@@ -35,7 +36,7 @@ All native command modules are registered from one entry point, `src/core/regist
 - External HTTP calls have timeouts and use server-side configuration.
 - Antilink and antibadword require NOVARA to be a WhatsApp group admin; if it lacks admin rights, they leave messages untouched. Both are disabled by default.
 - Welcome and goodbye messages are disabled by default and stored per group in the persistent data directory.
-- Auto-read is owner-only, globally configured, and disabled by default.
+- Auto-read and auto-typing are owner-only and disabled by default.
 - Do not expose API keys in command text, logs, GitHub, or client code.
 - Weather/anime/meme use public endpoints; rate limits and availability are controlled by those providers. GIF search requires a GIPHY key.
 - Translation and AI remain unavailable until an operator configures a compatible provider.
