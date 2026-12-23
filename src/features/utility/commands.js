@@ -100,7 +100,8 @@ async function lyrics(args) {
 }
 function registerUtilityCommands() {
   registerSettingsCommand();
-  registerCommand({ name:"define", aliases:["meaning"], description:"Jwenn definisyon yon mo anglè.", execute:ctx => defineWord(ctx.args.join(" ")) });\n  registerCommand({ name:"weather", aliases:["meteo"], description:"Gade meteyo aktyèl yon vil.", execute:ctx => weather(ctx.args.join(" ")) });
+  registerCommand({ name:"define", aliases:["meaning"], description:"Jwenn definisyon yon mo anglè.", execute:ctx => defineWord(ctx.args.join(" ")) });
+  registerCommand({ name:"weather", aliases:["meteo"], description:"Gade meteyo aktyèl yon vil.", execute:ctx => weather(ctx.args.join(" ")) });
   registerCommand({ name:"anime", description:"Chèche anime ak nòt li.", execute:ctx => anime(ctx.args.join(" ")) });
   registerCommand({ name:"translate", aliases:["tr"], description:"Tradui tèks ak yon sèvis LibreTranslate konfigire.", execute:ctx => translate(ctx.args) });
   registerCommand({ name:"joke", description:"Jwenn yon blag.", execute:() => joke() });
