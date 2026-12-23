@@ -4,6 +4,7 @@ const path = require("node:path");
 const { registerCommand } = require("../../core/command-registry");
 const { getAntilinkConfig, setAntilinkConfig } = require("./antilink");
 const { getBadwordConfig, updateBadwordConfig } = require("./antibadword");
+const { getAntitagConfig, setAntitagEnabled } = require("./antitag");
 const { getAutoreadConfig, setAutoreadEnabled } = require("../utility/autoread");
 const { getAutotypingConfig, setAutotypingEnabled } = require("../utility/autotyping");
 
@@ -100,6 +101,20 @@ Itilize .antilink on oswa .antilink off.";
     return action === "on" ? "Pwoteksyon lyen aktive. NOVARA ap efase lyen manm ki pa admin poste." : "Pwoteksyon lyen dezaktive.";
   }});
 
+  registerCommand({ name:"antitag", description:"Efase mesaj ki tag twòp manm nan gwoup WhatsApp la.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
+    if (!groupOnly(ctx) || !ctx.chatId?.endsWith("@g.us")) return "Kòmand sa a mache sèlman nan gwoup WhatsApp.";
+    const action = String(ctx.args?.[0] || "get").toLowerCase();
+    if (!["on","off","get","status"].includes(action)) return "Itilizasyon: .antitag on | off | get";
+    if (action === "get" || action === "status") return "Pwoteksyon anti-tag: " + (getAntitagConfig(ctx.chatId).enabled ? "ON" : "OFF");
+    if (action === "on") {
+      const meta = await ctx.sock.groupMetadata(ctx.chatId);
+      const botId = ctx.sock.user?.id || ctx.sock.user?.lid;
+      const botAdmin = (meta.participants || []).some(p => ["admin","superadmin"].includes(p.admin) && [p.id,p.jid,p.phoneNumber].some(v => String(v || "").split(":")[0] === String(botId || "").split(":")[0]));
+      if (!botAdmin) return "Mete NOVARA kòm admin gwoup la anvan pou li kapab efase mesaj.";
+    }
+    setAntitagEnabled(ctx.chatId, action === "on");
+    return action === "on" ? "Pwoteksyon anti-tag aktive. Mesaj ki tag omwen mwatye gwoup la (oswa 10 moun) ap efase. Admin yo pa afekte." : "Pwoteksyon anti-tag dezaktive.";
+  }});
   registerCommand({ name:"antibadword", aliases:["badword"], description:"Jere mo ki entèdi nan gwoup WhatsApp la.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
     if (!groupOnly(ctx) || !ctx.chatId?.endsWith("@g.us")) return "Kòmand sa a mache sèlman nan gwoup WhatsApp.";
     const [actionRaw, ...valueParts] = ctx.args || [];
