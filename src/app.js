@@ -54,7 +54,7 @@ async function start() {
 
   if (runDiscord) {
     if (!process.env.DISCORD_BOT_TOKEN) {
-      console.warn("[NOVARA/Discord] DISCORD_BOT_TOKEN is missing; Discord is waiting for configuration. WhatsApp can continue.");
+      console.log("[NOVARA/Discord] Discord integration is inactive: DISCORD_BOT_TOKEN is not configured. WhatsApp can continue.");
     } else {
       tasks.push(
         require("./discord").startDiscord()
