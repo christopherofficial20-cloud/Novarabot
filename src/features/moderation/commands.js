@@ -4,6 +4,7 @@ const path = require("node:path");
 const { registerCommand } = require("../../core/command-registry");
 const { getAntilinkConfig, setAntilinkConfig } = require("./antilink");
 const { getBadwordConfig, updateBadwordConfig } = require("./antibadword");
+const { getAutoreadConfig, setAutoreadEnabled } = require("../utility/autoread");
 
 const warningFile = path.join(process.env.NOVARA_DATA_DIR || path.join(process.cwd(), "data"), "warnings.json");
 const groupOnly = ctx => Boolean(ctx.isGroup && (ctx.platform === "whatsapp" ? String(ctx.chatId).endsWith("@g.us") : ctx.guild));
@@ -61,7 +62,7 @@ async function changeMembers(ctx, action) {
   }
   return "Platfòm sa a pa sipòte aksyon an.";
 }
-function registerModerationCommands() {
+function registerModerationCommands() {\n  registerCommand({ name:"autoread", description:"Aktive oswa dezaktive konfimasyon lekti mesaj yo (pwopriyetè sèlman).", platforms:["whatsapp"], execute:ctx => {\n    if (!ctx.isOwner && !ctx.message?.key?.fromMe) return "Kòmand sa a rezève pou pwopriyetè NOVARA.";\n    const action = String(ctx.args?.[0] || "get").toLowerCase();\n    if (action === "get" || action === "status") return "Auto-read: " + (getAutoreadConfig().enabled ? "ON" : "OFF");\n    if (!["on","off"].includes(action)) return "Itilizasyon: .autoread on | off";\n    setAutoreadEnabled(action === "on");\n    return action === "on" ? "Auto-read aktive." : "Auto-read dezaktive.";\n  }});
   registerCommand({ name:"antilink", description:"Efase otomatikman lyen manm poste nan gwoup WhatsApp la.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
     if (!groupOnly(ctx) || !ctx.chatId?.endsWith("@g.us")) return "Kòmand sa a mache sèlman nan gwoup WhatsApp.";
     const action = String(ctx.args?.[0] || "get").toLowerCase();
