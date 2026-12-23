@@ -21,6 +21,10 @@ test("command aliases resolve to canonical commands", () => {
   assert.equal(getCommandName("unadmin"), "demote");
   assert.equal(getCommandName("everyone"), "tagall");
   assert.equal(getCommandName("infogroup"), "groupinfo");
+  assert.equal(getCommandName("konpliman"), "compliment");
+  assert.equal(getCommandName("gentleroast"), "roast");
+  assert.equal(getCommandName("karakte"), "character");
+  assert.equal(getCommandName("match"), "ship");
   assert.equal(getCommandName("unknown"), null);
 });
 
@@ -154,6 +158,37 @@ test("tagall returns explicit WhatsApp mentions", async () => {
   });
   assert.deepEqual(result.mentions, ["999:1@s.whatsapp.net", "111:2@s.whatsapp.net"]);
   assert.match(result.text, /ATANSYON TOUT MOUN/);
+});
+
+test("social commands require a mentioned target and return safe playful text", async () => {
+  assert.match(await executeCommand("compliment"), /Mansyone yon moun/);
+  assert.match(await executeCommand("roast"), /Mansyone yon moun/);
+  assert.match(await executeCommand("character"), /Mansyone yon moun/);
+  for (const command of ["compliment", "roast", "character"]) {
+    const result = await executeCommand(command, [], { mentionedJids: ["12345@s.whatsapp.net"] });
+    assert.deepEqual(result.mentions, ["12345@s.whatsapp.net"]);
+    assert.match(result.text, /@12345/);
+  }
+  const character = await executeCommand("character", [], { mentionedJids: ["12345@s.whatsapp.net"] });
+  assert.match(character.text, /jwèt|ANALIZ AMIZAN/);
+});
+
+test("ship works only in groups and selects two different members", async () => {
+  assert.match(await executeCommand("ship", [], { chatId: "123@s.whatsapp.net" }), /sèlman nan gwoup/);
+  const sock = {
+    user: { id: "bot@s.whatsapp.net" },
+    groupMetadata: async () => ({
+      participants: [
+        { id: "bot@s.whatsapp.net" },
+        { id: "111@s.whatsapp.net" },
+        { id: "222@s.whatsapp.net" }
+      ]
+    })
+  };
+  const result = await executeCommand("ship", [], { chatId: "group@g.us", sock });
+  assert.deepEqual(result.mentions.length, 2);
+  assert.notEqual(result.mentions[0], result.mentions[1]);
+  assert.match(result.text, /konpatibilite/);
 });
 
 test("unknown commands are ignored", async () => {
