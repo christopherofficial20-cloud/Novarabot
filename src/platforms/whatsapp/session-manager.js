@@ -227,7 +227,11 @@ async function startSocket(id) {
       await saveCreds();
       if (entry.storageWriteFailed) {
         entry.storageWriteFailed = false;
-        if (entry.status === "storage_error") entry.status = "connected";
+        if (entry.status === "storage_error") {
+          entry.status = entry.socket === sock && sock.user?.id
+            ? "connected"
+            : (state.creds.registered ? "connecting" : "waiting_for_scan");
+        }
       }
     } catch (error) {
       const code = error?.code || error?.cause?.code;
