@@ -26,12 +26,19 @@ async function start() {
 
   const tasks = [];
   if (sessionApiEnabled) {
-    tasks.push((async () => {
-      const manager = require("./platforms/whatsapp/session-manager");
-      await manager.restoreSessions();
-      require("./services/whatsapp-session-api").startWhatsAppSessionApi();
-      console.log("[NOVARA] Private WhatsApp pairing dashboard enabled; standard WhatsApp socket is disabled to prevent duplicate logins.");
-    })());
+    // Bind the HTTP listener before restoring Baileys sessions. Session restore
+    // can be slow or fail (e.g. volume write errors); it must not prevent
+    // Railway from reaching the dashboard and health endpoint on PORT.
+    require("./services/whatsapp-session-api").startWhatsAppSessionApi();
+    console.log("[NOVARA] Private WhatsApp pairing dashboard HTTP server started.");
+
+    const manager = require("./platforms/whatsapp/session-manager");
+    tasks.push(manager.restoreSessions()
+      .then(count => console.log("[NOVARA/WhatsApp] restored session registry", { sessions: count }))
+      .catch(error => {
+        console.error("[NOVARA/WhatsApp] session restore failed; dashboard remains available:", error?.stack || error);
+      }));
+    console.log("[NOVARA] Standard WhatsApp socket is disabled to prevent duplicate logins.");
   } else if (runWhatsApp) {
     tasks.push(
       require("./platforms/whatsapp/client").startWhatsApp()
