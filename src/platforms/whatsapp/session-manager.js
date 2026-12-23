@@ -30,10 +30,26 @@ function safeId(value) {
 function isRateLimited(error) {
   return error?.data === 429 || error?.output?.statusCode === 429 || error?.statusCode === 429;
 }
+async function getDirectoryBytes(directory) {
+  let total = 0;
+  const entries = await fs.readdir(directory, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) total += await getDirectoryBytes(fullPath);
+    else if (entry.isFile()) total += (await fs.stat(fullPath)).size;
+  }
+  return total;
+}
+
+async function getAvailableBytes() {
+  const stats = await fs.statfs(root);
+  return Number(stats.bavail) * Number(stats.bsize);
+}
+
 async function migrateLegacySessions() {
-  // Railway's persistent volume is mounted at a new path so it cannot mask
-  // the previous container directory. Copy old account data only when the
-  // matching destination does not exist; never overwrite or delete sessions.
+  // The mounted Railway volume is authoritative. Migrate only missing account
+  // folders, atomically, with a free-space reserve. Never overwrite or delete
+  // source or destination session data.
   if (!process.env.WHATSAPP_SESSIONS_ROOT) return 0;
   const legacyRoot = path.resolve("./sessions/whatsapp-multi");
   if (legacyRoot === root) return 0;
@@ -51,17 +67,58 @@ async function migrateLegacySessions() {
   }
 
   let copied = 0;
+  let skippedForSpace = 0;
+  const availableSessionIds = new Set();
   for (const row of legacyRows) {
     const source = path.join(legacyRoot, row.id);
     const destination = path.join(root, row.id);
+    const tempDestination = path.join(root, `.migration-${row.id}-${crypto.randomUUID()}.tmp`);
     try {
       await fs.access(source);
       try {
         await fs.access(destination);
+        availableSessionIds.add(row.id);
+        continue;
       } catch (error) {
         if (error.code !== "ENOENT") throw error;
-        await fs.cp(source, destination, { recursive: true, errorOnExist: true, force: false });
-        copied += 1;
+      }
+
+      let requiredBytes;
+      try {
+        requiredBytes = await getDirectoryBytes(source);
+      } catch (error) {
+        if (error.code === "ENOENT") continue;
+        throw error;
+      }
+      const availableBytes = await getAvailableBytes();
+      const safetyReserveBytes = 16 * 1024 * 1024;
+      if (availableBytes < requiredBytes + safetyReserveBytes) {
+        skippedForSpace += 1;
+        console.warn("[NOVARA/WhatsApp] skipped legacy account migration: insufficient free volume space", {
+          sessionId: row.id, requiredBytes, availableBytes, safetyReserveBytes
+        });
+        continue;
+      }
+
+      try {
+        await fs.cp(source, tempDestination, { recursive: true, errorOnExist: true, force: false });
+        try {
+          await fs.access(destination);
+          await fs.rm(tempDestination, { recursive: true, force: true });
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+          await fs.rename(tempDestination, destination);
+          availableSessionIds.add(row.id);
+          copied += 1;
+        }
+      } catch (error) {
+        await fs.rm(tempDestination, { recursive: true, force: true }).catch(() => {});
+        if (error.code === "ENOSPC") {
+          skippedForSpace += 1;
+          console.warn("[NOVARA/WhatsApp] legacy account copy ran out of space; source preserved and migration skipped", { sessionId: row.id });
+          continue;
+        }
+        throw error;
       }
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
@@ -77,21 +134,41 @@ async function migrateLegacySessions() {
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
-  for (const row of legacyRows) if (!targetRegistry.has(row.id)) targetRegistry.set(row.id, row);
-  if (targetRegistry.size) {
-    const tmp = registryPath + ".migration.tmp";
-    await fs.writeFile(tmp, JSON.stringify([...targetRegistry.values()], null, 2), { mode: 0o600 });
-    await fs.rename(tmp, registryPath);
+  for (const row of legacyRows) {
+    // Do not register an account whose auth directory could not be migrated.
+    if (availableSessionIds.has(row.id) && !targetRegistry.has(row.id)) targetRegistry.set(row.id, row);
   }
-  if (copied || legacyRows.length) {
-    console.log("[NOVARA/WhatsApp] persistent session migration checked", {
-      accountFoldersCopied: copied,
+
+  const registryChanged = targetRegistry.size > 0 && (() => {
+    try { return JSON.stringify([...targetRegistry.values()]) !== JSON.stringify(JSON.parse(require("node:fs").readFileSync(registryPath, "utf8"))); }
+    catch (error) { return error.code === "ENOENT"; }
+  })();
+  if (registryChanged) {
+    const registryContent = JSON.stringify([...targetRegistry.values()], null, 2);
+    const tmp = registryPath + `.migration-${process.pid}.tmp`;
+    const availableBytes = await getAvailableBytes();
+    if (availableBytes >= Buffer.byteLength(registryContent) + 1024 * 1024) {
+      try {
+        await fs.writeFile(tmp, registryContent, { mode: 0o600, flag: "wx" });
+        await fs.rename(tmp, registryPath);
+      } catch (error) {
+        await fs.rm(tmp, { force: true }).catch(() => {});
+        if (error.code !== "ENOSPC") throw error;
+        console.warn("[NOVARA/WhatsApp] skipped legacy registry migration because the volume has insufficient free space; existing registry preserved.");
+      }
+    } else {
+      console.warn("[NOVARA/WhatsApp] skipped legacy registry migration because the volume has insufficient free space; existing registry preserved.");
+    }
+  }
+
+  if (copied || legacyRows.length || skippedForSpace) {
+    console.log("[NOVARA/WhatsApp] safe persistent session migration checked", {
+      accountFoldersCopied: copied, accountFoldersSkippedForSpace: skippedForSpace,
       registryEntriesAvailable: legacyRows.length
     });
   }
   return copied;
 }
-
 async function ensureRoot() {
   await fs.mkdir(root, { recursive: true, mode: 0o700 });
   await migrateLegacySessions();
