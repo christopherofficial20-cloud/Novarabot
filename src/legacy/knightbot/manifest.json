@@ -39,7 +39,9 @@
       "sourceSha": "2fac53b06bd929d64ed7f3d3c56b3a97c2066b4f",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp group word filter; admins manage a per-group blocklist and enable it explicitly. Deletes matching non-admin messages only when NOVARA is a group admin."
     },
     {
       "name": "antibot",
