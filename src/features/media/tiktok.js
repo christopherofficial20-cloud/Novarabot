@@ -49,10 +49,10 @@ async function fetchTikTok(url, { fetchImpl = fetch } = {}) {
   };
 }
 
-async function sendTikTok(ctx) {
+async function sendTikTok(ctx, { fetchImpl = fetch } = {}) {
   const input = (ctx.args || []).join(" ").trim();
   if (!input) return "Itilizasyon: .tiktok https://www.tiktok.com/@user/video/...";
-  const video = await fetchTikTok(input);
+  const video = await fetchTikTok(input, { fetchImpl });
   await ctx.sock.sendMessage(ctx.chatId, {
     video:{ url:video.mediaUrl },
     caption:"🎵 " + video.title + (video.author ? "\n👤 " + video.author : "")
