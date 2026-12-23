@@ -4,18 +4,18 @@ const FEED_URL = "https://feeds.bbci.co.uk/news/world/rss.xml";
 
 function decodeEntities(value) {
   return String(value || "")
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim();
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function parseRssItems(xml, limit = 5) {
   if (typeof xml !== "string") return [];
   const items = [];
-  const re = /<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi;
+  const re = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
   let match;
   while ((match = re.exec(xml)) && items.length < Math.max(1, Math.min(10, limit))) {
     const block = match[1];
@@ -29,7 +29,8 @@ function parseRssItems(xml, limit = 5) {
     if (!title || !link) continue;
     try {
       const url = new URL(link);
-      if (url.protocol !== "https:" || url.hostname !== "www.bbc.co.uk" && url.hostname !== "bbc.com" && url.hostname !== "www.bbc.com") continue;
+      const allowed = ["www.bbc.co.uk", "bbc.com", "www.bbc.com"];
+      if (url.protocol !== "https:" || !allowed.includes(url.hostname)) continue;
       items.push({ title:title.slice(0, 220), description:description.slice(0, 260), url:url.toString() });
     } catch {}
   }
@@ -55,10 +56,10 @@ async function sendNews(ctx) {
   if (!items.length) return query ? "Mwen pa jwenn nouvèl ki koresponn ak rechèch sa a." : "Pa gen nouvèl disponib kounye a.";
   const lines = items.map((item, index) =>
     (index + 1) + ". *" + item.title + "*" +
-    (item.description ? "\\n" + item.description : "") +
-    "\\n" + item.url
+    (item.description ? "\n" + item.description : "") +
+    "\n" + item.url
   );
-  return "📰 *Dènye nouvèl entènasyonal (BBC)*\\n\\n" + lines.join("\\n\\n");
+  return "📰 *Dènye nouvèl entènasyonal (BBC)*\n\n" + lines.join("\n\n");
 }
 
 function registerNewsCommand(registerCommand) {
