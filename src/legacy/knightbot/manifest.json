@@ -603,7 +603,9 @@
       "sourceSha": "0513ca1ed305fb469961533b9bf8be2021cd1073",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native owner-only read-only settings summary; reports provider readiness without exposing secrets and shows current group feature toggles."
     },
     {
       "name": "shayari",
