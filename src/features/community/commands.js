@@ -53,7 +53,6 @@ function registerCommunityCommands() {
     "Mwen pa an reta, mwen jis sou lè pa m."
   ])});
   registerCommand({ name:"wasted", description:"A playful meme-style reaction.", execute:() => "💥 WASTED! Eseye ankò — NOVARA kwè nan dezyèm chans."});
-  registerCommand({ name:"goodbye", description:"Send a friendly goodbye.", execute:() => "N a wè pita! 👋 Pran swen tèt ou, epi retounen nenpòt lè."});
   registerCommand({ name:"character", description:"Get a playful personality score.", execute:() => {
     const score = Math.floor(Math.random() * 101);
     const label = score > 80 ? "Enèji prensipal!" : score > 55 ? "Bon karaktè!" : score > 30 ? "Misterye!" : "Ou gen sipriz!";
