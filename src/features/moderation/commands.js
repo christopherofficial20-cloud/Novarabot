@@ -5,6 +5,7 @@ const { registerCommand } = require("../../core/command-registry");
 const { getAntilinkConfig, setAntilinkConfig } = require("./antilink");
 const { getBadwordConfig, updateBadwordConfig } = require("./antibadword");
 const { getAutoreadConfig, setAutoreadEnabled } = require("../utility/autoread");
+const { getAutotypingConfig, setAutotypingEnabled } = require("../utility/autotyping");
 
 const warningFile = path.join(process.env.NOVARA_DATA_DIR || path.join(process.cwd(), "data"), "warnings.json");
 const groupOnly = ctx => Boolean(ctx.isGroup && (ctx.platform === "whatsapp" ? String(ctx.chatId).endsWith("@g.us") : ctx.guild));
@@ -63,6 +64,14 @@ async function changeMembers(ctx, action) {
   return "Platfòm sa a pa sipòte aksyon an.";
 }
 function registerModerationCommands() {
+  registerCommand({ name:"autotyping", description:"Montre yon endikatè ekriti pandan NOVARA ap prepare repons (pwopriyetè sèlman).", platforms:["whatsapp"], execute:ctx => {
+    if (!ctx.isOwner && !ctx.message?.key?.fromMe) return "Kòmand sa a rezève pou pwopriyetè NOVARA.";
+    const action = String(ctx.args?.[0] || "get").toLowerCase();
+    if (action === "get" || action === "status") return "Auto-typing: " + (getAutotypingConfig().enabled ? "ON" : "OFF");
+    if (!["on","off"].includes(action)) return "Itilizasyon: .autotyping on | off";
+    setAutotypingEnabled(action === "on");
+    return action === "on" ? "Auto-typing aktive." : "Auto-typing dezaktive.";
+  }});
   registerCommand({ name:"autoread", description:"Aktive oswa dezaktive konfimasyon lekti mesaj yo (pwopriyetè sèlman).", platforms:["whatsapp"], execute:ctx => {
     if (!ctx.isOwner && !ctx.message?.key?.fromMe) return "Kòmand sa a rezève pou pwopriyetè NOVARA.";
     const action = String(ctx.args?.[0] || "get").toLowerCase();
