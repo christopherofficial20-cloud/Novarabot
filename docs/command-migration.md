@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 37/106 commands have NOVARA-native implementations tracked in the manifest.
-- 69/106 remain to be adapted and reviewed.
+- 45/106 commands have NOVARA-native implementations tracked in the manifest.
+- 61/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -14,6 +14,9 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.anime`: anime title search through Jikan API.
 - `.translate` / `.tr`: LibreTranslate-compatible endpoint configured with `TRANSLATE_API_URL`; optional `TRANSLATE_API_KEY`.
 - `.trivia` / `.quiz`, `.hangman`, `.tictactoe` / `.ttt`: local lightweight games. Game state is process-memory only and resets on restart.
+
+## Startup registration
+All native command modules are registered from one entry point, `src/core/register-commands.js`. Duplicate `owner` and `joke` definitions were removed so startup does not fail on duplicate command names.
 
 ## Security and operational notes
 - External HTTP calls have timeouts and use server-side configuration.
