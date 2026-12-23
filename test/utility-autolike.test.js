@@ -13,11 +13,11 @@ const { executeCommand } = require("../src/core/command-registry");
 registerAutoLikeCommand();
 
 test("auto-like is disabled by default and persists independent toggles", () => {
-  assert.deepEqual(getAutoLikeConfig(), { status:false, message:false, emoji:"🔥" });
+  assert.deepEqual(getAutoLikeConfig(), { status:false, message:false, emoji:"🔥", scope:"all", contacts:[] });
   setAutoLikeConfig({ status:true });
-  assert.deepEqual(getAutoLikeConfig(), { status:true, message:false, emoji:"🔥" });
+  assert.deepEqual(getAutoLikeConfig(), { status:true, message:false, emoji:"🔥", scope:"all", contacts:[] });
   setAutoLikeConfig({ message:true });
-  assert.deepEqual(getAutoLikeConfig(), { status:true, message:true, emoji:"🔥" });
+  assert.deepEqual(getAutoLikeConfig(), { status:true, message:true, emoji:"🔥", scope:"all", contacts:[] });
 });
 
 test("message auto-like reacts to incoming private messages with fire", async () => {
@@ -59,4 +59,29 @@ test("autolike command is owner-only and supports all on/off", async () => {
   assert.match(allowed,/Status: ON/);
   assert.equal(getAutoLikeConfig().status,true);
   assert.equal(getAutoLikeConfig().message,true);
+});
+
+test("selected contacts and custom allowed emojis are enforced for status reactions", async () => {
+  setAutoLikeConfig({ status:true, message:false, scope:"selected", contacts:["+50937000000"], emoji:"🇭🇹" });
+  const calls=[];
+  const sock={ relayMessage:async(...args)=>{calls.push(args);} };
+  const allowed={key:{remoteJid:"status@broadcast",id:"selected-1",participant:"50937000000@s.whatsapp.net",fromMe:false}};
+  const denied={key:{remoteJid:"status@broadcast",id:"selected-2",participant:"50938000000@s.whatsapp.net",fromMe:false}};
+  assert.equal(await handleAutoLike(sock,allowed),true);
+  assert.equal(await handleAutoLike(sock,denied),false);
+  assert.equal(calls.length,1);
+  assert.equal(calls[0][1].reactionMessage.text,"🇭🇹");
+});
+
+test("all-contact scope accepts a status sender outside the selected list", async () => {
+  setAutoLikeConfig({ status:true, scope:"all", contacts:["50937000000"] });
+  let calls=0;
+  const sock={relayMessage:async()=>{calls++;}};
+  assert.equal(await handleAutoLike(sock,{key:{remoteJid:"status@broadcast",id:"all-1",participant:"50938000000@s.whatsapp.net",fromMe:false}}),true);
+  assert.equal(calls,1);
+});
+
+test("autolike rejects unsupported emoji and selected scope without contacts", () => {
+  assert.throws(()=>setAutoLikeConfig({emoji:"💀"}),/Emoji/);
+  assert.throws(()=>setAutoLikeConfig({scope:"selected",contacts:[]}),/omwen yon nimewo/);
 });
