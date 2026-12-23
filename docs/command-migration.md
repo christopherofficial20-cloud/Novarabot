@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 60/106 commands have NOVARA-native implementations tracked in the migration inventory.
-- 46/106 remain to be adapted and reviewed.
+- 61/106 commands have NOVARA-native implementations tracked in the migration inventory.
+- 45/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -28,6 +28,7 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.welcome on|off|get|set <message>|reset`: persistent per-group WhatsApp welcome message. Supports `{user}`, `{group}`, and `{description}` placeholders; disabled by default.
 - `.goodbye on|off|get|set <message>|reset`: persistent per-group WhatsApp departure message. Supports `{user}` and `{group}` placeholders; disabled by default.
 - `.topmembers`: shows the five most active members in the current WhatsApp group. NOVARA counts incoming group messages from the moment the feature is deployed; counts are stored in `data/message-counts.json` or `NOVARA_DATA_DIR`.
+- `.staff` / `.admins` / `.adminlist`: lists WhatsApp group administrators or Discord server administrators. Discord results use the members currently cached by the bot; list completeness depends on the Server Members intent and available cache.
 - `.groupinfo` / `.infogroup`: displays the group name, member count, admin count, description, owner, and ID on WhatsApp; on Discord it displays the server name, member count, owner, creation date, description, and ID. It is read-only and requires no admin permission.
 
 ## Native media and news batch
