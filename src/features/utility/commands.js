@@ -1,7 +1,6 @@
 "use strict";
 const { registerCommand } = require("../../core/command-registry");
 const { registerSettingsCommand } = require("./settings");
-const { registerPingCommand } = require("./ping");
 
 async function weather(city) {
   if (!city) return "Itilizasyon: .weather non_vil";
@@ -83,7 +82,6 @@ async function lyrics(args) {
 }
 function registerUtilityCommands() {
   registerSettingsCommand();
-  registerPingCommand();
   registerCommand({ name:"weather", aliases:["meteo"], description:"Gade meteyo aktyèl yon vil.", execute:ctx => weather(ctx.args.join(" ")) });
   registerCommand({ name:"anime", description:"Chèche anime ak nòt li.", execute:ctx => anime(ctx.args.join(" ")) });
   registerCommand({ name:"translate", aliases:["tr"], description:"Tradui tèks ak yon sèvis LibreTranslate konfigire.", execute:ctx => translate(ctx.args) });
