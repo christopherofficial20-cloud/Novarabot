@@ -68,14 +68,16 @@ async function migrateLegacySessions() {
 
   let copied = 0;
   let skippedForSpace = 0;
+  const availableSessionIds = new Set();
   for (const row of legacyRows) {
     const source = path.join(legacyRoot, row.id);
     const destination = path.join(root, row.id);
-    const tempDestination = path.join(root, `.migration-${row.id}-${process.pid}.tmp`);
+    const tempDestination = path.join(root, `.migration-${row.id}-${crypto.randomUUID()}.tmp`);
     try {
       await fs.access(source);
       try {
         await fs.access(destination);
+        availableSessionIds.add(row.id);
         continue;
       } catch (error) {
         if (error.code !== "ENOENT") throw error;
@@ -106,6 +108,7 @@ async function migrateLegacySessions() {
         } catch (error) {
           if (error.code !== "ENOENT") throw error;
           await fs.rename(tempDestination, destination);
+          availableSessionIds.add(row.id);
           copied += 1;
         }
       } catch (error) {
@@ -131,9 +134,16 @@ async function migrateLegacySessions() {
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
-  for (const row of legacyRows) if (!targetRegistry.has(row.id)) targetRegistry.set(row.id, row);
+  for (const row of legacyRows) {
+    // Do not register an account whose auth directory could not be migrated.
+    if (availableSessionIds.has(row.id) && !targetRegistry.has(row.id)) targetRegistry.set(row.id, row);
+  }
 
-  if (targetRegistry.size) {
+  const registryChanged = targetRegistry.size > 0 && (() => {
+    try { return JSON.stringify([...targetRegistry.values()]) !== JSON.stringify(JSON.parse(require("node:fs").readFileSync(registryPath, "utf8"))); }
+    catch (error) { return error.code === "ENOENT"; }
+  })();
+  if (registryChanged) {
     const registryContent = JSON.stringify([...targetRegistry.values()], null, 2);
     const tmp = registryPath + `.migration-${process.pid}.tmp`;
     const availableBytes = await getAvailableBytes();
