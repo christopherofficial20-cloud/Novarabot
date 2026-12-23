@@ -139,15 +139,13 @@ Itilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
       const meta = await whatsappGroup(ctx); const members = (meta.participants || []).slice(0,100);
       if (!members.length) return "Pa gen manm pou tag.";
       const mentions = members.map(p => p.id);
-      await ctx.sock.sendMessage(ctx.chatId, { text: (ctx.text || "📢 Atansyon tout moun:") + "
-" + mentions.map(mentionText).join(" "), mentions });
+      await ctx.sock.sendMessage(ctx.chatId, { text: (ctx.text || "📢 Atansyon tout moun:") + "\n" + mentions.map(mentionText).join(" "), mentions });
       return null;
     }
     if (!groupOnly(ctx)) return "Kòmand sa a bezwen yon sèvè.";
     const members = await ctx.guild.members.fetch();
     const users = [...members.values()].filter(m => !m.user.bot).slice(0,50);
-    return (ctx.text || "Atansyon tout moun:") + "
-" + users.map(m => "<@" + m.id + ">").join(" ");
+    return (ctx.text || "Atansyon tout moun:") + "\n" + users.map(m => "<@" + m.id + ">").join(" ");
   }});
   registerCommand({ name:"hidetag", description:"Voye yon mesaj san afiche lis moun yo tag.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
     await whatsappGroup(ctx); const meta = await ctx.sock.groupMetadata(ctx.chatId);
@@ -171,9 +169,7 @@ Itilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
   }});
   registerCommand({ name:"groupstatus", description:"Montre enfòmasyon ak paramèt gwoup la.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
     const meta = await whatsappGroup(ctx);
-    return "Gwoup: " + meta.subject + "
-Manm: " + (meta.participants || []).length + "
-Deskripsyon: " + (meta.desc || "Pa gen deskripsyon.");
+    return "Gwoup: " + meta.subject + "\nManm: " + (meta.participants || []).length + "\nDeskripsyon: " + (meta.desc || "Pa gen deskripsyon.");
   }});
 }
 module.exports = { registerModerationCommands, loadWarnings };
