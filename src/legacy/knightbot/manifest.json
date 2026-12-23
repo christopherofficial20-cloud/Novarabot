@@ -99,7 +99,9 @@
       "sourceSha": "b78e42be5b2ce645bfb8b2d5b70416c5cc552583",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native owner-only global WhatsApp read-receipt toggle; disabled by default."
     },
     {
       "name": "autostatus",
