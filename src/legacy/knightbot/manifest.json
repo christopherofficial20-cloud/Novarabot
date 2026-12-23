@@ -255,7 +255,9 @@
       "sourceSha": "b7083b40b069d3fb04f9c89861dda588f005e35e",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native implementation added; GIF requires GIPHY_API_KEY; meme provider filters NSFW results and validates media host."
     },
     {
       "name": "github",
@@ -423,7 +425,9 @@
       "sourceSha": "04a76b431792237ba30d618f8b592723d8b03e76",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA native implementation added; GIF requires GIPHY_API_KEY; meme provider filters NSFW results and validates media host."
     },
     {
       "name": "mention",
