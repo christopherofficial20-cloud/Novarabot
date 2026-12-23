@@ -12,14 +12,14 @@ function extractText(message) {
   return m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || m.videoMessage?.caption || m.documentMessage?.caption || "";
 }
 function normalizeJid(jid) {
-  return String(jid || "").trim().replace(/:\\d+(?=@)/, "").toLowerCase();
+  return String(jid || "").trim().replace(/:\d+(?=@)/, "").toLowerCase();
 }
 function jidPhone(jid) {
   const value = normalizeJid(jid);
   // LIDs are opaque identifiers, not phone numbers. Never compare their digits
   // with a phone number; use the explicit alternate JID when Baileys supplies it.
   if (!value.endsWith("@s.whatsapp.net") && !value.endsWith("@c.us")) return "";
-  return value.split("@")[0].replace(/\\D/g, "");
+  return value.split("@")[0].replace(/\D/g, "");
 }
 function isSelfChatMessage(sock, message) {
   if (!message?.key?.fromMe) return true;
@@ -71,7 +71,7 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
     } catch (error) { console.error("[NOVARA/WhatsApp] moderation error", error?.message || error); }
     return;
   }
-  const [name, ...args] = body.slice(activePrefix.length).trim().split(/\\s+/);
+  const [name, ...args] = body.slice(activePrefix.length).trim().split(/\s+/);
   if (!name) return;
   const contextInfo = message.message.extendedTextMessage?.contextInfo
     || message.message.imageMessage?.contextInfo
