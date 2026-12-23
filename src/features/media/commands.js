@@ -4,7 +4,6 @@ const { registerNewsCommand } = require("./news");
 const { registerEmojiMixCommand } = require("./emojimix");
 const { registerTikTokCommand } = require("./tiktok");
 const { registerSocialDownloadCommands } = require("./social-download");
-const { registerGithubCommand } = require("./github");
 
 async function sendGif(ctx, query) {
   if (!query) return "Itilizasyon: .gif mo_ou_ap_chèche";
@@ -47,7 +46,6 @@ function registerMediaCommands() {
   registerEmojiMixCommand(registerCommand);
   registerTikTokCommand(registerCommand);
   registerSocialDownloadCommands(registerCommand);
-  registerGithubCommand(registerCommand);
 }
 
 module.exports = { registerMediaCommands, sendGif, sendMeme };
