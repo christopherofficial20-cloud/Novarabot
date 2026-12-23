@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { isSelfChatMessage, hasCommandPrefix } = require("./command-handler");
+const { isSelfChatMessage, hasCommandPrefix, shouldProcessWhatsAppUpsert } = require("./command-handler");
 
 test("recognizes own direct chat by exact JID", () => {
   const sock = { user: { id: "50912345678@s.whatsapp.net" } };
@@ -35,4 +35,29 @@ test("recognizes configured and dot command prefixes", () => {
     if (original === undefined) delete process.env.BOT_PREFIX;
     else process.env.BOT_PREFIX = original;
   }
+});
+
+test("processes normal notify messages", () => {
+  assert.equal(shouldProcessWhatsAppUpsert("notify", { key: { fromMe: false } }, 100000), true);
+});
+
+test("processes fresh outgoing append messages", () => {
+  assert.equal(shouldProcessWhatsAppUpsert("append", {
+    key: { fromMe: true }, messageTimestamp: 100
+  }, 100000), true);
+});
+
+test("ignores stale outgoing append messages to prevent replay after reconnect", () => {
+  assert.equal(shouldProcessWhatsAppUpsert("append", {
+    key: { fromMe: true }, messageTimestamp: 1
+  }, 100000), false);
+});
+
+test("ignores incoming append messages and append messages without timestamps", () => {
+  assert.equal(shouldProcessWhatsAppUpsert("append", {
+    key: { fromMe: false }, messageTimestamp: 100
+  }, 100000), false);
+  assert.equal(shouldProcessWhatsAppUpsert("append", {
+    key: { fromMe: true }
+  }, 100000), false);
 });
