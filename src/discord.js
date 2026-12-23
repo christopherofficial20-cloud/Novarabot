@@ -14,6 +14,7 @@ const {
 } = require("discord.js");
 
 const { withSpan, SpanKind } = require("./tracing");
+const { handleDiscordMessage } = require("./platforms/discord/command-handler");
 
 const TICKET_TOPIC_PREFIX = "novara-ticket:";
 
@@ -190,7 +191,7 @@ async function startDiscord() {
     console.warn("[NOVARA/Discord] DISCORD_GUILD_ID is missing. Commands will be registered globally and may take longer to appear.");
   }
 
-  const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+  const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.DirectMessages] });
 
   client.once(Events.ClientReady, async readyClient => {
     console.log(`[NOVARA/Discord] Support system online as ${readyClient.user.tag}`);
@@ -234,6 +235,8 @@ async function startDiscord() {
       }
     }
   });
+
+  client.on(Events.MessageCreate, message => handleDiscordMessage(message));
 
   try {
     await client.login(token);
