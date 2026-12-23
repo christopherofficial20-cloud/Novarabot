@@ -4,6 +4,7 @@ const pino = require("pino");
 const qrcode = require("qrcode-terminal");
 const { handleWhatsAppMessage } = require("./command-handler");
 const { handleWelcomeJoin } = require("../../features/community/welcome");
+const { handleAutoread } = require("../../features/utility/autoread");
 
 let activeSocket;
 let reconnectTimer;
@@ -36,7 +37,7 @@ async function startWhatsApp() {
     });
     sock.ev.on("messages.upsert", async ({ messages, type }) => {
       if (type !== "notify") return;
-      for (const message of messages || []) await handleWhatsAppMessage(sock, message);
+      for (const message of messages || []) {\n        await handleAutoread(sock, message);\n        await handleWhatsAppMessage(sock, message);\n      }
     });
     sock.ev.on("connection.update", update => {
       const { connection, lastDisconnect, qr } = update;
