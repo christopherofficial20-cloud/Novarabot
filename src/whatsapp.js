@@ -80,7 +80,11 @@ async function startWhatsApp() {
         if (!name) continue;
         const startedAt = Date.now();
         try {
-          const response = await executeCommand(name, args, { platform: "WhatsApp", startedAt });
+          const response = await executeCommand(name, args, {
+            platform: "WhatsApp",
+            startedAt,
+            chatId: message.key.remoteJid
+          });
           if (response) await sock.sendMessage(message.key.remoteJid, { text: response }, { quoted: message });
         } catch (error) {
           console.error(`[NOVARA/WhatsApp] Command ${name} failed:`, error);
