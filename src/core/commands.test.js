@@ -8,18 +8,18 @@ test("command aliases resolve to canonical commands", () => {
   assert.equal(getCommandName("unknown"), null);
 });
 
-test("help lists the initial NOVARA command set", async () => {
+test("help lists the initial NOVARA WhatsApp command set", async () => {
   const result = await executeCommand("help");
   assert.match(result, /NOVARA/);
   assert.match(result, /ping/);
   assert.match(result, /owner/);
 });
 
-test("ping and alive respond on both platform adapters", async () => {
+test("WhatsApp ping and alive commands respond", async () => {
   const ping = await executeCommand("ping", [], { platform: "WhatsApp", startedAt: Date.now() });
-  const alive = await executeCommand("alive", [], { platform: "Discord" });
+  const alive = await executeCommand("alive", [], { platform: "WhatsApp" });
   assert.match(ping, /Pong/);
-  assert.match(alive, /Discord/);
+  assert.match(alive, /WhatsApp/);
 });
 
 test("unknown commands are ignored", async () => {
