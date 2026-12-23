@@ -4,6 +4,8 @@ const { registerCommunityCommands } = require("../features/community/commands");
 const { registerModerationCommands } = require("../features/moderation/commands");
 const { registerAntideleteCommand } = require("../features/moderation/antidelete");
 const { registerAnticallCommand } = require("../features/moderation/anticall");
+const { registerBanCommands } = require("../features/moderation/ban");
+const { registerTagNotAdminCommand } = require("../features/community/tagnotadmin");
 const { registerUtilityCommands } = require("../features/utility/commands");
 const { registerGameCommands } = require("../features/games/commands");
 const { registerMediaCommands } = require("../features/media/commands");
@@ -23,6 +25,8 @@ function registerAllCommands() {
   registerModerationCommands();
   registerAntideleteCommand();
   registerAnticallCommand();
+  registerBanCommands();
+  registerTagNotAdminCommand();
   registerUtilityCommands();
   registerGameCommands();
   registerMediaCommands();
