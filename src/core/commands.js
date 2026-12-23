@@ -10,7 +10,11 @@ const COMMANDS = Object.freeze({
   joke: { aliases: ["blague"], description: "Rakonte yon ti blag." },
   quote: { aliases: ["citation"], description: "Bay yon pawòl motivasyon." },
   fact: { aliases: ["didyouknow"], description: "Bay yon ti enfòmasyon enteresan." },
-  "8ball": { aliases: ["ask"], description: "Reponn yon kesyon wi/non." }
+  "8ball": { aliases: ["ask"], description: "Reponn yon kesyon wi/non." },
+  truth: { aliases: ["verite"], description: "Bay yon kesyon verite." },
+  dare: { aliases: ["defi"], description: "Bay yon defi amizan." },
+  trivia: { aliases: ["quiz"], description: "Kòmanse yon kesyon kilti jeneral." },
+  answer: { aliases: ["repons"], description: "Reponn kesyon trivia ki an kou." }
 });
 
 const JOKES = [
@@ -35,6 +39,25 @@ const EIGHT_BALL = [
   "Pa konte sou sa. 🙃",
   "Eseye poze kesyon an ankò pita."
 ];
+const TRUTHS = [
+  "Ki pi gwo rèv ou ta renmen reyalize?",
+  "Ki abitid ou ta renmen amelyore?",
+  "Ki pi bèl souvni ou genyen ak zanmi ou?",
+  "Ki talan ou genyen moun pa konnen?"
+];
+const DARES = [
+  "Voye yon emoji ki dekri atitid ou kounye a.",
+  "Di yon bagay pozitif sou yon moun nan gwoup la.",
+  "Ekri yon fraz san itilize lèt 'a'.",
+  "Pataje yon objektif ou vle reyalize semèn sa a."
+];
+const TRIVIA = [
+  { question: "Ki planèt yo rele Planèt Wouj la?", options: ["Venis", "Mas", "Jipitè", "Mèki"], answer: "Mas" },
+  { question: "Konbyen kontinan ki genyen sou Latè?", options: ["5", "6", "7", "8"], answer: "7" },
+  { question: "Ki oseyan ki pi gwo a?", options: ["Atlantik", "Endyen", "Aktik", "Pasifik"], answer: "Pasifik" },
+  { question: "Ki lang yo pale plis kòm lang natif natal nan mond lan?", options: ["Angle", "Panyòl", "Chinwa mandaren", "Franse"], answer: "Chinwa mandaren" }
+];
+const activeTrivia = new Map();
 
 function getCommandName(input) {
   const name = String(input || "").toLowerCase();
@@ -57,6 +80,10 @@ function formatHelp() {
 
 function pick(items) {
   return items[Math.floor(Math.random() * items.length)];
+}
+
+function normalizeAnswer(value) {
+  return String(value || "").trim().toLocaleLowerCase();
 }
 
 async function executeCommand(name, args = [], context = {}) {
@@ -83,15 +110,34 @@ async function executeCommand(name, args = [], context = {}) {
     const seconds = total % 60;
     return `⏱️ NOVARA ap mache depi ${hours} èdtan, ${minutes} minit ak ${seconds} segonn.`;
   }
-  if (command === "time") {
-    return `🕒 Dat ak lè sèvè a (UTC): ${new Date().toISOString()}`;
-  }
+  if (command === "time") return `🕒 Dat ak lè sèvè a (UTC): ${new Date().toISOString()}`;
   if (command === "joke") return `😂 ${pick(JOKES)}`;
   if (command === "quote") return `💡 “${pick(QUOTES)}”`;
   if (command === "fact") return `🧠 Èske w te konnen? ${pick(FACTS)}`;
   if (command === "8ball") {
     if (!args.length) return "❓ Itilizasyon: !8ball poze kesyon ou an.";
     return `🎱 ${pick(EIGHT_BALL)}`;
+  }
+  if (command === "truth") return `🟣 VERITE: ${pick(TRUTHS)}`;
+  if (command === "dare") return `🔥 DEFI: ${pick(DARES)}`;
+  if (command === "trivia") {
+    const chatId = context.chatId || "default";
+    const question = pick(TRIVIA);
+    activeTrivia.set(chatId, question);
+    return `🧠 *TRIVIA NOVARA*\n${question.question}\n\n${question.options.map((option, index) => `${String.fromCharCode(65 + index)}. ${option}`).join("\n")}\n\nReponn ak !answer A, B, C oswa D.`;
+  }
+  if (command === "answer") {
+    const chatId = context.chatId || "default";
+    const question = activeTrivia.get(chatId);
+    if (!question) return "❓ Pa gen kesyon trivia aktif. Ekri !trivia pou kòmanse.";
+    if (!args.length) return "✍️ Itilizasyon: !answer A (oswa B, C, D).";
+    const input = normalizeAnswer(args.join(" "));
+    const selectedIndex = ["a", "b", "c", "d"].indexOf(input);
+    const selected = selectedIndex >= 0 ? question.options[selectedIndex] : args.join(" ").trim();
+    activeTrivia.delete(chatId);
+    return normalizeAnswer(selected) === normalizeAnswer(question.answer)
+      ? `✅ Bon repons! Se ${question.answer}.`
+      : `❌ Se pa sa. Bon repons lan se ${question.answer}.`;
   }
   return null;
 }
