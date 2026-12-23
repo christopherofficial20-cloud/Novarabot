@@ -283,9 +283,9 @@
       "sourceSha": "a07fa01aea64b497bfdbb688a545d3c650d87f8d",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "reimplemented-native-basic",
+      "status": "adapted-native",
       "nativeEquivalent": true,
-      "notes": "NOVARA-native entertainment/info implementation added; legacy source remains quarantined."
+      "notes": "Per-group configurable WhatsApp departure message; disabled by default; text-only and no external image API."
     },
     {
       "name": "goodnight",
