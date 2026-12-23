@@ -7,6 +7,7 @@ const { handleWelcomeJoin } = require("../../features/community/welcome");
 const { handleGoodbyeLeave } = require("../../features/community/goodbye");
 const { handleAutoread } = require("../../features/utility/autoread");
 const { handleAutotyping } = require("../../features/utility/autotyping");
+const { incrementMessageCount } = require("../../features/community/topmembers");
 
 let activeSocket;
 let reconnectTimer;
@@ -40,6 +41,7 @@ async function startWhatsApp() {
     sock.ev.on("messages.upsert", async ({ messages, type }) => {
       if (type !== "notify") return;
       for (const message of messages || []) {
+        incrementMessageCount(message);
         await handleAutotyping(sock, message);
         await handleAutoread(sock, message);
         await handleWhatsAppMessage(sock, message);
