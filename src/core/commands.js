@@ -14,7 +14,12 @@ const COMMANDS = Object.freeze({
   truth: { aliases: ["verite"], description: "Bay yon kesyon verite." },
   dare: { aliases: ["defi"], description: "Bay yon defi amizan." },
   trivia: { aliases: ["quiz"], description: "Kòmanse yon kesyon kilti jeneral." },
-  answer: { aliases: ["repons"], description: "Reponn kesyon trivia ki an kou." }
+  answer: { aliases: ["repons"], description: "Reponn kesyon trivia ki an kou." },
+  coinflip: { aliases: ["flip"], description: "Lanse pyès lajan." },
+  roll: { aliases: ["dice"], description: "Lanse yon zo." },
+  choose: { aliases: ["pick"], description: "Chwazi yon opsyon o aza." },
+  reverse: { aliases: ["backwards"], description: "Ekri tèks la tèt anba." },
+  count: { aliases: ["length"], description: "Konte karaktè ak mo nan tèks la." }
 });
 
 const JOKES = [
@@ -138,6 +143,28 @@ async function executeCommand(name, args = [], context = {}) {
     return normalizeAnswer(selected) === normalizeAnswer(question.answer)
       ? `✅ Bon repons! Se ${question.answer}.`
       : `❌ Se pa sa. Bon repons lan se ${question.answer}.`;
+  }
+  if (command === "coinflip") return pick(["🪙 PILE!", "🪙 FAS!"]);
+  if (command === "roll") {
+    const sides = Number(args[0] || 6);
+    if (!Number.isInteger(sides) || sides < 2 || sides > 1000) return "❗ Itilizasyon: !roll [2-1000].";
+    return `🎲 Ou lanse yon zo ${sides} fas: ${Math.floor(Math.random() * sides) + 1}`;
+  }
+  if (command === "choose") {
+    const options = args.join(" ").split(",").map(item => item.trim()).filter(Boolean);
+    if (options.length < 2) return "❗ Itilizasyon: !choose opsyon 1, opsyon 2, opsyon 3.";
+    return `🤔 Mwen chwazi: ${pick(options)}`;
+  }
+  if (command === "reverse") {
+    const value = args.join(" ");
+    if (!value) return "❗ Itilizasyon: !reverse ekri tèks ou.";
+    return Array.from(value).reverse().join("");
+  }
+  if (command === "count") {
+    const value = args.join(" ").trim();
+    if (!value) return "❗ Itilizasyon: !count ekri tèks ou.";
+    const words = value.split(/\\s+/).filter(Boolean).length;
+    return `🔢 Tèks la gen ${Array.from(value).length} karaktè ak ${words} mo.`;
   }
   return null;
 }
