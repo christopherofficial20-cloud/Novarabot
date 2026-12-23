@@ -46,7 +46,13 @@ const commands = [
 
 function isStaff(interaction) {
   const roleId = process.env.SUPPORT_STAFF_ROLE_ID;
-  return Boolean(roleId && interaction.member?.roles?.cache?.has(roleId));
+  if (!roleId) return false;
+
+  // discord.js may expose a cached GuildMember or the raw API role ID array.
+  const roles = interaction.member?.roles;
+  if (roles?.cache?.has) return roles.cache.has(roleId);
+  if (Array.isArray(roles)) return roles.includes(roleId);
+  return false;
 }
 
 function ticketOwnerId(channel) {
@@ -63,6 +69,13 @@ async function openTicket(interaction) {
   if (!staffRoleId) {
     return interaction.reply({
       content: "⚠️ NOVARA support poko konfigire. Administratè a dwe mete SUPPORT_STAFF_ROLE_ID nan Railway.",
+      ephemeral: true
+    });
+  }
+
+  if (!interaction.guild || !interaction.guild.roles.cache.has(staffRoleId)) {
+    return interaction.reply({
+      content: "⚠️ Wòl sipò a pa jwenn nan sèvè sa a. Verifye SUPPORT_STAFF_ROLE_ID nan Railway.",
       ephemeral: true
     });
   }
@@ -147,6 +160,9 @@ async function closeTicket(interaction) {
     return interaction.reply({ content: "Kòmand sa a mache sèlman andedan yon tikè NOVARA.", ephemeral: true });
   }
   const ownerId = ticketOwnerId(channel);
+  if (!ownerId) {
+    return interaction.reply({ content: "⚠️ Tikè sa a pa gen yon pwopriyetè valab.", ephemeral: true });
+  }
   if (interaction.user.id !== ownerId && !isStaff(interaction)) {
     return interaction.reply({ content: "Se moun ki ouvri tikè a oswa ekip sipò a ki ka fèmen li.", ephemeral: true });
   }
@@ -163,10 +179,15 @@ async function closeTicket(interaction) {
 async function startDiscord() {
   const token = process.env.DISCORD_BOT_TOKEN;
   const clientId = process.env.DISCORD_CLIENT_ID;
+  const guildId = process.env.DISCORD_GUILD_ID;
 
   if (!token || !clientId) {
-    console.warn("[NOVARA/Discord] DISCORD_BOT_TOKEN or DISCORD_CLIENT_ID is missing; Discord support startup skipped.");
+    console.error("[NOVARA/Discord] Startup skipped: DISCORD_BOT_TOKEN and DISCORD_CLIENT_ID must both be set in Railway.");
     return null;
+  }
+
+  if (!guildId) {
+    console.warn("[NOVARA/Discord] DISCORD_GUILD_ID is missing. Commands will be registered globally and may take longer to appear.");
   }
 
   const client = new Client({ intents: [GatewayIntentBits.Guilds] });
@@ -175,14 +196,13 @@ async function startDiscord() {
     console.log(`[NOVARA/Discord] Support system online as ${readyClient.user.tag}`);
     try {
       const rest = new REST({ version: "10" }).setToken(token);
-      const guildId = process.env.DISCORD_GUILD_ID;
       const route = guildId
         ? Routes.applicationGuildCommands(clientId, guildId)
         : Routes.applicationCommands(clientId);
       await rest.put(route, { body: commands });
-      console.log("[NOVARA/Discord] Support slash commands registered.");
+      console.log(`[NOVARA/Discord] Registered ${commands.length} support slash commands ${guildId ? `for guild ${guildId}` : "globally"}.`);
     } catch (error) {
-      console.error("[NOVARA/Discord] Could not register support commands:", error.message);
+      console.error("[NOVARA/Discord] Slash-command registration failed. Check DISCORD_CLIENT_ID, DISCORD_GUILD_ID, bot authorization, and applications.commands scope:", error.message);
     }
   });
 
@@ -225,4 +245,4 @@ async function startDiscord() {
   }
 }
 
-module.exports = { startDiscord };
+module.exports = { startDiscord, isStaff, ticketOwnerId, isTicket };
