@@ -1,6 +1,7 @@
 "use strict";
 const { executeCommand } = require("../../core/command-registry");
 const { isOwner, isPlatformAdmin } = require("../../core/permissions");
+const { handleInboundAntilink } = require("../../features/moderation/antilink");
 function extractText(message) {
   const m = message.message || {};
   return m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || m.videoMessage?.caption || m.documentMessage?.caption || "";
