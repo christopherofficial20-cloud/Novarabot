@@ -36,17 +36,6 @@ async function translate(args) {
   if (!data.translatedText) throw new Error("Sèvis la pa retounen okenn tradiksyon.");
   return "🌐 Tradiksyon ("+language+"):\n"+data.translatedText;
 }
-async function fact() {
-  const response = await fetch("https://uselessfacts.jsph.pl/api/v2/facts/random?language=en", {
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(10000)
-  });
-  if (!response.ok) throw new Error("Sèvis enfòmasyon an pa disponib kounye a.");
-  const data = await response.json();
-  const factText = typeof data.text === "string" ? data.text.trim() : "";
-  if (!factText) throw new Error("Sèvis la pa retounen okenn enfòmasyon.");
-  return "💡 Ti enfòmasyon:\n" + factText;
-}
 async function joke() {
   const response = await fetch("https://icanhazdadjoke.com/", { headers:{Accept:"application/json"}, signal:AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error("Sèvis blag la pa disponib kounye a.");
@@ -97,9 +86,8 @@ function registerUtilityCommands() {
   registerCommand({ name:"anime", description:"Chèche anime ak nòt li.", execute:ctx => anime(ctx.args.join(" ")) });
   registerCommand({ name:"translate", aliases:["tr"], description:"Tradui tèks ak yon sèvis LibreTranslate konfigire.", execute:ctx => translate(ctx.args) });
   registerCommand({ name:"joke", description:"Jwenn yon blag.", execute:() => joke() });
-  registerCommand({ name:"fact", description:"Jwenn yon ti enfòmasyon enteresan.", execute:() => fact() });
   registerCommand({ name:"github", description:"Chèche yon pwofil oswa depo GitHub piblik.", execute:ctx => github(ctx.args.join("")) });
   registerCommand({ name:"url", description:"Verifye fòma yon lyen HTTP/HTTPS.", execute:ctx => inspectUrl(ctx.args.join(" ")) });
   registerCommand({ name:"lyrics", description:"Chèche pawòl yon mizik.", execute:ctx => lyrics(ctx.args) });
 }
-module.exports = { registerUtilityCommands, weather, anime, translate, joke, fact, github, inspectUrl, lyrics };
+module.exports = { registerUtilityCommands, weather, anime, translate, joke, github, inspectUrl, lyrics };
