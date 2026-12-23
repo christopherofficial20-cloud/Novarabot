@@ -18,7 +18,8 @@ function getCobaltEndpoint(value) {
   if (!value) return null;
   try {
     const url = new URL(value);
-    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return null;
+    const privateRailwayHttp = url.protocol === "http:" && url.hostname.endsWith(".railway.internal");
+    if ((url.protocol !== "https:" && !privateRailwayHttp) || url.username || url.password || url.search || url.hash) return null;
     url.pathname = url.pathname.replace(/\/+$/, "") + "/";
     return url.toString();
   } catch { return null; }
