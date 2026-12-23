@@ -8,7 +8,8 @@
     "start": "node --require @opentelemetry/auto-instrumentations-node/register src/index.js",
     "start:whatsapp": "node --require @opentelemetry/auto-instrumentations-node/register src/index.js whatsapp",
     "start:discord": "node --require @opentelemetry/auto-instrumentations-node/register src/index.js discord",
-    "check": "node --check src/index.js && node --check src/whatsapp.js && node --check src/discord.js && node --check src/tracing.js"
+    "check": "node --check src/index.js && node --check src/whatsapp.js && node --check src/discord.js && node --check src/tracing.js && node --check src/core/commands.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=22.15.0"
