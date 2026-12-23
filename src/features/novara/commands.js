@@ -2,9 +2,9 @@
 const os = require("node:os");
 const { registerCommand, getCommands } = require("../../core/command-registry");
 const { generateText } = require("../ai/provider");
+const { createPingResponse } = require("../utility/ping");
 function registerNovaraCommands() {
-  registerCommand({ name:"ping", aliases:["p"], description:"Verify that NOVARA is responding.", execute:()=>"Pong! NOVARA is online." });
-  registerCommand({ name:"alive", aliases:["bot"], description:"Show bot status.", execute:()=>"🤖 NOVARA is active." });
+  registerCommand({ name:"ping", aliases:["p","alive","bot"], description:"Verify NOVARA status, response timing and uptime.", execute:ctx=>createPingResponse({ message:ctx.message }) });
   registerCommand({ name:"about", aliases:["novara"], description:"About NOVARA.", execute:()=>"NOVARA — Unified WhatsApp + Discord assistant. Built for extensible commands, moderation, media, AI and automation." });
   registerCommand({ name:"uptime", aliases:["runtime"], description:"Show uptime and memory.", execute:() => {
     const seconds = Math.floor(process.uptime());
