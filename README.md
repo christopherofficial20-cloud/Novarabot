@@ -1,23 +1,36 @@
-# NOVARA Bot
+# NOVARA
 
-NOVARA is a unified WhatsApp + Discord bot with a shared command registry and platform-specific adapters.
+NOVARA is a WhatsApp automation bot with a Discord-based customer support center and a shared command registry.
 
-## Requirements
-- Node.js 20+
-- WhatsApp account for Baileys pairing
-- Discord application + bot token (enable **Message Content Intent** in the Developer Portal for prefix commands)
+## Features
+- WhatsApp Multi-Device connection via Baileys
+- Discord support center with private tickets, staff assignment, close/archive
+- NOVARA-native commands and staged migration of all 106 Knightbot-MD commands
+- Independent WhatsApp and Discord runtime configuration
+- Environment-based secrets; no credentials committed
+
+## Discord support setup
+1. Create a role for your support team in your Discord server.
+2. Invite NOVARA with the `bot` and `applications.commands` scopes.
+3. Grant channel view/send/history/manage permissions and application commands.
+4. Set `DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID`, and `DISCORD_GUILD_ID` in Railway.
+5. Set `SUPPORT_STAFF_ROLE_ID` to the support role ID.
+6. Optionally set `SUPPORT_CATEGORY_ID`.
+7. Restart the service and use `/support` to open a private ticket. Staff can use `/ticket-claim`; the requester or staff can use `/ticket-close`.
+
+Closed tickets remain visible to staff as an archive, while the requester loses access.
 
 ## Setup
-1. Clone the repository.
-2. Run `npm install`.
-3. Copy `.env.example` to `.env` and set the platform credentials.
-4. Start both platforms with `npm start`, or one platform with `npm run start:whatsapp` / `npm run start:discord`.
-5. Run `npm test` and `npm run check` before deployment.
-
-The default command prefix is `.`. Example: `.help`, `.ping`, `.about`.
+- Node.js 22.15 or newer
+- Run `npm install`
+- Copy `.env.example` to `.env` and set credentials
+- Run `npm start`
+- Run `npm run check` and `npm test` before deployment
 
 ## Deployment
-Use separate Railway or Render services for WhatsApp and Discord when possible. Configure the same GitHub repository but set `PLATFORMS=whatsapp` for one service and `PLATFORMS=discord` for the other. Store tokens and session data only in the host's secret/environment-variable manager. Use a persistent volume for `WHATSAPP_SESSION_DIR`; ephemeral storage can cause repeated pairing.
+Use separate Railway or Render services when possible. Set `PLATFORMS=whatsapp` for the WhatsApp worker and `PLATFORMS=discord` for the Discord support worker. Store tokens only in the host's secret/environment-variable manager. Use persistent storage for WhatsApp sessions.
 
-## Legacy migration
-All 106 Knightbot-MD command files are included under `src/legacy/knightbot/commands`. They are quarantined as migration inputs and are not loaded automatically. See `src/legacy/knightbot/README.md` and `docs/command-migration.md`.
+## Legacy command migration
+All 106 Knightbot-MD command source files are preserved under `src/legacy/knightbot/commands` as isolated migration inputs. See [docs/migration-plan.md](docs/migration-plan.md) and [docs/command-migration.md](docs/command-migration.md).
+
+Never commit `.env`, WhatsApp sessions, Discord tokens, or provider API keys.

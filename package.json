@@ -13,9 +13,11 @@
     "test:all": "npm run check && npm test"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.15.0"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.85.0",
     "@whiskeysockets/baileys": "^7.2.4",
     "discord.js": "^14.21.0",
     "dotenv": "^16.4.7",
