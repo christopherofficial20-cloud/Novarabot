@@ -24,7 +24,11 @@ const COMMANDS = Object.freeze({
   promote: { aliases: ["admin"], description: "Bay yon manm dwa admin (admin)." },
   demote: { aliases: ["unadmin"], description: "Retire dwa admin yon manm (admin)." },
   tagall: { aliases: ["everyone"], description: "Mansyone manm gwoup la (admin)." },
-  groupinfo: { aliases: ["infogroup"], description: "Montre enfòmasyon gwoup la." }
+  groupinfo: { aliases: ["infogroup"], description: "Montre enfòmasyon gwoup la." },
+  compliment: { aliases: ["konpliman"], description: "Voye yon bèl pawòl bay yon moun." },
+  roast: { aliases: ["gentleroast"], description: "Fè yon ti blag lejè sou yon moun ki dakò." },
+  character: { aliases: ["karakte"], description: "Analiz karaktè amizan, san pretansyon." },
+  ship: { aliases: ["match"], description: "Fè yon match amizan ant de manm gwoup." }
 });
 
 const JOKES = [
@@ -68,6 +72,23 @@ const TRIVIA = [
   { question: "Ki lang yo pale plis kòm lang natif natal nan mond lan?", options: ["Angle", "Panyòl", "Chinwa mandaren", "Franse"], answer: "Chinwa mandaren" }
 ];
 const activeTrivia = new Map();
+const COMPLIMENTS = [
+  "Ou gen yon bèl enèji! ✨",
+  "Ou pote bon vib kote ou pase. 🌟",
+  "Kreyativite ou merite aplodisman. 👏",
+  "Ou gen plis kapasite pase ou panse. 💪",
+  "Prezans ou fè diferans. 💛"
+];
+const GENTLE_ROASTS = [
+  "Ou se moun ki toujou ap chèche Wi-Fi menm lè ou lakay ou. 📶😄",
+  "Ou pran desizyon vit… apre 45 minit reflechi. 😂",
+  "Ou gen anpil talan, sitou nan ranvwaye bagay pou demen. 😅",
+  "Batri telefòn ou gen plis disiplin pase ou. 🔋"
+];
+const TRAITS = [
+  "Kreyatif", "Detèmine", "Amikal", "Kirye", "Pozitif",
+  "Òganize", "Kouraj", "Imajine", "Pasyan", "Enèjik"
+];
 
 function getCommandName(input) {
   const name = String(input || "").toLowerCase();
@@ -170,6 +191,34 @@ async function executeCommand(name, args = [], context = {}) {
     if (!value) return "❗ Itilizasyon: !count ekri tèks ou.";
     const words = value.split(/\s+/).filter(Boolean).length;
     return `🔢 Tèks la gen ${Array.from(value).length} karaktè ak ${words} mo.`;
+  }
+
+  if (["compliment", "roast", "character"].includes(command)) {
+    const target = (context.mentionedJids || [])[0];
+    if (!target) return "✍️ Mansyone yon moun pou itilize kòmand sa a. Egzanp: !compliment @moun";
+    const username = target.split("@")[0];
+    if (command === "compliment") return { text: `💛 @${username}, ${pick(COMPLIMENTS)}`, mentions: [target] };
+    if (command === "roast") return { text: `😄 @${username}, ${pick(GENTLE_ROASTS)} (Se blag sèlman!)`, mentions: [target] };
+    const traits = [...TRAITS].sort(() => Math.random() - 0.5).slice(0, 4);
+    return { text: `🔮 *ANALIZ AMIZAN*\n👤 @${username}\n✨ ${traits.join(" • ")}\n\nSa se yon jwèt, pa yon evalyasyon reyèl.`, mentions: [target] };
+  }
+  if (command === "ship") {
+    const chatId = context.chatId || "";
+    if (!chatId.endsWith("@g.us") || !context.sock) return "⛔ Kòmand !ship disponib sèlman nan gwoup WhatsApp.";
+    try {
+      const metadata = await context.sock.groupMetadata(chatId);
+      const people = (metadata.participants || []).map(item => item.id).filter(id => id && id !== context.sock.user?.id);
+      if (people.length < 2) return "❗ Gwoup la bezwen omwen de lòt manm pou fè match la.";
+      const firstIndex = Math.floor(Math.random() * people.length);
+      let secondIndex = Math.floor(Math.random() * (people.length - 1));
+      if (secondIndex >= firstIndex) secondIndex += 1;
+      const first = people[firstIndex];
+      const second = people[secondIndex];
+      const score = Math.floor(Math.random() * 101);
+      return { text: `💘 *NOVARA MATCH*\n@ ${first.split("@")[0]} ❤️ @${second.split("@")[0]}\nAfichaj konpatibilite: ${score}%\n(Se yon jwèt o aza!)`.replace("@ ", "@"), mentions: [first, second] };
+    } catch {
+      return "❌ NOVARA pa rive jwenn lis manm gwoup la.";
+    }
   }
 
   if (["kick", "promote", "demote", "tagall", "groupinfo"].includes(command)) {
