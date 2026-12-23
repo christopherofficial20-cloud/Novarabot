@@ -797,7 +797,9 @@
       "sourceSha": "57dd1c12d56e2e05c26884a4c22d9f77ac905aa2",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp group activity ranking; counts incoming group messages per participant and stores counts persistently."
     },
     {
       "name": "translate",
