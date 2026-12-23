@@ -163,7 +163,7 @@ async function executeCommand(name, args = [], context = {}) {
   if (command === "count") {
     const value = args.join(" ").trim();
     if (!value) return "❗ Itilizasyon: !count ekri tèks ou.";
-    const words = value.split(/\\s+/).filter(Boolean).length;
+    const words = value.split(/\s+/).filter(Boolean).length;
     return `🔢 Tèks la gen ${Array.from(value).length} karaktè ak ${words} mo.`;
   }
   return null;
