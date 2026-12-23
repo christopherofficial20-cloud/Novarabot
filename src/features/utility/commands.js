@@ -2,6 +2,24 @@
 const { registerCommand } = require("../../core/command-registry");
 const { registerSettingsCommand } = require("./settings");
 
+async function defineWord(word, { fetchImpl = fetch } = {}) {
+  const term = String(word || "").trim();
+  if (!term) return "Itilizasyon: .define mo_anglè";
+  if (term.length > 60 || !/^[a-zA-Z][a-zA-Z' -]*$/.test(term)) return "Mete yon sèl mo oswa yon ekspresyon kout ki gen lèt sèlman.";
+  const endpoint = "https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(term);
+  const response = await fetchImpl(endpoint, { headers:{Accept:"application/json"}, signal:AbortSignal.timeout(10000) });
+  if (response.status === 404) return "Mwen pa jwenn definisyon pou mo sa a.";
+  if (!response.ok) throw new Error("Diksyonè a pa disponib kounye a.");
+  const entries = await response.json();
+  const entry = entries?.[0];
+  if (!entry) return "Mwen pa jwenn definisyon pou mo sa a.";
+  const meanings = (entry.meanings || []).slice(0, 2).map(item => {
+    const definitions = (item.definitions || []).slice(0, 2).map(def => "• " + String(def.definition || "").slice(0, 280));
+    return (item.partOfSpeech ? item.partOfSpeech + ":\n" : "") + definitions.join("\n");
+  }).filter(Boolean);
+  if (!meanings.length) return "Mwen pa jwenn definisyon pou mo sa a.";
+  return "📖 " + String(entry.word || term) + "\n" + meanings.join("\n\n");
+}
 async function weather(city) {
   if (!city) return "Itilizasyon: .weather non_vil";
   const geoUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1&language=fr&format=json";
@@ -82,7 +100,7 @@ async function lyrics(args) {
 }
 function registerUtilityCommands() {
   registerSettingsCommand();
-  registerCommand({ name:"weather", aliases:["meteo"], description:"Gade meteyo aktyèl yon vil.", execute:ctx => weather(ctx.args.join(" ")) });
+  registerCommand({ name:"define", aliases:["meaning"], description:"Jwenn definisyon yon mo anglè.", execute:ctx => defineWord(ctx.args.join(" ")) });\n  registerCommand({ name:"weather", aliases:["meteo"], description:"Gade meteyo aktyèl yon vil.", execute:ctx => weather(ctx.args.join(" ")) });
   registerCommand({ name:"anime", description:"Chèche anime ak nòt li.", execute:ctx => anime(ctx.args.join(" ")) });
   registerCommand({ name:"translate", aliases:["tr"], description:"Tradui tèks ak yon sèvis LibreTranslate konfigire.", execute:ctx => translate(ctx.args) });
   registerCommand({ name:"joke", description:"Jwenn yon blag.", execute:() => joke() });
@@ -90,4 +108,4 @@ function registerUtilityCommands() {
   registerCommand({ name:"url", description:"Verifye fòma yon lyen HTTP/HTTPS.", execute:ctx => inspectUrl(ctx.args.join(" ")) });
   registerCommand({ name:"lyrics", description:"Chèche pawòl yon mizik.", execute:ctx => lyrics(ctx.args) });
 }
-module.exports = { registerUtilityCommands, weather, anime, translate, joke, github, inspectUrl, lyrics };
+module.exports = { registerUtilityCommands, defineWord, weather, anime, translate, joke, github, inspectUrl, lyrics };
