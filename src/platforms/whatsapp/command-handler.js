@@ -5,6 +5,7 @@ const { isBanned } = require("../../features/moderation/ban");
 const { handleInboundAntilink } = require("../../features/moderation/antilink");
 const { handleInboundBadword } = require("../../features/moderation/antibadword");
 const { handleInboundAntitag } = require("../../features/moderation/antitag");
+const { handleInboundAntibot } = require("../../features/moderation/antibot");
 
 function extractText(message) {
   const m = message.message || {};
@@ -31,6 +32,7 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
   if (!activePrefix) {
     if (fromMe) return;
     try {
+      if (await handleInboundAntibot(sock, message)) return;
       if (await handleInboundAntitag(sock, message, body)) return;
       if (await handleInboundAntilink(sock, message, body)) return;
       if (await handleInboundBadword(sock, message, body)) return;
