@@ -9,7 +9,7 @@ function registerGroupInfoCommand() {
     description: "Montre enfòmasyon sou gwoup WhatsApp oswa sèvè Discord la.",
     execute: async ctx => {
       if (ctx.platform === "whatsapp") {
-        if (!ctx.isGroup || !String(ctx.chatId || "").endsWith("@g.us" ) || !ctx.sock) {
+        if (!ctx.isGroup || !String(ctx.chatId || "").endsWith("@g.us") || !ctx.sock) {
           return "⛔ Kòmand sa a disponib sèlman nan yon gwoup WhatsApp.";
         }
         let metadata;
@@ -23,18 +23,15 @@ function registerGroupInfoCommand() {
           member.admin === "admin" || member.admin === "superadmin"
         );
         const owner = metadata.owner || admins.find(member => member.admin === "superadmin")?.id;
-        const ownerLine = owner ? "\nPwopriyetè: @" + String(owner).split("@")[0].split(":")[0] : "";
-        return {
-          text: [
-            "📋 *ENFÒMASYON GWOUP WHATSAPP*",
-            "Non: " + (metadata.subject || "San non"),
-            "Manm: " + participants.length,
-            "Admin: " + admins.length,
-            "Deskripsyon: " + (metadata.desc || "Pa gen deskripsyon."),
-            "ID: " + ctx.chatId + ownerLine
-          ].join("\n"),
-          mentions: [...admins.map(member => member.id).filter(Boolean), ...(owner ? [owner] : [])]
-        };
+        return [
+          "📋 *ENFÒMASYON GWOUP WHATSAPP*",
+          "Non: " + (metadata.subject || "San non"),
+          "Manm: " + participants.length,
+          "Admin: " + admins.length,
+          "Deskripsyon: " + (metadata.desc || "Pa gen deskripsyon."),
+          "Pwopriyetè: " + (owner ? String(owner).split("@")[0].split(":")[0] : "Pa disponib"),
+          "ID: " + ctx.chatId
+        ].join("\n");
       }
 
       if (ctx.platform === "discord") {
