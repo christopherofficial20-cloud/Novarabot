@@ -5,6 +5,7 @@ const { registerModerationCommands } = require("../features/moderation/commands"
 const { registerUtilityCommands } = require("../features/utility/commands");
 const { registerGameCommands } = require("../features/games/commands");
 const { registerMediaCommands } = require("../features/media/commands");
+const { registerWelcomeCommand } = require("../features/community/welcome");
 
 function registerAllCommands() {
   registerNovaraCommands();
@@ -13,6 +14,7 @@ function registerAllCommands() {
   registerUtilityCommands();
   registerGameCommands();
   registerMediaCommands();
+  registerWelcomeCommand();
 }
 
 module.exports = { registerAllCommands };
