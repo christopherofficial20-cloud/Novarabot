@@ -43,7 +43,7 @@ function registerTopMembersCommand() {
     name:"topmembers",
     description:"Montre 5 manm ki pi aktif nan gwoup WhatsApp sa a.",
     platforms:["whatsapp"],
-    execute:ctx => {
+    execute:async ctx => {
       if (!ctx.isGroup || !String(ctx.chatId || "").endsWith("@g.us")) return "Kòmand sa a mache sèlman nan gwoup WhatsApp.";
       const top = getTopMembers(ctx.chatId, 5);
       if (!top.length) return "Pa gen aktivite anrejistre pou gwoup sa a ankò. NOVARA ap kòmanse konte mesaj depi kounye a.";
