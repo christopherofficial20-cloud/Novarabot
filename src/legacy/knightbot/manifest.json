@@ -71,7 +71,9 @@
       "sourceSha": "ead793ef979ba57b1be38a7279964a0148a63d84",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp group protection: admins can enable/disable it; non-admin link messages are deleted when NOVARA is a group admin."
     },
     {
       "name": "antitag",
