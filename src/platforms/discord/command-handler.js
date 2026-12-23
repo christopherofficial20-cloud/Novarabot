@@ -7,7 +7,7 @@ async function handleDiscordMessage(message) {
   if (!body.startsWith(prefix)) return;
   const [name, ...args] = body.slice(prefix.length).trim().split(/\s+/); if (!name) return;
   const context = { platform:"discord", message, channel:message.channel, guild:message.guild, member:message.member,
-    senderId:message.author.id, args, text:args.join(" "), isGroup:Boolean(message.guild),
+    senderId:message.author.id, args, text:args.join(" "), repliedMessageId:message.reference?.messageId || null, isGroup:Boolean(message.guild),
     mentionedJids:[...message.mentions.users.keys()], repliedParticipant:null, isOwner:false, isAdmin:false };
   if (message.reference?.messageId) {
     const referenced = await message.channel.messages.fetch(message.reference.messageId).catch(() => null);
