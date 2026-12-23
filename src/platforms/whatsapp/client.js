@@ -8,6 +8,7 @@ const { handleGoodbyeLeave } = require("../../features/community/goodbye");
 const { handleAutoread } = require("../../features/utility/autoread");
 const { handleAutotyping } = require("../../features/utility/autotyping");
 const { incrementMessageCount } = require("../../features/community/topmembers");
+const { handleAutoLike } = require("../../features/utility/autolike");
 
 let activeSocket;
 let reconnectTimer;
@@ -42,6 +43,7 @@ async function startWhatsApp() {
       if (type !== "notify") return;
       for (const message of messages || []) {
         incrementMessageCount(message);
+        await handleAutoLike(sock, message);
         await handleAutotyping(sock, message);
         await handleAutoread(sock, message);
         await handleWhatsAppMessage(sock, message);
