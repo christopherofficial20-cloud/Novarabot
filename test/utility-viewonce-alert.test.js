@@ -34,6 +34,27 @@ test("sends owner an alert without forwarding or downloading View Once content",
   }
 });
 
+test("normalizes the connected Baileys account JID without its device suffix", async () => {
+  const previousOwner = process.env.OWNER_NUMBER;
+  delete process.env.OWNER_NUMBER;
+  const sent = [];
+  const sock = {
+    user: { id: "18005550123:7@s.whatsapp.net" },
+    sendMessage: async (...args) => { sent.push(args); }
+  };
+  try {
+    const message = {
+      key: { remoteJid: "18005550999@s.whatsapp.net", fromMe: false },
+      message: { viewOnceMessageV2: { message: { imageMessage: {} } } }
+    };
+    assert.equal(await handleViewOnceAlert(sock, message), true);
+    assert.equal(sent[0][0], "18005550123@s.whatsapp.net");
+  } finally {
+    if (previousOwner === undefined) delete process.env.OWNER_NUMBER;
+    else process.env.OWNER_NUMBER = previousOwner;
+  }
+});
+
 test("ignores normal messages, outgoing messages, and statuses", async () => {
   const sock = { sendMessage: async () => { throw new Error("should not send"); } };
   assert.equal(await handleViewOnceAlert(sock, { key: { remoteJid: "123@s.whatsapp.net" }, message: { conversation: "hello" } }), false);

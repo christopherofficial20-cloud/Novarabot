@@ -32,6 +32,13 @@ function jidFromPhone(value) {
   return digits ? digits + "@s.whatsapp.net" : "";
 }
 
+function jidFromSocketUser(value) {
+  // Baileys may append a device id before the server suffix: number:device@s.whatsapp.net.
+  // Strip the device suffix before normalizing so it is not mistaken for part of the phone number.
+  const user = String(value || "").split("@")[0].split(":")[0];
+  return jidFromPhone(user);
+}
+
 function senderLabel(message) {
   const key = message?.key || {};
   const jid = key.participant || key.remoteJid || "";
@@ -44,7 +51,7 @@ async function handleViewOnceAlert(sock, message) {
   if (key.fromMe || !message?.message || key.remoteJid === "status@broadcast") return false;
   if (!isViewOnceMessage(message)) return false;
 
-  const ownerJid = jidFromPhone(process.env.OWNER_NUMBER) || jidFromPhone(sock?.user?.id);
+  const ownerJid = jidFromPhone(process.env.OWNER_NUMBER) || jidFromSocketUser(sock?.user?.id);
   if (!ownerJid) {
     console.warn("[NOVARA/WhatsApp] View Once detected, but no owner JID is configured; alert skipped.");
     return true;
