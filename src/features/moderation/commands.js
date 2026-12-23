@@ -62,13 +62,22 @@ async function changeMembers(ctx, action) {
   }
   return "Platfòm sa a pa sipòte aksyon an.";
 }
-function registerModerationCommands() {\n  registerCommand({ name:"autoread", description:"Aktive oswa dezaktive konfimasyon lekti mesaj yo (pwopriyetè sèlman).", platforms:["whatsapp"], execute:ctx => {\n    if (!ctx.isOwner && !ctx.message?.key?.fromMe) return "Kòmand sa a rezève pou pwopriyetè NOVARA.";\n    const action = String(ctx.args?.[0] || "get").toLowerCase();\n    if (action === "get" || action === "status") return "Auto-read: " + (getAutoreadConfig().enabled ? "ON" : "OFF");\n    if (!["on","off"].includes(action)) return "Itilizasyon: .autoread on | off";\n    setAutoreadEnabled(action === "on");\n    return action === "on" ? "Auto-read aktive." : "Auto-read dezaktive.";\n  }});
+function registerModerationCommands() {
+  registerCommand({ name:"autoread", description:"Aktive oswa dezaktive konfimasyon lekti mesaj yo (pwopriyetè sèlman).", platforms:["whatsapp"], execute:ctx => {
+    if (!ctx.isOwner && !ctx.message?.key?.fromMe) return "Kòmand sa a rezève pou pwopriyetè NOVARA.";
+    const action = String(ctx.args?.[0] || "get").toLowerCase();
+    if (action === "get" || action === "status") return "Auto-read: " + (getAutoreadConfig().enabled ? "ON" : "OFF");
+    if (!["on","off"].includes(action)) return "Itilizasyon: .autoread on | off";
+    setAutoreadEnabled(action === "on");
+    return action === "on" ? "Auto-read aktive." : "Auto-read dezaktive.";
+  }});
   registerCommand({ name:"antilink", description:"Efase otomatikman lyen manm poste nan gwoup WhatsApp la.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
     if (!groupOnly(ctx) || !ctx.chatId?.endsWith("@g.us")) return "Kòmand sa a mache sèlman nan gwoup WhatsApp.";
     const action = String(ctx.args?.[0] || "get").toLowerCase();
     if (action === "get" || !action) {
       const cfg = getAntilinkConfig(ctx.chatId);
-      return "Pwoteksyon lyen: " + (cfg.enabled ? "ON" : "OFF") + "\\nItilize .antilink on oswa .antilink off.";
+      return "Pwoteksyon lyen: " + (cfg.enabled ? "ON" : "OFF") + "\
+Itilize .antilink on oswa .antilink off.";
     }
     if (!["on","off"].includes(action)) return "Itilizasyon: .antilink on | off";
     const meta = await ctx.sock.groupMetadata(ctx.chatId);
@@ -89,7 +98,9 @@ function registerModerationCommands() {\n  registerCommand({ name:"autoread", de
     const value = valueParts.join(" ").trim();
     if (action === "get" || action === "list") {
       const cfg = getBadwordConfig(ctx.chatId);
-      return "Pwoteksyon move mo: " + (cfg.enabled ? "ON" : "OFF") + "\\nMo bloke: " + (cfg.words.length ? cfg.words.join(", ") : "Pa gen mo ajoute.") + "\\nItilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
+      return "Pwoteksyon move mo: " + (cfg.enabled ? "ON" : "OFF") + "\
+Mo bloke: " + (cfg.words.length ? cfg.words.join(", ") : "Pa gen mo ajoute.") + "\
+Itilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
     }
     if (action === "on" || action === "off") {
       const meta = await ctx.sock.groupMetadata(ctx.chatId);
@@ -128,13 +139,15 @@ function registerModerationCommands() {\n  registerCommand({ name:"autoread", de
       const meta = await whatsappGroup(ctx); const members = (meta.participants || []).slice(0,100);
       if (!members.length) return "Pa gen manm pou tag.";
       const mentions = members.map(p => p.id);
-      await ctx.sock.sendMessage(ctx.chatId, { text: (ctx.text || "📢 Atansyon tout moun:") + "\n" + mentions.map(mentionText).join(" "), mentions });
+      await ctx.sock.sendMessage(ctx.chatId, { text: (ctx.text || "📢 Atansyon tout moun:") + "
+" + mentions.map(mentionText).join(" "), mentions });
       return null;
     }
     if (!groupOnly(ctx)) return "Kòmand sa a bezwen yon sèvè.";
     const members = await ctx.guild.members.fetch();
     const users = [...members.values()].filter(m => !m.user.bot).slice(0,50);
-    return (ctx.text || "Atansyon tout moun:") + "\n" + users.map(m => "<@" + m.id + ">").join(" ");
+    return (ctx.text || "Atansyon tout moun:") + "
+" + users.map(m => "<@" + m.id + ">").join(" ");
   }});
   registerCommand({ name:"hidetag", description:"Voye yon mesaj san afiche lis moun yo tag.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
     await whatsappGroup(ctx); const meta = await ctx.sock.groupMetadata(ctx.chatId);
@@ -158,7 +171,9 @@ function registerModerationCommands() {\n  registerCommand({ name:"autoread", de
   }});
   registerCommand({ name:"groupstatus", description:"Montre enfòmasyon ak paramèt gwoup la.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
     const meta = await whatsappGroup(ctx);
-    return "Gwoup: " + meta.subject + "\nManm: " + (meta.participants || []).length + "\nDeskripsyon: " + (meta.desc || "Pa gen deskripsyon.");
+    return "Gwoup: " + meta.subject + "
+Manm: " + (meta.participants || []).length + "
+Deskripsyon: " + (meta.desc || "Pa gen deskripsyon.");
   }});
 }
 module.exports = { registerModerationCommands, loadWarnings };
