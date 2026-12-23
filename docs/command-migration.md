@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 52/106 commands have NOVARA-native implementations tracked in the manifest.
-- 54/106 remain to be adapted and reviewed.
+- 53/106 commands have NOVARA-native implementations tracked in the manifest.
+- 53/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -23,14 +23,19 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.antibadword on|off|add <word>|remove <word>|list`: per-group prohibited-word list. Admins manage up to 100 terms; matching non-admin messages are deleted only when NOVARA is a group admin. Disabled by default.
 
 - `.welcome on|off|get|set <message>|reset`: persistent per-group WhatsApp welcome message. Supports `{user}`, `{group}`, and `{description}` placeholders; disabled by default.
+- `.goodbye on|off|get|set <message>|reset`: persistent per-group WhatsApp departure message. Supports `{user}` and `{group}` placeholders; disabled by default.
 
-## Native utility batch\n- `.autoread on|off|get`: owner-only global WhatsApp read-receipt control. Disabled by default; marks incoming messages as read when enabled.\n\n## Startup registration
+## Native utility batch
+- `.autoread on|off|get`: owner-only global WhatsApp read-receipt control. Disabled by default; marks incoming messages as read when enabled.
+
+## Startup registration
 All native command modules are registered from one entry point, `src/core/register-commands.js`. Duplicate `owner` and `joke` definitions were removed so startup does not fail on duplicate command names.
 
 ## Security and operational notes
 - External HTTP calls have timeouts and use server-side configuration.
 - Antilink and antibadword require NOVARA to be a WhatsApp group admin; if it lacks admin rights, they leave messages untouched. Both are disabled by default.
-- Welcome messages are disabled by default and stored per group in the persistent data directory.\n- Auto-read is owner-only, globally configured, and disabled by default.
+- Welcome and goodbye messages are disabled by default and stored per group in the persistent data directory.
+- Auto-read is owner-only, globally configured, and disabled by default.
 - Do not expose API keys in command text, logs, GitHub, or client code.
 - Weather/anime/meme use public endpoints; rate limits and availability are controlled by those providers. GIF search requires a GIPHY key.
 - Translation and AI remain unavailable until an operator configures a compatible provider.
