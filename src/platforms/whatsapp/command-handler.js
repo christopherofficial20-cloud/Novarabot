@@ -18,7 +18,7 @@ function isSelfChatMessage(sock, message) {
   const chatPhone = jidPhone(message.key.remoteJid);
   return Boolean(ownPhone && chatPhone && ownPhone === chatPhone);
 }
-async function handleWhatsAppMessage(sock, message) {
+async function handleWhatsAppMessage(sock, message, options = {}) {
   if (!message?.message) return;
   const fromMe = message.key?.fromMe === true;
   if (fromMe && !isSelfChatMessage(sock, message)) return;
@@ -39,7 +39,7 @@ async function handleWhatsAppMessage(sock, message) {
   const senderId = fromMe ? (sock?.user?.id || chatId) : (message.key.participant || chatId);
   const contextInfo = message.message.extendedTextMessage?.contextInfo || {};
   const context = {
-    platform:"whatsapp", sock, message, chatId, senderId, isGroup:chatId?.endsWith("@g.us"),
+    platform:"whatsapp", sock, message, chatId, senderId, sessionId:options.sessionId || "default", isGroup:chatId?.endsWith("@g.us"),
     args, text:args.join(" "), mentionedJids:contextInfo.mentionedJid || [],
     repliedParticipant:contextInfo.participant || null, repliedMessageId:contextInfo.stanzaId || null,
     isOwner:false, isAdmin:false

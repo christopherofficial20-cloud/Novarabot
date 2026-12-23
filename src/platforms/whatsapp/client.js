@@ -11,6 +11,7 @@ const { incrementMessageCount } = require("../../features/community/topmembers")
 const { handleAutoLike } = require("../../features/utility/autolike");
 const { rememberStatusMessage } = require("../../features/utility/savestatus");
 const { handleViewOnceAlert } = require("../../features/utility/viewonce-alert");
+const { handleDeletedMessage } = require("../../features/moderation/antidelete");
 
 let activeSocket;
 let reconnectTimer;
@@ -52,6 +53,7 @@ async function startWhatsApp() {
     });
     sock.ev.on("messages.upsert", async ({ messages, type }) => {
       for (const message of messages || []) {
+        if (await handleDeletedMessage(sock, message, "default")) continue;
         if (await handleViewOnceAlert(sock, message)) continue;
         rememberStatusMessage(message);
         if (type !== "notify") continue;
@@ -59,7 +61,7 @@ async function startWhatsApp() {
         await handleAutoLike(sock, message);
         await handleAutotyping(sock, message);
         await handleAutoread(sock, message);
-        await handleWhatsAppMessage(sock, message);
+        await handleWhatsAppMessage(sock, message, { sessionId: "default" });
       }
     });
     sock.ev.on("connection.update", update => {

@@ -12,6 +12,7 @@ const { incrementMessageCount } = require("../../features/community/topmembers")
 const { handleAutoLike } = require("../../features/utility/autolike");
 const { rememberStatusMessage } = require("../../features/utility/savestatus");
 const { handleViewOnceAlert } = require("../../features/utility/viewonce-alert");
+const { handleDeletedMessage } = require("../../features/moderation/antidelete");
 
 const root = path.resolve(process.env.WHATSAPP_SESSIONS_ROOT || "./sessions/whatsapp-multi");
 const registryPath = path.join(root, "registry.json");
@@ -87,6 +88,7 @@ async function startSocket(id) {
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
     for (const message of messages || []) {
       try {
+        if (await handleDeletedMessage(sock, message, id)) continue;
         if (await handleViewOnceAlert(sock, message)) continue;
         rememberStatusMessage(message);
         if (type !== "notify") continue;
@@ -94,7 +96,7 @@ async function startSocket(id) {
         await handleAutoLike(sock, message);
         await handleAutotyping(sock, message);
         await handleAutoread(sock, message);
-        await handleWhatsAppMessage(sock, message);
+        await handleWhatsAppMessage(sock, message, { sessionId: id });
       } catch (error) { console.error("[NOVARA/WhatsApp]", id, error?.message || error); }
     }
   });
