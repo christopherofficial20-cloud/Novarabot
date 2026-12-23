@@ -106,7 +106,9 @@ client.on(Events.InteractionCreate, async interaction => {
       const dataUrl = String(result.qrDataUrl ?? "");
       const match = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
       if (!match) throw new Error("QR response was invalid.");
-      const image = new AttachmentBuilder(Buffer.from(match[1], "base64"), { name: "novara-whatsapp-qr.png" });
+      const encodedImage = match[1];
+      if (!encodedImage) throw new Error("QR response was invalid.");
+      const image = new AttachmentBuilder(Buffer.from(encodedImage, "base64"), { name: "novara-whatsapp-qr.png" });
       const embed = new EmbedBuilder().setTitle("NOVARA WhatsApp QR")
         .setDescription("Eskane kòd la touswit. Pa pataje imaj sa a; li bay aksè sou kont WhatsApp la.")
         .setImage("attachment://novara-whatsapp-qr.png")
