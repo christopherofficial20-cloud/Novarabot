@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 56/106 commands have NOVARA-native implementations tracked in the manifest.
-- 50/106 remain to be adapted and reviewed.
+- 57/106 commands have NOVARA-native implementations tracked in the manifest.
+- 49/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -21,6 +21,7 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 ## Native moderation batch
 - `.antilink on|off|get`: persistent per-group WhatsApp link protection. Non-admin link messages are deleted only when NOVARA is a group admin; group admins and NOVARA are exempt. The protection is disabled by default.
 - `.antibadword on|off|add <word>|remove <word>|list`: per-group prohibited-word list. Admins manage up to 100 terms; matching non-admin messages are deleted only when NOVARA is a group admin. Disabled by default.
+- `.antitag on|off|get`: per-group protection against mass tagging. Deletes a message that tags at least half the group (minimum three) or ten unique numeric mentions; admins are exempt. Requires NOVARA to be a group admin and is disabled by default. It never kicks or bans members.
 
 - `.welcome on|off|get|set <message>|reset`: persistent per-group WhatsApp welcome message. Supports `{user}`, `{group}`, and `{description}` placeholders; disabled by default.
 - `.goodbye on|off|get|set <message>|reset`: persistent per-group WhatsApp departure message. Supports `{user}` and `{group}` placeholders; disabled by default.
@@ -40,7 +41,7 @@ All native command modules are registered from one entry point, `src/core/regist
 
 ## Security and operational notes
 - External HTTP calls have timeouts and use server-side configuration.
-- Antilink and antibadword require NOVARA to be a WhatsApp group admin; if it lacks admin rights, they leave messages untouched. Both are disabled by default.
+- Antilink, antibadword, and antitag require NOVARA to be a WhatsApp group admin; if it lacks admin rights, they leave messages untouched. All are disabled by default. Antitag only deletes mass-tag messages; it does not remove members.
 - Welcome and goodbye messages are disabled by default and stored per group in the persistent data directory.
 - Topmembers stores per-group participant message counts; it does not backfill historical activity.
 - Auto-read and auto-typing are owner-only and disabled by default.
