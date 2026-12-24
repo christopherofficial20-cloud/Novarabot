@@ -11,6 +11,28 @@ function json(status, payload) {
   });
 }
 
+// Store only operational metadata. Never persist request URLs, query strings,
+// headers, bodies, WhatsApp messages, credentials, or session material.
+async function writeLog(env, record) {
+  const bucket = env?.NOVARA_LOGS;
+  if (!bucket || typeof bucket.put !== "function") return;
+
+  const now = new Date();
+  const datePath = now.toISOString().slice(0, 10).replace(/-/g, "/");
+  const key = `logs/${datePath}/${now.getTime()}-${crypto.randomUUID()}.json`;
+  try {
+    await bucket.put(key, JSON.stringify(record), {
+      httpMetadata: { contentType: "application/json" }
+    });
+  } catch (error) {
+    console.error(JSON.stringify({
+      event: "novara_log_persist_failed",
+      error: String(error),
+      timestamp: now.toISOString()
+    }));
+  }
+}
+
 export async function handleRequest(request, env, fetchImpl = fetch) {
   const incoming = new URL(request.url);
 
@@ -81,11 +103,19 @@ export async function handleRequest(request, env, fetchImpl = fetch) {
   }
 }
 
-// Preserve the existing Cloudflare heartbeat: it checks Railway's health
-// endpoint every five minutes and writes structured logs without owning
-// WhatsApp or Discord runtime state.
-export async function runHeartbeat(env, fetchImpl = fetch, logger = console, scheduledTime) {
+// Preserve the existing Cloudflare heartbeat and optionally persist its
+// structured operational event to R2.
+export async function runHeartbeat(env, fetchImpl = fetch, logger = console, scheduledTime, logSink) {
   const started = Date.now();
+  const emit = async (level, value) => {
+    logger[level](value);
+    if (logSink) {
+      try { await logSink(JSON.parse(value)); } catch (error) {
+        logger.error(JSON.stringify({ event: "novara_log_sink_failed", error: String(error) }));
+      }
+    }
+  };
+
   try {
     const healthUrl = new URL("/health", env.RAILWAY_ORIGIN);
     const response = await fetchImpl(healthUrl, {
@@ -93,7 +123,7 @@ export async function runHeartbeat(env, fetchImpl = fetch, logger = console, sch
       headers: { "User-Agent": "NOVARA-Cloudflare-Heartbeat/1.0" },
       signal: AbortSignal.timeout(15000)
     });
-    logger.log(JSON.stringify({
+    await emit("log", JSON.stringify({
       event: "novara_heartbeat",
       status: response.status,
       ok: response.ok,
@@ -102,7 +132,7 @@ export async function runHeartbeat(env, fetchImpl = fetch, logger = console, sch
     }));
     if (!response.ok) throw new Error("Railway health check returned HTTP " + response.status);
   } catch (error) {
-    logger.error(JSON.stringify({
+    await emit("error", JSON.stringify({
       event: "novara_heartbeat_failed",
       error: String(error),
       duration_ms: Date.now() - started
@@ -111,10 +141,26 @@ export async function runHeartbeat(env, fetchImpl = fetch, logger = console, sch
 }
 
 export default {
-  fetch(request, env) {
-    return handleRequest(request, env);
+  async fetch(request, env, ctx) {
+    const started = Date.now();
+    const response = await handleRequest(request, env);
+    const record = {
+      event: "novara_http_request",
+      method: request.method,
+      status: response.status,
+      duration_ms: Date.now() - started,
+      timestamp: new Date().toISOString()
+    };
+    ctx.waitUntil(writeLog(env, record));
+    return response;
   },
   scheduled(controller, env, ctx) {
-    ctx.waitUntil(runHeartbeat(env, fetch, console, controller.scheduledTime));
+    ctx.waitUntil(runHeartbeat(
+      env,
+      fetch,
+      console,
+      controller.scheduledTime,
+      record => writeLog(env, record)
+    ));
   }
 };
