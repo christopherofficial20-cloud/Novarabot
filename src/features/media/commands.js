@@ -5,6 +5,7 @@ const { registerEmojiMixCommand } = require("./emojimix");
 const { registerTikTokCommand } = require("./tiktok");
 const { registerSocialDownloadCommands } = require("./social-download");
 const { sendSticker } = require("./sticker");
+const { registerBlurCommand } = require("./blur");
 
 async function sendGif(ctx, query) {
   if (!query) return "Itilizasyon: .gif mo_ou_ap_chèche";
@@ -46,6 +47,8 @@ function registerMediaCommands() {
   const stickerCommand = { description:"Konvèti yon imaj an sticker WhatsApp WebP.", execute:sendSticker };
   registerCommand({ name:"sticker", ...stickerCommand });
   registerCommand({ name:"s", ...stickerCommand });
+  registerCommand({ name:"sticker-alt", ...stickerCommand });
+  registerBlurCommand(registerCommand);
   registerNewsCommand(registerCommand);
   registerEmojiMixCommand(registerCommand);
   registerTikTokCommand(registerCommand);
