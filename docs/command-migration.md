@@ -5,8 +5,9 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 80/106 legacy commands now have NOVARA-native implementations tracked in the migration inventory (including the moderation commands listed below).
-- 26/106 remain to be adapted and reviewed.
+- 106/106 legacy command names now have NOVARA-native command handlers tracked in the migration inventory.
+- No legacy command source file is loaded directly; all legacy code remains quarantined.
+- Some handlers intentionally return a safe unavailable response until a verified provider or permission store is configured. A registered handler does not mean every external service is live or production-enabled.
 
 ## Remaining command adapters completed
 
