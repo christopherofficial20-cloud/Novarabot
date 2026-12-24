@@ -139,7 +139,7 @@ async function safeUpdateStatus(ctx = {}) {
     return sendNews({ args:parts.slice(1), fetchImpl:ctx.fetchImpl });
   }
   if (["sources", "source"].includes(key)) {
-    return "🌐 Sous piblik NOVARA\\n" + SOURCES.map(source => "• " + source.name + " — " + source.homepage).join("\\n") + "\\n\\nNOVARA itilize RSS/Atom lè sit la pibliye yo; li pa kontoune login oswa paywall.";
+    return "🌐 Sous piblik NOVARA\n" + SOURCES.map(source => "• " + source.name + " — " + source.homepage).join("\n") + "\n\nNOVARA itilize RSS/Atom lè sit la pibliye yo; li pa kontoune login oswa paywall.";
   }
   if (["technology", "ai", "cybersecurity", "business", "finance"].includes(key) && parts.length > 1) {
     return sendNews({ args:parts.slice(1), fetchImpl:ctx.fetchImpl });
