@@ -507,9 +507,11 @@ async function deleteSession(id,ownerId) {
   registry.delete(id); await saveRegistry();
   await fs.rm(path.join(root,id),{recursive:true,force:true});
   try {
+    await database.removeWhatsAppAuthFiles(id);
     await database.removeWhatsAppRegistryEntry(id);
   } catch (error) {
-    console.warn("[NOVARA/DB] could not remove deleted session metadata from Neon:", error?.message || error);
+    console.error("[NOVARA/DB] could not fully remove deleted WhatsApp session data from Neon:", error?.message || error);
+    throw error;
   }
   return true;
 }

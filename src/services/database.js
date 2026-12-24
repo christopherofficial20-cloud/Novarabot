@@ -70,6 +70,15 @@ async function removeWhatsAppRegistryEntry(id) {
   return true;
 }
 
+async function removeWhatsAppAuthFiles(sessionId) {
+  const client = requirePool();
+  const result = await client.query(
+    "DELETE FROM public.whatsapp_auth_files WHERE session_id = $1",
+    [String(sessionId)]
+  );
+  return result.rowCount;
+}
+
 async function loadWhatsAppAuthFiles(sessionId, fileNames) {
   const client = requirePool();
   if (!Array.isArray(fileNames) || fileNames.length === 0) return [];
@@ -285,6 +294,7 @@ module.exports = {
   loadWhatsAppRegistry,
   syncWhatsAppRegistry,
   removeWhatsAppRegistryEntry,
+  removeWhatsAppAuthFiles,
   loadWhatsAppAuthFiles,
   saveWhatsAppAuthFiles,
   saveWhatsAppAuthMigrationState,
