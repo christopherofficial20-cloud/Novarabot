@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { quotedStickerSource, convertSticker, clearOwnReply, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands } = require("./safe-commands");
+const { quotedStickerSource, convertSticker, clearOwnReply, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, registerSafeAdminMediaCommands } = require("./safe-commands");
 
 function context(message = { message:{ extendedTextMessage:{ contextInfo:{
   stanzaId:"quoted-1", participant:"user@s.whatsapp.net",
@@ -87,4 +87,17 @@ test("simage rejects oversized converted output", async () => {
   const result = await convertSticker(ctx, { download:async()=>Buffer.from("webp"), sharpFactory:tooLarge });
   assert.match(result, /depase limit 8 MB/);
   assert.equal(ctx.sent.length, 0);
+});
+
+test("clearsession, cleartmp, imagine and misc are registered safely", async () => {
+  const registered = [];
+  registerSafeAdminMediaCommands(command => registered.push(command));
+  assert.deepEqual(registered.map(command => command.name), ["clearsession", "cleartmp", "imagine", "misc"]);
+  const [clearSession, clearTmp, imagine, misc] = registered;
+  assert.equal(clearSession.permission, "owner");
+  assert.equal(clearTmp.permission, "owner");
+  assert.match(await clearSession.execute(context()), /pa gen dwa efase/);
+  assert.match(await clearTmp.execute(context()), /Pa gen fichye oswa done ki efase/);
+  assert.match(await imagine.execute(context()), /founisè imaj verifye/);
+  assert.match(await misc.execute(context()), /Èd NOVARA/);
 });
