@@ -6,6 +6,7 @@ const { handleWhatsAppMessage, shouldProcessWhatsAppUpsert } = require("./comman
 const { handleWelcomeJoin } = require("../../features/community/welcome");
 const { handleGoodbyeLeave } = require("../../features/community/goodbye");
 const { handleAutoread } = require("../../features/utility/autoread");
+const { handleAutoStatus } = require("../../features/utility/autostatus");
 const { handleAutotyping } = require("../../features/utility/autotyping");
 const { incrementMessageCount } = require("../../features/community/topmembers");
 const { handleAutoLike } = require("../../features/utility/autolike");
@@ -58,6 +59,7 @@ async function startWhatsApp() {
         if (await handleDeletedMessage(sock, message, "default")) continue;
         if (await handleViewOnceAlert(sock, message)) continue;
         rememberStatusMessage(message);
+        await handleAutoStatus(sock, message, "default");
         incrementMessageCount(message);
         await handleAutoLike(sock, message);
         await handleAutotyping(sock, message);
