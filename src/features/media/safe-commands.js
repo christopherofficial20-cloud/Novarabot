@@ -124,7 +124,7 @@ async function safeUpdateStatus(ctx = {}) {
   ].join("\n");
   const guides = {
     news: "📰 NEWS — Sèvi ak .update news Haiti, .update news technology oswa .update news business pou chèche atik piblik.",
-    technology: "💻 TECHNOLOGY — Sijè: entèlijans atifisyèl (AI), aplikasyon mobil, lojisyèl, gadjèt, cloud, robotics, cybersecurity, syans ak inovasyon. Egzanp: .update technology AI oswa .update technology mobile apps. Nouvèl an dirèk poko konekte.",
+    technology: "💻 TECHNOLOGY — Sijè: AI, aplikasyon mobil, lojisyèl, gadjèt, cloud, robotics, cybersecurity, syans ak inovasyon. Ajoute mo kle apre .update technology pou chèche nouvèl.",
     ai: "🤖 AI — Mwen ka eksplike zouti AI, modèl, automatisation, chatbot, jenerasyon imaj/videyo, itilizasyon biznis ak risk sekirite. Di non zouti a oswa objektif ou. Sa a se gid enfòmatif, pa yon feed nouvèl an dirèk.",
     cybersecurity: "🛡️ CYBERSECURITY — Gid sou phishing, modpas, 2FA, pwoteksyon kont, vi prive, sekirite aplikasyon ak bon pratik. Pa voye modpas, kòd OTP oswa kle API nan chat.",
     business: "📈 BUSINESS — Gid sou startup, modèl biznis dijital, e-commerce, teknoloji pou antrepriz, maketing ak inovasyon.",
@@ -135,8 +135,11 @@ async function safeUpdateStatus(ctx = {}) {
   if (!topic || ["help", "menu", "status"].includes(topic)) return help;
   const parts = topic.split(/\s+/);
   const key = parts[0];
-  if (["news", "radio", "haiti", "ayiti"].includes(key)) {
+  if (["news", "radio", "haiti", "ayiti", "tnh", "rtnh"].includes(key)) {
     return sendNews({ args:parts.slice(1), fetchImpl:ctx.fetchImpl });
+  }
+  if (["sources", "source"].includes(key)) {
+    return "🌐 Sous piblik NOVARA\\n" + SOURCES.map(source => "• " + source.name + " — " + source.homepage).join("\\n") + "\\n\\nNOVARA itilize RSS/Atom lè sit la pibliye yo; li pa kontoune login oswa paywall.";
   }
   if (["technology", "ai", "cybersecurity", "business", "finance"].includes(key) && parts.length > 1) {
     return sendNews({ args:parts.slice(1), fetchImpl:ctx.fetchImpl });
