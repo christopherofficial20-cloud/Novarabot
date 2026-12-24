@@ -204,7 +204,7 @@ async function migrateLegacyAuthDirectory({ sessionId, legacyDirectory }) {
     totalBytes += raw.length;
     fileCount += 1;
     batch.push(encryptRecord(sessionId, fileName, raw.toString("utf8"), false, key));
-    if (batch.length >= 100) {
+    if (batch.length >= 500) {
       await database.saveWhatsAppAuthFiles(sessionId, batch);
       batch = [];
     }
@@ -218,8 +218,8 @@ async function migrateLegacyAuthDirectory({ sessionId, legacyDirectory }) {
 
   const expectedManifest = manifest.digest("hex");
   const verification = crypto.createHash("sha256");
-  for (let offset = 0; offset < names.length; offset += 100) {
-    const chunk = names.slice(offset, offset + 100);
+  for (let offset = 0; offset < names.length; offset += 500) {
+    const chunk = names.slice(offset, offset + 500);
     const rows = await database.loadWhatsAppAuthFiles(sessionId, chunk);
     const byName = new Map(rows.map(row => [row.fileName, row]));
     for (const fileName of chunk) {
