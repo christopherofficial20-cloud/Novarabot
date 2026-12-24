@@ -50,8 +50,8 @@ test("view-once commands explain privacy and never access message media", async 
 });
 
 test("provider-dependent commands fail closed without invoking arbitrary services", async () => {
-  const context = { platform: "whatsapp", isOwner: true, args: [], text: "", chatId: "test@s.whatsapp.net", sock: { sendMessage: async () => { throw new Error("unexpected send"); } } };
-  for (const name of ["imagine", "remini", "removebg", "sora", "spotify", "tts", "stickertelegram"]) {
+  const context = { platform: "whatsapp", isOwner: true, args: ["sample text"], text: "sample text", chatId: "test@s.whatsapp.net", sock: { sendMessage: async () => { throw new Error("unexpected send"); } } };
+  for (const name of ["imagine", "remini", "removebg", "sora", "spotify", "ss", "stickertelegram", "tts", "twitter"]) {
     const result = await executeCommand(name, context);
     assert.match(result, /poko disponib|poko aktive|dezaktive|pa gen/i, name);
   }
