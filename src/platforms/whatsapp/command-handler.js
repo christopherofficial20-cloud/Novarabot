@@ -1,12 +1,21 @@
 "use strict";
 const { executeCommand } = require("../../core/command-registry");
 const { isOwner, isPlatformAdmin } = require("../../core/permissions");
+const { getPmBlockerConfig } = require("../../features/utility/pmblocker");
 const { isBanned } = require("../../features/moderation/ban");
 const { handleInboundAntilink } = require("../../features/moderation/antilink");
 const { handleInboundBadword } = require("../../features/moderation/antibadword");
 const { handleInboundAntitag } = require("../../features/moderation/antitag");
 const { handleInboundAntibot } = require("../../features/moderation/antibot");
 
+const pmBlockerNotices = new Map();
+const PM_BLOCKER_NOTICE_COOLDOWN_MS = 60 * 1000;
+function isDirectChat(chatId) { return /@(s\\.whatsapp\\.net|c\\.us|lid)$/.test(String(chatId || "")); }
+function shouldBlockPrivateMessage(sessionId, senderId, fromMe, isGroup) {
+  if (fromMe || isGroup || !isDirectChat(senderId?.includes("@") ? senderId : "")) return false;
+  const config = getPmBlockerConfig(sessionId || "default");
+  return config.enabled && !isOwner({ platform:"whatsapp", senderId });
+}
 function extractText(message) {
   const m = message.message || {};
   return m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || m.videoMessage?.caption || m.documentMessage?.caption || "";
@@ -59,6 +68,18 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
   if (fromMe && !(hasCommandPrefix(body) && (isSelfChat || isGroup))) return;
   const senderId = fromMe ? (sock?.user?.id || chatId) : (message.key.participant || chatId);
   if (!fromMe && isGroup && isBanned(chatId, senderId)) return;
+  const sessionId = options.sessionId || "default";
+  if (!fromMe && !isGroup && isDirectChat(chatId) && shouldBlockPrivateMessage(sessionId, senderId, fromMe, isGroup)) {
+    const config = getPmBlockerConfig(sessionId);
+    const noticeKey = sessionId + ":" + senderId;
+    const lastNotice = pmBlockerNotices.get(noticeKey) || 0;
+    if (Date.now() - lastNotice >= PM_BLOCKER_NOTICE_COOLDOWN_MS) {
+      pmBlockerNotices.set(noticeKey, Date.now());
+      try { await sock.sendMessage(chatId, { text:config.message }, { quoted:message }); }
+      catch (error) { console.error("[NOVARA/WhatsApp] PM blocker notice failed:", error?.message || error); }
+    }
+    return;
+  }
   const prefix = process.env.BOT_PREFIX || "!";
   const activePrefix = body.startsWith(prefix) ? prefix : (prefix !== "." && body.startsWith(".") ? "." : null);
   if (!activePrefix) {
@@ -79,7 +100,7 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
     || message.message.documentMessage?.contextInfo
     || {};
   const context = {
-    platform:"whatsapp", sock, message, chatId, senderId, sessionId:options.sessionId || "default", isGroup,
+    platform:"whatsapp", sock, message, chatId, senderId, sessionId, isGroup,
     args, text:args.join(" "), mentionedJids:contextInfo.mentionedJid || [],
     repliedParticipant:contextInfo.participant || null, repliedMessageId:contextInfo.stanzaId || null,
     quotedMessage:contextInfo.quotedMessage || null,
@@ -101,4 +122,4 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
     await sock.sendMessage(chatId, { text:error?.message || "NOVARA pa t kapab egzekite command sa a." }, { quoted:message });
   }
 }
-module.exports = { handleWhatsAppMessage, extractText, isSelfChatMessage, hasCommandPrefix, jidPhone, shouldProcessWhatsAppUpsert };
+module.exports = { handleWhatsAppMessage, extractText, isSelfChatMessage, hasCommandPrefix, jidPhone, shouldProcessWhatsAppUpsert, isDirectChat, shouldBlockPrivateMessage };
