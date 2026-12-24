@@ -53,7 +53,9 @@ function startWhatsAppSessionApi() {
         const supplied=String(req.headers.authorization || "").replace(/^Bearer\s+/i,"").trim();
         if(!tokenMatches(process.env.WHATSAPP_SESSION_API_TOKEN,supplied))
           return send(res,401,{error:"Unauthorized"});
-        return send(res,200,{ok:true,readOnly:true,...await getVolumeDiagnostics()});
+        const diagnostics=await getVolumeDiagnostics();
+        console.log("[NOVARA/VOLUME-DIAGNOSTICS]",JSON.stringify(diagnostics));
+        return send(res,200,{ok:true,readOnly:true,...diagnostics});
       }
       const ownerId=authenticate(req);
       if(!ownerId) return send(res,401,{error:"Unauthorized"});
