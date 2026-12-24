@@ -186,3 +186,47 @@ test("antibot rejects invalid actions, private chats, and non-admin users", asyn
   assert.match(privateChat, /sèlman nan gwoup/);
   assert.match(nonAdmin, /Se sèlman admin/);
 });
+
+
+test("antitag reports its default state and toggles independently per group", async () => {
+  const { getAntitagConfig } = require("./antitag");
+  const firstGroup = "antitag-command-one@g.us";
+  const secondGroup = "antitag-command-two@g.us";
+  const initial = await executeCommand("antitag", context({ chatId:firstGroup, args:[] }));
+  assert.match(initial, /anti-tag: OFF/i);
+  const enabled = await executeCommand("antitag", context({ chatId:firstGroup, args:["on"], sock:{
+    user:{ id:"bot@s.whatsapp.net" },
+    groupMetadata:async () => ({ participants:[{ id:"bot@s.whatsapp.net", admin:"admin" }] })
+  }}));
+  assert.match(enabled, /aktive/i);
+  assert.equal(getAntitagConfig(firstGroup).enabled, true);
+  assert.equal(getAntitagConfig(secondGroup).enabled, false);
+  const status = await executeCommand("antitag", context({ chatId:firstGroup, args:["status"] }));
+  assert.match(status, /anti-tag: ON/i);
+  const disabled = await executeCommand("antitag", context({ chatId:firstGroup, args:["off"] }));
+  assert.match(disabled, /dezaktive/i);
+  assert.equal(getAntitagConfig(firstGroup).enabled, false);
+});
+
+test("antitag validates actions, rejects private chats, and requires admin permission", async () => {
+  const invalid = await executeCommand("antitag", context({ args:["maybe"] }));
+  const privateChat = await executeCommand("antitag", context({
+    chatId:"111@s.whatsapp.net", isGroup:false, args:["on"]
+  }));
+  const nonAdmin = await executeCommand("antitag", context({ isAdmin:false, args:["on"] }));
+  assert.match(invalid, /Itilizasyon/);
+  assert.match(privateChat, /sèlman nan gwoup/);
+  assert.match(nonAdmin, /Se sèlman admin/);
+});
+
+test("antitag will not enable protection unless the bot is a group admin", async () => {
+  const result = await executeCommand("antitag", context({
+    chatId:"antitag-no-bot-admin@g.us",
+    args:["on"],
+    sock:{
+      user:{ id:"bot@s.whatsapp.net" },
+      groupMetadata:async () => ({ participants:[{ id:"bot@s.whatsapp.net", admin:null }] })
+    }
+  }));
+  assert.match(result, /Mete NOVARA kòm admin gwoup la/);
+});
