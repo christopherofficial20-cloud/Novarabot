@@ -12,7 +12,7 @@
     "test": "node --test",
     "test:all": "npm run check && npm test",
     "db:migrate": "node scripts/migrate.js",
-    "test:access-api-http": "node scripts/test-access-api-http.js"
+    "test:access-api-http": "node scripts/access-api-http-integration.js"
   },
   "engines": {
     "node": ">=22.15.0"
