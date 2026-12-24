@@ -10,7 +10,7 @@ const { handleInboundAntibot } = require("../../features/moderation/antibot");
 
 const pmBlockerNotices = new Map();
 const PM_BLOCKER_NOTICE_COOLDOWN_MS = 60 * 1000;
-function isDirectChat(chatId) { return /@(s\\.whatsapp\\.net|c\\.us|lid)$/.test(String(chatId || "")); }
+function isDirectChat(chatId) { return /@(s\.whatsapp\.net|c\.us|lid)$/.test(String(chatId || "")); }
 function shouldBlockPrivateMessage(sessionId, senderId, fromMe, isGroup) {
   if (fromMe || isGroup || !isDirectChat(senderId?.includes("@") ? senderId : "")) return false;
   const config = getPmBlockerConfig(sessionId || "default");
