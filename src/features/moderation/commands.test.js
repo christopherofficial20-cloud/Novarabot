@@ -103,3 +103,58 @@ test("mute refuses to change group settings when the bot is not an admin", async
     /NOVARA dwe admin gwoup la/
   );
 });
+
+
+test("resetlink revokes the invite link only after bot admin verification", async () => {
+  const calls = [];
+  const ctx = context({
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({
+        participants: [{ id: "bot@s.whatsapp.net", admin: "admin" }]
+      }),
+      groupRevokeInvite: async chatId => {
+        calls.push(chatId);
+        return "newInviteCode";
+      }
+    }
+  });
+  const result = await executeCommand("resetlink", ctx);
+  assert.match(result, /https:\/\/chat\.whatsapp\.com\/newInviteCode/);
+  assert.deepEqual(calls, ["group-one@g.us"]);
+});
+
+test("resetlink refuses to revoke the invite link when bot is not an admin", async () => {
+  const ctx = context({
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({
+        participants: [{ id: "bot@s.whatsapp.net", admin: null }]
+      }),
+      groupRevokeInvite: async () => {
+        throw new Error("Must not revoke invite without bot admin");
+      }
+    }
+  });
+  await assert.rejects(executeCommand("resetlink", ctx), /NOVARA dwe admin gwoup la/);
+});
+
+test("groupstatus reports group details after bot admin verification", async () => {
+  const ctx = context({
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({
+        subject: "NOVARA Test Group",
+        desc: "Test description",
+        participants: [
+          { id: "bot@s.whatsapp.net", admin: "admin" },
+          { id: target, admin: null }
+        ]
+      })
+    }
+  });
+  const result = await executeCommand("groupstatus", ctx);
+  assert.match(result, /NOVARA Test Group/);
+  assert.match(result, /Manm: 2/);
+  assert.match(result, /Test description/);
+});
