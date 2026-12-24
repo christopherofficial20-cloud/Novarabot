@@ -36,6 +36,9 @@ function isPermanentStartupError(error) {
   const message = String(error?.message || error || "");
   return /WHATSAPP_AUTH_ENCRYPTION_KEY is required|must be a base64-encoded 32-byte key|Unsupported WhatsApp auth key version|checksum mismatch|migration marker does not match|auth verification missing file|Invalid legacy WhatsApp auth file path|unable to authenticate data|Unsupported state/i.test(message);
 }
+function selectActiveSessionRows(rows) {
+  return (Array.isArray(rows) ? rows : []).filter(row => row && row.isActive === true);
+}
 function selectPrimarySession(rows, configuredId = process.env.WHATSAPP_PRIMARY_SESSION_ID) {
   const available = Array.isArray(rows) ? rows : [];
   if (!available.length) return null;
@@ -230,7 +233,7 @@ async function ensureRoot() {
       if (!row?.id || !row?.ownerId || registry.has(row.id)) continue;
       try {
         await fs.access(path.join(root, row.id));
-        registry.set(row.id, { id: row.id, ownerId: row.ownerId, createdAt: row.createdAt });
+        registry.set(row.id, { id: row.id, ownerId: row.ownerId, createdAt: row.createdAt, isActive: Boolean(row.isActive) });
         recovered = true;
       } catch (error) {
         if (error.code !== "ENOENT") throw error;
@@ -268,15 +271,16 @@ function owns(id, ownerId) {
 }
 async function createSession(ownerId) {
   if (!ownerId || String(ownerId).length > 128) throw new Error("A valid owner ID is required.");
-  const active = [...sessions.values()].filter(entry =>
-    Boolean(entry.socket || entry.startPromise || entry.reconnectTimer)
-  );
-  if (active.length) {
-    throw new Error("NOVARA is in single-active-session mode. Wait for the current WhatsApp session to stop before creating another.");
-  }
   await ensureRoot();
+  const owner = String(ownerId);
+  const activeForOwner = [...registry.values()].some(row => row.ownerId === owner && row.isActive);
+  const startingForOwner = [...sessions.values()].some(entry => entry.ownerId === owner && Boolean(entry.socket || entry.startPromise || entry.reconnectTimer));
+  if (activeForOwner || startingForOwner) throw new Error("This account already has an active WhatsApp session. Disconnect it before adding another.");
+  const maxActive = Math.max(1, Math.min(20, Number(process.env.WHATSAPP_MAX_ACTIVE_SESSIONS || 5)));
+  const activeCount = [...registry.values()].filter(row => row.isActive).length;
+  if (activeCount >= maxActive) throw new Error("NOVARA has reached its configured active WhatsApp session limit. Contact the administrator.");
   const id = crypto.randomUUID();
-  const row = { id, ownerId:String(ownerId), createdAt:new Date().toISOString() };
+  const row = { id, ownerId:owner, createdAt:new Date().toISOString(), isActive:true };
   registry.set(id, row); await saveRegistry();
   const entry = { ...row, status:"starting", updatedAt:new Date().toISOString(), qr:null, pairingCode:null, lastError:null, lastPairingAttemptAt:0, retry:0 };
   sessions.set(id, entry);
@@ -407,6 +411,9 @@ async function startSocketInternal(id) {
       const code = lastDisconnect?.error?.output?.statusCode;
       if (code === baileys.DisconnectReason.loggedOut) {
         entry.status = "logged_out"; entry.lastError = "WhatsApp logged this session out.";
+        entry.isActive = false;
+        const stored = registry.get(id);
+        if (stored) { stored.isActive = false; saveRegistry().catch(error => console.error("[NOVARA/DB] could not persist logged-out session state:", error?.message || error)); }
         entry.updatedAt = new Date().toISOString(); return;
       }
       scheduleReconnect(id, entry, lastDisconnect?.error || new Error("WhatsApp connection closed."));
@@ -422,6 +429,16 @@ async function listSessions(ownerId) {
   await ensureRoot();
   const rows=[...registry.values()].filter(row=>row.ownerId===String(ownerId));
   return rows.map(row=>publicState(sessions.get(row.id) || { ...row,status:"offline",updatedAt:row.createdAt }));
+}
+async function listAllSessionSummaries() {
+  await ensureRoot();
+  return [...registry.values()].map(row => {
+    const entry=sessions.get(row.id) || { ...row,status:"offline",updatedAt:row.createdAt };
+    return { id:entry.id, ownerId:row.ownerId, phone:entry.phone || null,
+      status:entry.status || "offline", isActive:Boolean(row.isActive),
+      createdAt:entry.createdAt, updatedAt:entry.updatedAt,
+      lastError:entry.lastError || null };
+  });
 }
 async function getSession(id,ownerId) {
   await ensureRoot(); if (!owns(id,ownerId)) return null;
@@ -469,21 +486,17 @@ async function deleteSession(id,ownerId) {
 async function restoreSessions() {
   await ensureRoot();
   const rows = [...registry.values()];
-  const primary = selectPrimarySession(rows);
-  if (!primary) return 0;
-  const dormantSessions = rows.length - 1;
-  console.info("[NOVARA/WhatsApp] single active session selected; other sessions remain stored and offline", {
-    activeSessionCount: 1, dormantSessionCount: dormantSessions
-  });
-  if (!sessions.has(primary.id)) {
-    const entry={...primary,status:"starting",updatedAt:new Date().toISOString(),qr:null,pairingCode:null,lastError:null,lastPairingAttemptAt:0,retry:0};
-    sessions.set(primary.id,entry);
-    startSocket(primary.id).catch(error=>setError(entry,error));
+  const activeRows = selectActiveSessionRows(rows);
+  for (const row of activeRows) {
+    if (sessions.has(row.id)) continue;
+    const entry={...row,status:"starting",updatedAt:new Date().toISOString(),qr:null,pairingCode:null,lastError:null,lastPairingAttemptAt:0,retry:0};
+    sessions.set(row.id,entry);
+    startSocket(row.id).catch(error=>setError(entry,error));
   }
-  console.info("[NOVARA/WhatsApp] restored session registry", {
-    sessions: 1, dormantSessions
+  console.info("[NOVARA/WhatsApp] restored active user sessions", {
+    activeSessionCount: activeRows.length, dormantSessionCount: rows.length-activeRows.length
   });
-  return 1;
+  return activeRows.length;
 }
 async function stopAllSessions() {
   for (const entry of sessions.values()) {
@@ -492,4 +505,4 @@ async function stopAllSessions() {
   }
   sessions.clear();
 }
-module.exports={createSession,listSessions,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions,getReconnectDelay,isPermanentStartupError,selectPrimarySession};
+module.exports={createSession,listSessions,listAllSessionSummaries,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions,getReconnectDelay,isPermanentStartupError,selectPrimarySession,selectActiveSessionRows};
