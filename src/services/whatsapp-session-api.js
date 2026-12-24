@@ -31,7 +31,7 @@ async function authenticate(req) {
   return await database.findWhatsAppOwnerByAccessTokenHash(tokenHash);
 }
 function send(res,status,data) {
-  res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"});
+  res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","access-control-allow-origin":"*","access-control-allow-methods":"GET, POST, PUT, DELETE, OPTIONS","access-control-allow-headers":"Authorization, Content-Type","access-control-max-age":"600","vary":"Origin"});
   res.end(JSON.stringify(data));
 }
 async function body(req) {
@@ -56,6 +56,10 @@ function startWhatsAppSessionApi() {
   const port=Number(process.env.PORT || process.env.WHATSAPP_API_PORT || 3001);
   const server=http.createServer(async(req,res)=>{
     try {
+      if(req.method==="OPTIONS") {
+        res.writeHead(204,{"access-control-allow-origin":"*","access-control-allow-methods":"GET, POST, PUT, DELETE, OPTIONS","access-control-allow-headers":"Authorization, Content-Type","access-control-max-age":"600","vary":"Origin"});
+        return res.end();
+      }
       const url=new URL(req.url,"http://localhost");
       const pathname=url.pathname.endsWith("/") && url.pathname.length>1 ? url.pathname.slice(0,-1) : url.pathname;
       if(req.method==="GET" && (pathname==="/" || pathname==="/dashboard")) {
