@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 62/106 commands have NOVARA-native implementations tracked in the migration inventory.
-- 44/106 remain to be adapted and reviewed.
+- 64/106 commands have NOVARA-native implementations tracked in the migration inventory.
+- 42/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -30,6 +30,11 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.topmembers`: shows the five most active members in the current WhatsApp group. NOVARA counts incoming group messages from the moment the feature is deployed; counts are stored in `data/message-counts.json` or `NOVARA_DATA_DIR`.
 - `.staff` / `.admins` / `.adminlist`: lists WhatsApp group administrators or Discord server administrators. Discord results use the members currently cached by the bot; list completeness depends on the Server Members intent and available cache.
 - `.groupinfo` / `.infogroup`: displays the group name, member count, admin count, description, owner, and ID on WhatsApp; on Discord it displays the server name, member count, owner, creation date, description, and ID. It is read-only and requires no admin permission.
+
+## Native social media batch
+- `.facebook`: downloads public Facebook media through a configured Cobalt API endpoint. Accepts HTTPS Facebook links only and validates returned HTTPS media URLs. Requires `COBALT_API_URL`; optional `COBALT_API_KEY`.
+- `.instagram`: downloads public Instagram media through the same configured Cobalt API endpoint. Accepts HTTPS Instagram links only and validates returned HTTPS media URLs. Requires `COBALT_API_URL`; optional `COBALT_API_KEY`.
+- `.tiktok` / `.tt`: downloads public TikTok videos through TikWM. Accepts HTTPS TikTok links only and restricts returned media URLs to TikWM/TikTok hosts. Provider availability and rate limits may vary.
 
 ## Native media and news batch
 - `.news [keyword]`: reads up to five international headlines from BBC World RSS. Output is text-only, links are restricted to BBC HTTPS hosts, and no API key is required.
