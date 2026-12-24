@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-const normalizeJid = value => String(value || "").trim().replace(/:\\d+(?=@)/, "").toLowerCase();
+const normalizeJid = value => String(value || "").trim().replace(/:\d+(?=@)/, "").toLowerCase();
 
 function validateGroupText(value, maxLength) {
   const text = String(value || "").trim();
@@ -40,6 +40,9 @@ async function requireGroupAdminContext(ctx) {
   if (!ctx.isAdmin) throw new Error("Se sèlman admin gwoup la ki ka itilize kòmand sa a.");
   if (!ctx.sock?.groupMetadata) throw new Error("Sèvis enfòmasyon gwoup la pa disponib.");
   const metadata = await ctx.sock.groupMetadata(ctx.chatId);
+  if (!isSenderGroupAdmin(ctx, metadata.participants)) {
+    throw new Error("Se sèlman yon administratè aktyèl gwoup la ki ka itilize kòmand sa a.");
+  }
   if (!isBotGroupAdmin(ctx.sock, metadata.participants)) {
     throw new Error("Mete NOVARA kòm admin gwoup la anvan.");
   }
