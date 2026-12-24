@@ -87,7 +87,7 @@ async function main() {
     dbRow = await cleanupPool.query("SELECT status FROM public.whatsapp_access_requests WHERE id = $1", [requestId]);
     record("time-expired code marks request expired", dbRow.rows[0]?.status === "expired");
     r = await request(base, "/api/admin/access-requests/" + requestId + "/issue-code", { method: "POST", token: adminToken, json: {} });
-    record("admin can reissue time-expired code", r.status === 200 && /^\\d{5}$/.test(r.data.code));
+    record("admin can reissue time-expired code", r.status === 200 && /^\d{5}$/.test(r.data.code));
     code = r.data.code;
     r = await request(base, "/api/access-requests/" + requestId + "/verify", { method: "POST", json: { code } });
     record("valid five-digit code verifies user", r.status === 200 && r.data.status === "verified");
