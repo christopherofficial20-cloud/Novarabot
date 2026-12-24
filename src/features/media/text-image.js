@@ -33,8 +33,11 @@ function createTextSvg(value, style = "white") {
 }
 
 async function renderText(ctx, args, { sticker = false, sharp = require("sharp") } = {}) {
-  const text = String(args?.[0] || "").trim();
-  const style = String(args?.[1] || "white").toLowerCase();
+  const values = Array.isArray(args) ? args.map(value => String(value)) : [];
+  const last = values.at(-1)?.toLowerCase();
+  const hasStyle = !sticker && Object.hasOwn(COLORS, last);
+  const style = hasStyle ? last : "white";
+  const text = (hasStyle ? values.slice(0, -1) : values).join(" ").trim();
   if (!text) return sticker
     ? "Itilizasyon: .attp tèks_ou"
     : "Itilizasyon: .textmaker tèks_ou [white|gold|neon|pink]";
