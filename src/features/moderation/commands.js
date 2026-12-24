@@ -12,6 +12,7 @@ const { getAutotypingConfig, setAutotypingEnabled } = require("../utility/autoty
 const warningFile = path.join(process.env.NOVARA_DATA_DIR || path.join(process.cwd(), "data"), "warnings.json");
 const groupOnly = ctx => Boolean(ctx.isGroup && (ctx.platform === "whatsapp" ? String(ctx.chatId).endsWith("@g.us") : ctx.guild));
 const replyTarget = ctx => ctx.mentionedJids?.[0] || ctx.repliedParticipant || null;
+const warningScope = ctx => ctx.platform === "discord" ? ctx.guild?.id : ctx.chatId;
 const mentionText = id => "@" + String(id).split("@")[0].split(":")[0];
 
 function loadWarnings() {
@@ -183,15 +184,17 @@ Itilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
   registerCommand({ name:"warn", description:"Bay yon manm yon avètisman.", permission:"admin", execute:ctx => {
     if (!groupOnly(ctx)) return "Kòmand sa a mache sèlman nan gwoup/sèvè.";
     const target = replyTarget(ctx); if (!target) return "Tag yon manm oswa reponn mesaj li.";
-    const data = loadWarnings(); data[ctx.chatId || ctx.guild.id] ||= {};
-    data[ctx.chatId || ctx.guild.id][target] = (data[ctx.chatId || ctx.guild.id][target] || 0) + 1;
+    const scope = warningScope(ctx); if (!scope) return "Gwoup/sèvè a pa disponib.";
+    const data = loadWarnings(); data[scope] ||= {};
+    data[scope][target] = (data[scope][target] || 0) + 1;
     saveWarnings(data);
-    return "⚠️ Avètisman pou " + mentionText(target) + ": " + data[ctx.chatId || ctx.guild.id][target] + "/3.";
+    return "⚠️ Avètisman pou " + mentionText(target) + ": " + data[scope][target] + "/3.";
   }});
   registerCommand({ name:"warnings", description:"Gade kantite avètisman yon manm genyen.", permission:"admin", execute:ctx => {
     if (!groupOnly(ctx)) return "Kòmand sa a mache sèlman nan gwoup/sèvè.";
     const target = replyTarget(ctx); if (!target) return "Tag yon manm oswa reponn mesaj li.";
-    const data = loadWarnings(); const count = data[ctx.chatId || ctx.guild.id]?.[target] || 0;
+    const scope = warningScope(ctx); if (!scope) return "Gwoup/sèvè a pa disponib.";
+    const data = loadWarnings(); const count = data[scope]?.[target] || 0;
     return mentionText(target) + " gen " + count + " avètisman.";
   }});
   registerCommand({ name:"groupstatus", description:"Montre enfòmasyon ak paramèt gwoup la.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
