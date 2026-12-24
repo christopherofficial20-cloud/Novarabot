@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { quotedStickerSource, convertSticker, clearOwnReply, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, registerSafeAdminMediaCommands, registerSafeStreamingCommands } = require("./safe-commands");
+const { quotedStickerSource, convertSticker, clearOwnReply, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, registerSafeAdminMediaCommands, registerSafeStreamingCommands, registerSafeNextMediaCommands } = require("./safe-commands");
 
 function context(message = { message:{ extendedTextMessage:{ contextInfo:{
   stanzaId:"quoted-1", participant:"user@s.whatsapp.net",
@@ -120,4 +120,21 @@ test("song remains an alias of the existing safe Deezer preview command", () => 
   assert.equal(registered.length, 1);
   assert.ok(registered[0].aliases.includes("song"));
   assert.match(registered[0].description, /preview ofisyèl 30 segonn Deezer/);
+});
+
+
+test("ss, stickertelegram, sudo and tts are registered with fail-closed behavior", async () => {
+  const registered = [];
+  registerSafeNextMediaCommands(command => registered.push(command));
+  assert.deepEqual(registered.map(command => command.name), ["ss", "stickertelegram", "sudo", "tts"]);
+  const [ss, telegram, sudo, tts] = registered;
+  assert.deepEqual(ss.aliases, ["ssweb", "screenshot"]);
+  assert.deepEqual(telegram.aliases, ["tg"]);
+  assert.equal(sudo.permission, "owner");
+  assert.match(await ss.execute({ args:["https://example.com"] }), /pa disponib/);
+  assert.match(await telegram.execute(context()), /token sekirize/);
+  assert.match(await sudo.execute({ isOwner:true }), /mòd sekirite/);
+  assert.match(await sudo.execute({ isOwner:false }), /Se sèlman owner/);
+  assert.match(await tts.execute({ args:["hello"] }), /founisè TTS verifye/);
+  assert.match(await tts.execute({ args:["x".repeat(501)] }), /500 karaktè/);
 });
