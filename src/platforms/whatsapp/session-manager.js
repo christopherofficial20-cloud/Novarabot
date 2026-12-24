@@ -501,18 +501,27 @@ async function deleteSession(id,ownerId) {
   const entry=sessions.get(id);
   if (entry) {
     entry.stopping=true; clearTimeout(entry.reconnectTimer);
-    try { entry.socket?.end?.(new Error("Session disconnected by owner")); } catch {}
-    sessions.delete(id);
+    try { entry.socket?.end?.(new Error("Session deletion confirmed by owner")); } catch {}
   }
-  registry.delete(id); await saveRegistry();
-  await fs.rm(path.join(root,id),{recursive:true,force:true});
   try {
-    await database.removeWhatsAppAuthFiles(id);
-    await database.removeWhatsAppRegistryEntry(id);
+    // Commit the Neon deletion first. If it fails, local registry and auth files
+    // remain intact so the owner can retry without losing the session data.
+    await database.deleteWhatsAppSessionData(id);
   } catch (error) {
-    console.error("[NOVARA/DB] could not fully remove deleted WhatsApp session data from Neon:", error?.message || error);
+    if (entry) {
+      entry.status="disconnected";
+      entry.stopping=true;
+      sessions.delete(id);
+    }
+    const row=registry.get(id);
+    if (row) { registry.set(id,{...row,isActive:false}); await saveRegistry(); }
+    console.error("[NOVARA/DB] permanent WhatsApp session deletion was not committed; local auth data preserved:", error?.message || error);
     throw error;
   }
+  if (entry) sessions.delete(id);
+  registry.delete(id);
+  await saveRegistry();
+  await fs.rm(path.join(root,id),{recursive:true,force:true});
   return true;
 }
 async function restoreSessions() {
