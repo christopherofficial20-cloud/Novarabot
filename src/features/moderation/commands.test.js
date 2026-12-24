@@ -230,3 +230,55 @@ test("antitag will not enable protection unless the bot is a group admin", async
   }));
   assert.match(result, /Mete NOVARA kòm admin gwoup la/);
 });
+
+
+test("antilink reports its default state and toggles independently per group", async () => {
+  const { getAntilinkConfig } = require("./antilink");
+  const firstGroup = "antilink-command-one@g.us";
+  const secondGroup = "antilink-command-two@g.us";
+  const initial = await executeCommand("antilink", context({ chatId: firstGroup, args: [] }));
+  assert.match(initial, /Pwoteksyon lyen: OFF/i);
+  const enabled = await executeCommand("antilink", context({
+    chatId: firstGroup,
+    args: ["on"],
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({
+        participants: [{ id: "bot@s.whatsapp.net", admin: "admin" }]
+      })
+    }
+  }));
+  assert.match(enabled, /Pwoteksyon lyen aktive/i);
+  assert.equal(getAntilinkConfig(firstGroup).enabled, true);
+  assert.equal(getAntilinkConfig(secondGroup).enabled, false);
+  const status = await executeCommand("antilink", context({ chatId: firstGroup, args: ["get"] }));
+  assert.match(status, /Pwoteksyon lyen: ON/i);
+  const disabled = await executeCommand("antilink", context({ chatId: firstGroup, args: ["off"] }));
+  assert.match(disabled, /dezaktive/i);
+  assert.equal(getAntilinkConfig(firstGroup).enabled, false);
+});
+
+test("antilink validates actions, rejects private chats, and enforces admin permission", async () => {
+  const invalid = await executeCommand("antilink", context({ args: ["maybe"] }));
+  const privateChat = await executeCommand("antilink", context({
+    chatId: "111@s.whatsapp.net", isGroup: false, args: ["on"]
+  }));
+  const nonAdmin = await executeCommand("antilink", context({ isAdmin: false, args: ["on"] }));
+  assert.match(invalid, /Itilizasyon/);
+  assert.match(privateChat, /sèlman nan gwoup/);
+  assert.match(nonAdmin, /Se sèlman admin/);
+});
+
+test("antilink will not enable protection unless the bot is a group admin", async () => {
+  const result = await executeCommand("antilink", context({
+    chatId: "antilink-no-bot-admin@g.us",
+    args: ["on"],
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({
+        participants: [{ id: "bot@s.whatsapp.net", admin: null }]
+      })
+    }
+  }));
+  assert.match(result, /Mete NOVARA kòm admin gwoup la anvan/);
+});
