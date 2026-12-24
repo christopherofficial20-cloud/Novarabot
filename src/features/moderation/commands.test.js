@@ -338,3 +338,51 @@ test("antibadword rejects private chats, invalid actions, and missing words", as
   assert.match(privateChat, /sèlman nan gwoup/);
   assert.match(missingWord, /Bay mo a/);
 });
+
+
+test("kick, promote, and demote apply the expected WhatsApp member actions", async () => {
+  const calls = [];
+  const ctx = context({
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({
+        participants: [
+          { id: "bot@s.whatsapp.net", admin: "admin" },
+          { id: target, admin: null }
+        ]
+      }),
+      groupParticipantsUpdate: async (chatId, ids, action) => {
+        calls.push({ chatId, ids, action });
+        return ids.map(jid => ({ jid, status: "200" }));
+      }
+    }
+  });
+
+  await executeCommand("kick", ctx);
+  await executeCommand("promote", ctx);
+  await executeCommand("demote", ctx);
+
+  assert.deepEqual(calls, [
+    { chatId: "group-one@g.us", ids: [target], action: "remove" },
+    { chatId: "group-one@g.us", ids: [target], action: "promote" },
+    { chatId: "group-one@g.us", ids: [target], action: "demote" }
+  ]);
+});
+
+test("kick, promote, and demote do not change members when bot is not a group admin", async () => {
+  const ctx = context({
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({
+        participants: [{ id: "bot@s.whatsapp.net", admin: null }, { id: target, admin: null }]
+      }),
+      groupParticipantsUpdate: async () => {
+        throw new Error("Must not change members without bot admin");
+      }
+    }
+  });
+
+  for (const command of ["kick", "promote", "demote"]) {
+    await assert.rejects(executeCommand(command, ctx), /NOVARA dwe admin gwoup la/);
+  }
+});
