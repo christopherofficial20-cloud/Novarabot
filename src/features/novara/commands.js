@@ -1,7 +1,7 @@
 "use strict";
 const os = require("node:os");
 const { registerCommand, getCommands } = require("../../core/command-registry");
-const { generateText } = require("../ai/provider");
+const { askAI } = require("../ai/commands");
 const { createPingResponse } = require("../utility/ping");
 function registerNovaraCommands() {
   registerCommand({ name:"ping", aliases:["p","alive","bot","status"], description:"Verify NOVARA status, response timing and uptime.", execute:ctx=>createPingResponse({ message:ctx.message }) });
@@ -26,8 +26,8 @@ function registerNovaraCommands() {
     const number = String(process.env.OWNER_NUMBER || "").replace(/\D/g, "");
     return number ? "👑 " + owner + "\nWhatsApp: https://wa.me/" + number : "👑 " + owner + "\nOwner contact is not configured.";
   }});
-  registerCommand({ name:"ai", aliases:["gpt"], description:"AI assistant (OpenAI-compatible API).", execute:ctx => generateText(ctx.text) });
-  registerCommand({ name:"chatbot", description:"Chat with the configured NOVARA AI provider.", execute:ctx => generateText(ctx.text) });
+  registerCommand({ name:"ai", aliases:["gpt"], description:"AI assistant (OpenAI-compatible API).", execute:ctx => askAI(ctx) });
+  registerCommand({ name:"chatbot", description:"Chat with the configured NOVARA AI provider.", execute:ctx => askAI(ctx) });
   registerCommand({ name:"features", description:"Show NOVARA feature modules.", execute:() =>
     "NOVARA modules: WhatsApp, Discord, moderation, media, AI, games, automation, health and admin tools."
   });

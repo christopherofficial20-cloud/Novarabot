@@ -15,14 +15,15 @@ function getEndpoint(value) {
 }
 
 async function askAI(ctx, deps = {}) {
-  const prompt = String((ctx.args || []).join(" ")).trim();
+  const args = Array.isArray(ctx?.args) ? ctx.args : (ctx?.text ? [ctx.text] : []);
+  const prompt = String(args.join(" ")).trim();
   if (!prompt) return "Itilizasyon: .ai ekri kesyon ou a";
   if (prompt.length > MAX_PROMPT_LENGTH) return "Kesyon an twò long. Limit la se 4000 karaktè.";
 
   const env = deps.env || process.env;
-  const apiKey = env.OPENAI_API_KEY;
-  const endpoint = getEndpoint(env.OPENAI_API_URL);
-  const model = String(env.OPENAI_MODEL || "gpt-4o-mini").trim();
+  const apiKey = env.OPENAI_API_KEY || env.AI_API_KEY;
+  const endpoint = getEndpoint(env.OPENAI_API_URL || env.AI_API_URL);
+  const model = String(env.OPENAI_MODEL || env.AI_MODEL || "gpt-4o-mini").trim();
   if (!apiKey || !endpoint || !model) {
     return "Kòmand .ai poko aktive. Administratè a dwe konfigire OPENAI_API_KEY ak OPENAI_MODEL nan Railway.";
   }

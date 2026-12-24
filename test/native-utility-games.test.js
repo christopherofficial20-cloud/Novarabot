@@ -14,7 +14,7 @@ test("registers the new utility and game commands",()=>{
 test("AI command reports missing provider configuration safely",async()=>{
  const old={enabled:process.env.FEATURE_AI,url:process.env.AI_API_URL,key:process.env.AI_API_KEY,model:process.env.AI_MODEL};
  process.env.FEATURE_AI="true"; delete process.env.AI_API_URL; delete process.env.AI_API_KEY; delete process.env.AI_MODEL;
- await assert.rejects(()=>executeCommand("ai",{platform:"whatsapp",text:"hello"}),/AI poko konfigire/);
+ assert.match(await executeCommand("ai",{platform:"whatsapp",text:"hello"}),/poko aktive/);
  if(old.enabled===undefined) delete process.env.FEATURE_AI; else process.env.FEATURE_AI=old.enabled;
  if(old.url===undefined) delete process.env.AI_API_URL; else process.env.AI_API_URL=old.url;
  if(old.key===undefined) delete process.env.AI_API_KEY; else process.env.AI_API_KEY=old.key;
