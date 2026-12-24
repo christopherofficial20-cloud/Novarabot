@@ -36,6 +36,9 @@ function isPermanentStartupError(error) {
   const message = String(error?.message || error || "");
   return /WHATSAPP_AUTH_ENCRYPTION_KEY is required|must be a base64-encoded 32-byte key|Unsupported WhatsApp auth key version|checksum mismatch|migration marker does not match|auth verification missing file|Invalid legacy WhatsApp auth file path|unable to authenticate data|Unsupported state/i.test(message);
 }
+function selectActiveSessionRows(rows) {
+  return (Array.isArray(rows) ? rows : []).filter(row => row && row.isActive === true);
+}
 function selectPrimarySession(rows, configuredId = process.env.WHATSAPP_PRIMARY_SESSION_ID) {
   const available = Array.isArray(rows) ? rows : [];
   if (!available.length) return null;
@@ -483,7 +486,7 @@ async function deleteSession(id,ownerId) {
 async function restoreSessions() {
   await ensureRoot();
   const rows = [...registry.values()];
-  const activeRows = rows.filter(row => row.isActive);
+  const activeRows = selectActiveSessionRows(rows);
   for (const row of activeRows) {
     if (sessions.has(row.id)) continue;
     const entry={...row,status:"starting",updatedAt:new Date().toISOString(),qr:null,pairingCode:null,lastError:null,lastPairingAttemptAt:0,retry:0};
@@ -502,4 +505,4 @@ async function stopAllSessions() {
   }
   sessions.clear();
 }
-module.exports={createSession,listSessions,listAllSessionSummaries,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions,getReconnectDelay,isPermanentStartupError,selectPrimarySession};
+module.exports={createSession,listSessions,listAllSessionSummaries,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions,getReconnectDelay,isPermanentStartupError,selectPrimarySession,selectActiveSessionRows};
