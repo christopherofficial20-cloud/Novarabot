@@ -36,7 +36,8 @@ async function loadWhatsAppRegistry() {
   return result.rows.map(row => ({
     id: row.id,
     ownerId: row.ownerId,
-    createdAt: new Date(row.createdAt).toISOString()
+    createdAt: new Date(row.createdAt).toISOString(),
+    isActive: Boolean(row.isActive)
   }));
 }
 
@@ -46,15 +47,16 @@ async function syncWhatsAppRegistry(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return true;
   const values = [];
   const placeholders = rows.map((row, index) => {
-    const offset = index * 3;
-    values.push(String(row.id), String(row.ownerId), new Date(row.createdAt || Date.now()));
-    return `($${offset + 1}, $${offset + 2}, $${offset + 3})`;
+    const offset = index * 4;
+    values.push(String(row.id), String(row.ownerId), new Date(row.createdAt || Date.now()), Boolean(row.isActive));
+    return `(${offset + 1}, ${offset + 2}, ${offset + 3}, ${offset + 4})`;
   });
   await client.query(
-    `INSERT INTO public.whatsapp_session_registry (id, owner_id, created_at)
+    `INSERT INTO public.whatsapp_session_registry (id, owner_id, created_at, is_active)
      VALUES ${placeholders.join(", ")}
      ON CONFLICT (id) DO UPDATE SET
        owner_id = EXCLUDED.owner_id,
+       is_active = EXCLUDED.is_active,
        updated_at = now()`,
     values
   );
