@@ -59,7 +59,9 @@
       "sourceSha": "ce3c966dd3acd3aa0707e12d66ee1f1de62d0d17",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native owner-only WhatsApp incoming-call rejection; enabled per session, disabled by default, uses Baileys rejectCall, and has isolated-session and safety tests."
     },
     {
       "name": "antidelete",
@@ -67,7 +69,9 @@
       "sourceSha": "3837e2113ad6ff1ff99ce9264dca764488b1d260",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native owner-only WhatsApp metadata-only alert for message revocations; enabled per session, disabled by default, never stores or republishes deleted message content, and has isolated-session tests."
     },
     {
       "name": "antilink",

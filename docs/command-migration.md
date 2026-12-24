@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 70/106 commands have NOVARA-native implementations tracked in the migration inventory.
-- 36/106 remain to be adapted and reviewed.
+- 72/106 commands have NOVARA-native implementations tracked in the migration inventory.
+- 34/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -39,6 +39,10 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Native media and news batch
 - `.news [keyword]`: reads up to five international headlines from BBC World RSS. Output is text-only, links are restricted to BBC HTTPS hosts, and no API key is required.
+
+## Native call and deletion alerts
+- `.anticall on|off|status`: owner-only incoming WhatsApp call rejection, configured independently per WhatsApp session and disabled by default. Uses Baileys `rejectCall`; if the socket does not support it, calls are not rejected.
+- `.antidelete on|off|status`: owner-only alert when WhatsApp reports a message revocation. Configured independently per session and disabled by default. Sends metadata to the owner only; it does not retrieve, store, or republish deleted message content.
 
 ## Native utility batch
 - `.autoread on|off|get`: owner-only global WhatsApp read-receipt control. Disabled by default; marks incoming messages as read when enabled.
