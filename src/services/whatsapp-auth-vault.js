@@ -47,9 +47,9 @@ function resolveLegacyFile(directory, fileName) {
   return target;
 }
 
-function encryptRecord(sessionId, fileName, rawText, isDeleted = false) {
+function encryptRecord(sessionId, fileName, rawText, isDeleted = false, key = getEncryptionKey()) {
   const aad = `${String(sessionId)}\\0${fileName}\\0${KEY_VERSION}`;
-  const encrypted = encryptText(rawText, getEncryptionKey(), aad);
+  const encrypted = encryptText(rawText, key, aad);
   return {
     sessionId: String(sessionId),
     fileName,
@@ -83,7 +83,7 @@ async function createNeonAuthState({ sessionId, legacyDirectory, baileys }) {
   }
 
   async function storeRaw(fileName, rawText, isDeleted = false) {
-    await database.saveWhatsAppAuthFiles(sessionId, [encryptRecord(sessionId, fileName, rawText, isDeleted)]);
+    await database.saveWhatsAppAuthFiles(sessionId, [encryptRecord(sessionId, fileName, rawText, isDeleted, key)]);
   }
 
   async function readRaw(fileName, rows) {
@@ -152,8 +152,8 @@ async function createNeonAuthState({ sessionId, legacyDirectory, baileys }) {
         for (const id of Object.keys(values)) {
           const value = values[id];
           writes.push(value == null
-            ? encryptRecord(sessionId, authFileName(type, id), "", true)
-            : encryptRecord(sessionId, authFileName(type, id), JSON.stringify(value, baileys.BufferJSON.replacer)));
+            ? encryptRecord(sessionId, authFileName(type, id), "", true, key)
+            : encryptRecord(sessionId, authFileName(type, id), JSON.stringify(value, baileys.BufferJSON.replacer), false, key));
         }
       }
       if (writes.length) await database.saveWhatsAppAuthFiles(sessionId, writes);
@@ -174,7 +174,7 @@ async function createNeonAuthState({ sessionId, legacyDirectory, baileys }) {
  * WhatsApp socket is stopped, so the copied file set is consistent.
  */
 async function migrateLegacyAuthDirectory({ sessionId, legacyDirectory }) {
-  getEncryptionKey();
+  const key = getEncryptionKey();
   const previous = await database.loadWhatsAppAuthMigrationState(sessionId);
   if (previous) {
     const count = await database.countWhatsAppAuthFiles(sessionId);
@@ -203,7 +203,7 @@ async function migrateLegacyAuthDirectory({ sessionId, legacyDirectory }) {
     manifest.update(raw);
     totalBytes += raw.length;
     fileCount += 1;
-    batch.push(encryptRecord(sessionId, fileName, raw.toString("utf8")));
+    batch.push(encryptRecord(sessionId, fileName, raw.toString("utf8"), false, key));
     if (batch.length >= 100) {
       await database.saveWhatsAppAuthFiles(sessionId, batch);
       batch = [];
@@ -215,10 +215,31 @@ async function migrateLegacyAuthDirectory({ sessionId, legacyDirectory }) {
   if (storedCount < fileCount) {
     throw new Error(`Neon auth copy incomplete: expected at least ${fileCount} files, found ${storedCount}.`);
   }
+
+  const expectedManifest = manifest.digest("hex");
+  const verification = crypto.createHash("sha256");
+  for (let offset = 0; offset < names.length; offset += 100) {
+    const chunk = names.slice(offset, offset + 100);
+    const rows = await database.loadWhatsAppAuthFiles(sessionId, chunk);
+    const byName = new Map(rows.map(row => [row.fileName, row]));
+    for (const fileName of chunk) {
+      const row = byName.get(fileName);
+      if (!row || row.isDeleted) throw new Error(`Neon auth verification missing file: ${fileName}`);
+      const raw = Buffer.from(decryptText(row, key, `${String(sessionId)}\\0${fileName}\\0${KEY_VERSION}`), "utf8");
+      verification.update(fileName);
+      verification.update("\\0");
+      verification.update(raw);
+    }
+  }
+  const verifiedManifest = verification.digest("hex");
+  if (verifiedManifest !== expectedManifest) {
+    throw new Error("Neon auth verification checksum mismatch; original session files were preserved.");
+  }
+
   const state = {
     fileCount,
     totalBytes,
-    manifestSha256: manifest.digest("hex")
+    manifestSha256: expectedManifest
   };
   await database.saveWhatsAppAuthMigrationState(sessionId, state);
   return { ...state, alreadyMigrated: false };
