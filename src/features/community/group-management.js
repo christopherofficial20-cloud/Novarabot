@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-const normalizeJid = value => String(value || "").split("@")[0].split(":")[0];
+const normalizeJid = value => String(value || "").trim().replace(/:\\d+(?=@)/, "").toLowerCase();
 
 function validateGroupText(value, maxLength) {
   const text = String(value || "").trim();
@@ -20,6 +20,16 @@ function isBotGroupAdmin(sock, participants) {
     ["admin","superadmin"].includes(participant.admin)
     && [participant.id, participant.jid, participant.phoneNumber]
       .some(value => ownIds.includes(normalizeJid(value)))
+  );
+}
+
+function isSenderGroupAdmin(ctx, participants) {
+  const senderIds = [ctx.senderId, ctx.message?.key?.participantAlt]
+    .map(normalizeJid).filter(Boolean);
+  return (participants || []).some(participant =>
+    ["admin", "superadmin"].includes(participant.admin)
+    && [participant.id, participant.jid, participant.phoneNumber]
+      .map(normalizeJid).some(id => id && senderIds.includes(id))
   );
 }
 
