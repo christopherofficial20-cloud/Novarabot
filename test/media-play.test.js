@@ -66,5 +66,5 @@ test("play sends a preview as audio and never exposes a full-track download", as
   assert.equal(sent[1].mimetype, "audio/mpeg");
   assert.equal(sent[1].audio.url, "https://cdnt-preview.dzcdn.net/a.mp3");
   assert.match(sent[1].caption, /preview ofisyèl 30 segonn/i);
-  assert.match(sent[1].caption, /deezer.com\\/track\\/123/);
+  assert.ok(sent[1].caption.includes("https://www.deezer.com/track/123"));
 });
