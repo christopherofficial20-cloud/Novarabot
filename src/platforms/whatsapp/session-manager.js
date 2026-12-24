@@ -265,9 +265,16 @@ function publicState(entry) {
     pairingCode:entry.pairingCode || null, lastError:entry.lastError || null,
     createdAt:entry.createdAt, updatedAt:entry.updatedAt };
 }
+function filterOwnedSessionRows(rows, ownerId) {
+  const owner = String(ownerId);
+  return (Array.isArray(rows) ? rows : []).filter(row => row && row.ownerId === owner);
+}
+function ownsSessionRow(rows, id, ownerId) {
+  const safeSessionId = safeId(id);
+  return filterOwnedSessionRows(rows, ownerId).some(row => row.id === safeSessionId);
+}
 function owns(id, ownerId) {
-  const row = registry.get(safeId(id));
-  return Boolean(row && row.ownerId === String(ownerId));
+  return ownsSessionRow([...registry.values()], id, ownerId);
 }
 async function createSession(ownerId) {
   if (!ownerId || String(ownerId).length > 128) throw new Error("A valid owner ID is required.");
@@ -427,7 +434,7 @@ function setError(entry,error) {
 }
 async function listSessions(ownerId) {
   await ensureRoot();
-  const rows=[...registry.values()].filter(row=>row.ownerId===String(ownerId));
+  const rows=filterOwnedSessionRows([...registry.values()], ownerId);
   return rows.map(row=>publicState(sessions.get(row.id) || { ...row,status:"offline",updatedAt:row.createdAt }));
 }
 async function listAllSessionSummaries() {
@@ -505,4 +512,4 @@ async function stopAllSessions() {
   }
   sessions.clear();
 }
-module.exports={createSession,listSessions,listAllSessionSummaries,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions,getReconnectDelay,isPermanentStartupError,selectPrimarySession,selectActiveSessionRows};
+module.exports={createSession,listSessions,listAllSessionSummaries,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions,getReconnectDelay,isPermanentStartupError,selectPrimarySession,selectActiveSessionRows,filterOwnedSessionRows,ownsSessionRow};

@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { getReconnectDelay, isPermanentStartupError, selectPrimarySession, selectActiveSessionRows } = require("./session-manager");
+const { getReconnectDelay, isPermanentStartupError, selectPrimarySession, selectActiveSessionRows, filterOwnedSessionRows, ownsSessionRow } = require("./session-manager");
 
 test("WhatsApp startup retries use bounded exponential backoff", () => {
   const previous = process.env.WHATSAPP_RECONNECT_MAX_MS;
@@ -70,4 +70,28 @@ test("multi-user restore starts only sessions explicitly marked active", () => {
   assert.deepEqual(selectActiveSessionRows(rows).map(row => row.id), [
     "user-one-session", "user-two-session"
   ]);
+});
+
+test("session listing exposes only rows owned by the authenticated user", () => {
+  const rows = [
+    { id: "session-user-one", ownerId: "user_one", isActive: true },
+    { id: "session-user-two", ownerId: "user_two", isActive: true },
+    { id: "session-admin", ownerId: "admin", isActive: false }
+  ];
+  assert.deepEqual(
+    filterOwnedSessionRows(rows, "user_one").map(row => row.id),
+    ["session-user-one"]
+  );
+  assert.deepEqual(filterOwnedSessionRows(rows, "unknown_user"), []);
+});
+
+test("session detail and pairing authorization reject another user's session", () => {
+  const rows = [
+    { id: "session-user-one", ownerId: "user_one" },
+    { id: "session-user-two", ownerId: "user_two" }
+  ];
+  assert.equal(ownsSessionRow(rows, "session-user-one", "user_one"), true);
+  assert.equal(ownsSessionRow(rows, "session-user-one", "user_two"), false);
+  assert.equal(ownsSessionRow(rows, "session-user-two", "user_one"), false);
+  assert.throws(() => ownsSessionRow(rows, "bad/id", "user_one"), /Invalid WhatsApp session ID/);
 });
