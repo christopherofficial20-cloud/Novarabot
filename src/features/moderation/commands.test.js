@@ -585,3 +585,51 @@ test("Discord warnings are isolated by server and require a target", async () =>
   assert.match(otherServer, /0 avètisman/);
   assert.match(noTarget, /Tag yon manm/);
 });
+
+
+test("Discord promote and demote clearly reject WhatsApp-only role actions", async () => {
+  let changed = false;
+  const member = {
+    user: { tag: "member#5678" },
+    roles: { add: async () => { changed = true; }, remove: async () => { changed = true; } },
+    kick: async () => { changed = true; }
+  };
+  const ctx = context({
+    platform: "discord",
+    mentionedJids: ["discord-member"],
+    guild: {
+      members: {
+        me: { permissions: { has: permission => permission === "ManageRoles" } },
+        fetch: async () => member
+      }
+    }
+  });
+
+  const promoted = await executeCommand("promote", ctx);
+  const demoted = await executeCommand("demote", ctx);
+  assert.match(promoted, /pa aplikab dirèkteman nan Discord/i);
+  assert.match(demoted, /pa aplikab dirèkteman nan Discord/i);
+  assert.equal(changed, false);
+});
+
+test("Discord promote and demote refuse to proceed without ManageRoles permission", async () => {
+  let fetched = false;
+  const ctx = context({
+    platform: "discord",
+    mentionedJids: ["discord-member"],
+    guild: {
+      members: {
+        me: { permissions: { has: () => false } },
+        fetch: async () => { fetched = true; return null; }
+      }
+    }
+  });
+
+  for (const command of ["promote", "demote"]) {
+    await assert.rejects(
+      executeCommand(command, ctx),
+      /pèmisyon Discord ki nesesè/
+    );
+  }
+  assert.equal(fetched, false);
+});
