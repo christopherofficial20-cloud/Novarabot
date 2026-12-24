@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { quotedStickerSource, convertSticker, clearOwnReply, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, registerSafeAdminMediaCommands, registerSafeStreamingCommands, registerSafeNextMediaCommands } = require("./safe-commands");
+const { quotedStickerSource, convertSticker, clearOwnReply, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, registerSafeAdminMediaCommands, registerSafeStreamingCommands, registerSafeNextMediaCommands, safeUpdateStatus, sendSafeVideo } = require("./safe-commands");
 
 function context(message = { message:{ extendedTextMessage:{ contextInfo:{
   stanzaId:"quoted-1", participant:"user@s.whatsapp.net",
@@ -92,14 +92,17 @@ test("simage rejects oversized converted output", async () => {
 test("clearsession, cleartmp, imagine and misc are registered safely", async () => {
   const registered = [];
   registerSafeAdminMediaCommands(command => registered.push(command));
-  assert.deepEqual(registered.map(command => command.name), ["clearsession", "cleartmp", "imagine", "misc"]);
-  const [clearSession, clearTmp, imagine, misc] = registered;
+  assert.deepEqual(registered.map(command => command.name), ["clearsession", "cleartmp", "imagine", "misc", "update"]);
+  const [clearSession, clearTmp, imagine, misc, update] = registered;
   assert.equal(clearSession.permission, "owner");
   assert.equal(clearTmp.permission, "owner");
   assert.match(await clearSession.execute(context()), /pa gen dwa efase/);
   assert.match(await clearTmp.execute(context()), /Pa gen fichye oswa done ki efase/);
   assert.match(await imagine.execute(context()), /founisè imaj verifye/);
   assert.match(await misc.execute(context()), /Èd NOVARA/);
+  assert.equal(update.permission, "owner");
+  assert.match(await update.execute(context()), /Mizajou otomatik dezaktive/);
+  assert.match(await update.execute(context()), /pa fè git reset\/clean/);
 });
 
 test("pair, sora and spotify are registered with safe provider behavior", async () => {
@@ -140,4 +143,26 @@ test("ss, stickertelegram, sudo and tts are registered with fail-closed behavior
   assert.match(await twitter.execute({ args:["https://x.com/example/status/123"] }), /founisè telechajman X verifye/);
   assert.match(await twitter.execute({ args:["http://x.com/example"] }), /lyen piblik/);
   assert.match(await twitter.execute({ args:["https://evil.example/"] }), /lyen piblik/);
+});
+
+
+test("video routes only supported public platforms and rejects unsupported or unsafe URLs", async () => {
+  const ctx = context();
+  ctx.args = [];
+  assert.match(await sendSafeVideo(ctx), /TikTok, Instagram ak Facebook/);
+  ctx.args = ["http://tiktok.com/@x/video/1"];
+  assert.match(await sendSafeVideo(ctx), /HTTPS/);
+  ctx.args = ["https://youtube.com/watch?v=abc"];
+  assert.match(await sendSafeVideo(ctx), /YouTube\/X ak lòt sit yo pa aktive/);
+  ctx.args = ["https://evil.example/video"];
+  assert.match(await sendSafeVideo(ctx), /YouTube\/X ak lòt sit yo pa aktive/);
+});
+
+test("video command is registered once in the safe media command group", () => {
+  const registered = [];
+  registerSafeNextMediaCommands(command => registered.push(command));
+  const video = registered.find(command => command.name === "video");
+  assert.ok(video);
+  assert.equal(registered.filter(command => command.name === "video").length, 1);
+  assert.match(video.description, /TikTok, Instagram oswa Facebook/);
 });
