@@ -442,3 +442,45 @@ test("tagall refuses to send mentions when bot is not a group admin", async () =
   });
   await assert.rejects(executeCommand("tagall", ctx), /NOVARA dwe admin gwoup la/);
 });
+
+
+test("tagall formats Discord mentions and excludes bot accounts", async () => {
+  const members = new Map([
+    ["bot", { id: "bot", user: { id: "bot", bot: true } }],
+    ["user-one", { id: "user-one", user: { id: "user-one", bot: false } }],
+    ["user-two", { id: "user-two", user: { id: "user-two", bot: false } }]
+  ]);
+  const ctx = context({
+    platform: "discord",
+    guild: { members: { fetch: async () => members } },
+    text: "Anons"
+  });
+  const result = await executeCommand("tagall", ctx);
+  assert.match(result, /Anons/);
+  assert.match(result, /<@user-one>/);
+  assert.match(result, /<@user-two>/);
+  assert.doesNotMatch(result, /<@bot>/);
+});
+
+test("mention alias caps Discord tagall output at 50 non-bot members", async () => {
+  const members = new Map(Array.from({ length: 75 }, (_, index) => {
+    const id = `member-${index + 1}`;
+    return [id, { id, user: { id, bot: false } }];
+  }));
+  members.set("bot", { id: "bot", user: { id: "bot", bot: true } });
+  const ctx = context({
+    platform: "discord",
+    guild: { members: { fetch: async () => members } }
+  });
+  const result = await executeCommand("mention", ctx);
+  assert.equal((result.match(/<@member-/g) || []).length, 50);
+  assert.doesNotMatch(result, /<@bot>/);
+});
+
+test("Discord tagall requires a server context", async () => {
+  const result = await executeCommand("tagall", context({
+    platform: "discord",
+    guild: null
+  }));
+  assert.match(result, /bezwen yon sèvè/);
+});
