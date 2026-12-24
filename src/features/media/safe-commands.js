@@ -4,6 +4,7 @@ const { downloadMediaMessage } = require("@whiskeysockets/baileys");
 const sharp = require("sharp");
 const { sendSocialDownload } = require("./social-download");
 const { sendTikTok } = require("./tiktok");
+const { sendNews } = require("./news");
 
 const MAX_STICKER_BYTES = 8 * 1024 * 1024;
 const MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
@@ -130,7 +131,14 @@ async function safeUpdateStatus(ctx = {}) {
     tutorial: "📚 TUTORIAL — Bay yon sijè apre kòmand lan, pa egzanp: .update tutorial create a website oswa .update tutorial GitHub Actions. M ap montre etap yo san m pa egzekite yo."
   };
   if (!topic || ["help", "menu", "status"].includes(topic)) return help;
-  const key = topic.split(/\s+/)[0];
+  const parts = topic.split(/\s+/);
+  const key = parts[0];
+  if (["news", "radio", "haiti", "ayiti"].includes(key)) {
+    return sendNews({ args:parts.slice(1) });
+  }
+  if (["technology", "ai", "cybersecurity", "business", "finance"].includes(key) && parts.length > 1) {
+    return sendNews({ args:parts.slice(1) });
+  }
   return guides[key] || "ℹ️ Mwen pa rekonèt sijè sa a. Sèvi ak .update pou wè kategori yo, oswa .update tutorial [sijè] pou mande yon gid. Kòmand lan pa modifye NOVARA.";
 }
 
