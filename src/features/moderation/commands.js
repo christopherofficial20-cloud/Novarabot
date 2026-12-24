@@ -138,7 +138,7 @@ Itilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
     if (action === "add" || action === "remove") {
       if (!value) return "Bay mo a. Egzanp: .antibadword add mo-a";
       updateBadwordConfig(ctx.chatId, cfg => {
-        const word = value.toLocaleLowerCase().replace(/\\s+/g, " ").slice(0, 64);
+        const word = value.toLocaleLowerCase().replace(/\s+/g, " ").slice(0, 64);
         const words = new Set(cfg.words);
         if (action === "add") words.add(word); else words.delete(word);
         return { ...cfg, words: [...words].slice(0, 100) };
