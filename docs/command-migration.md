@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 72/106 commands have NOVARA-native implementations tracked in the migration inventory.
-- 34/106 remain to be adapted and reviewed.
+- 80/106 legacy commands now have NOVARA-native implementations tracked in the migration inventory (including the moderation commands listed below).
+- 26/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -51,6 +51,13 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.ping` / `.alive`: reports NOVARA response timing when the incoming message timestamp is available, plus process uptime and app version; no external API or secret is required.
 - `.emojimix 😎+🥰`: finds a transparent WebP emoji sticker through Tenor API v2. Requires `TENOR_API_KEY` in Railway/Render; no FFmpeg or embedded legacy key.
 - `.savestatus` / `.save-status`: owner-only, manual WhatsApp status saving. Reply directly to an incoming status and send `.savestatus`; supported content is text, image, video, and audio. It forwards only to the owner's private chat, keeps a short in-memory cache for status media, and has no automatic-save mode.
+
+## Additional native moderation commands
+- `.ban` / `.unban`: group admins can block or restore a member's ability to use NOVARA commands in that WhatsApp group. This does not remove the member from the group; state is stored in the persistent data directory.
+- `.mute` / `.unmute`: switch a WhatsApp group between admin-only and all-members-can-send modes. Requires the requesting sender and NOVARA to be group admins.
+- `.resetlink`: revoke the current WhatsApp group invite link and return the replacement. Requires the requesting sender and NOVARA to be group admins.
+- `.warn` / `.warnings`: record and inspect a member's warning count in the current group/server. Admin-only; records are stored in the persistent data directory.
+- `.groupstatus`: show WhatsApp group subject, member count and description. Requires NOVARA to be a group admin.
 
 ## Startup registration
 All native command modules are registered from one entry point, `src/core/register-commands.js`. Duplicate `owner` and `joke` definitions were removed so startup does not fail on duplicate command names.
