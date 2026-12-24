@@ -9,7 +9,7 @@ const { registerSocialDownloadCommands } = require("./social-download");
 const { sendSticker } = require("./sticker");
 const { registerBlurCommand } = require("./blur");
 const { registerTextImageCommands } = require("./text-image");
-const { registerSafeUtilityMediaCommands, registerUnavailableMediaCommands } = require("./safe-commands");
+const { registerSafeUtilityMediaCommands, registerUnavailableMediaCommands, registerSafeAdminMediaCommands } = require("./safe-commands");
 
 async function sendGif(ctx, query) {
   if (!query) return "Itilizasyon: .gif mo_ou_ap_chèche";
@@ -56,6 +56,7 @@ function registerMediaCommands() {
   registerTextImageCommands(registerCommand);
   registerSafeUtilityMediaCommands(registerCommand);
   registerUnavailableMediaCommands(registerCommand);
+  registerSafeAdminMediaCommands(registerCommand);
   registerNewsCommand(registerCommand);
   registerPiesCommand(registerCommand);
   registerPlayCommand(registerCommand);
