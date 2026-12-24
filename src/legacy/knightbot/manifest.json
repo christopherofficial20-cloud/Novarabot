@@ -325,7 +325,9 @@
       "sourceSha": "9d207983a3909a0076d2e793c48cd63b36e1819f",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp group management: .setgname, .setgdesc, and .setgpp; requires the sender and NOVARA to be group admins; image updates are size-limited, normalized to JPEG, and temporary files are removed."
     },
     {
       "name": "groupstatus",
