@@ -17,6 +17,7 @@ function context(message = { message:{ extendedTextMessage:{ contextInfo:{
 function fakeSharp(buffer, options) {
   const api={
     metadata:async()=>({width:512,height:256}),
+    rotate(){return api;},
     extract(opts){api.crop=opts;return api;},
     png(){return api;},
     toBuffer:async()=>Buffer.from("png-output")
@@ -25,7 +26,7 @@ function fakeSharp(buffer, options) {
 }
 
 test("quotedStickerSource requires an explicitly replied sticker",()=>{
-  assert.equal(quotedStickerSource(context().message).key.id,"quoted-1");
+  assert.equal(quotedStickerSource(context()).key.id,"quoted-1");
   assert.equal(quotedStickerSource({message:{message:{conversation:"hello"}}}),null);
 });
 
