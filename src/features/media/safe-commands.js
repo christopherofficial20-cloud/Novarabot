@@ -123,6 +123,35 @@ function registerSafeStreamingCommands(registerCommand) {
   registerCommand({ name:"spotify", description:"Spotify rete dezaktive jiskaske yon entegrasyon verifye konfigire.", platforms:["whatsapp"], execute:unavailableSpotify });
 }
 
+async function unavailableScreenshot(ctx) {
+  const input = String(ctx.args?.[0] || "").trim();
+  if (!input) return "Itilizasyon: .ss https://egzanp.com — fonksyon screenshot la poko aktive paske yon sèvis verifye ki pwoteje kont SSRF poko konfigire.";
+  return "📷 .ss poko disponib: NOVARA poko gen yon sèvis screenshot verifye ki bloke aksè nan rezo prive, localhost ak metadata cloud. Pa gen URL ekstèn ki te rele.";
+}
+
+async function unavailableTelegramStickers() {
+  return "📦 .stickertelegram poko disponib: pa gen bot Telegram verifye oswa token sekirize konfigire. Ansyen token ki te nan kòd legacy a pa itilize. Pa gen sticker ki telechaje.";
+}
+
+async function safeSudoStatus(ctx) {
+  if (!ctx.isOwner) return "⛔ Se sèlman owner NOVARA ki ka itilize .sudo.";
+  return "🔐 .sudo rete nan mòd sekirite: pa gen lis sudo verifye ni depo pèmisyon aktif nan sistèm aktyèl la. Ajoute/retire privilèj dezaktive pou evite bay aksè san otorizasyon.";
+}
+
+async function unavailableTts(ctx) {
+  const input = String(ctx.args?.join(" ") || "").trim();
+  if (!input) return "Itilizasyon: .tts tèks_ou_vle_li";
+  if (input.length > 500) return "Tèks .tts la twò long. Limit sekirite a se 500 karaktè.";
+  return "🔊 .tts poko disponib: pa gen founisè TTS verifye ki konfigire. Pa gen fichye tanporè ki kreye.";
+}
+
+function registerSafeNextMediaCommands(registerCommand) {
+  registerCommand({ name:"ss", aliases:["ssweb","screenshot"], description:"Screenshot rete dezaktive jiskaske yon sèvis verifye kont SSRF konfigire.", platforms:["whatsapp"], execute:unavailableScreenshot });
+  registerCommand({ name:"stickertelegram", aliases:["tg"], description:"Enpòtasyon sticker Telegram rete dezaktive jiskaske entegrasyon verifye konfigire.", platforms:["whatsapp"], execute:unavailableTelegramStickers });
+  registerCommand({ name:"sudo", description:"Montre estati sekirite privilèj sudo; pa bay privilèj.", platforms:["whatsapp"], permission:"owner", execute:safeSudoStatus });
+  registerCommand({ name:"tts", description:"Tèks-an-vwa rete dezaktive jiskaske yon founisè verifye konfigire.", platforms:["whatsapp"], execute:unavailableTts });
+}
+
 function registerSafeUtilityMediaCommands(registerCommand) {
   registerCommand({
     name: "clear",
@@ -144,4 +173,4 @@ function registerSafeUtilityMediaCommands(registerCommand) {
   });
 }
 
-module.exports = { quotedStickerSource, convertSticker, clearOwnReply, unavailableImageProvider, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, refuseSessionClear, unavailableTempCleanup, unavailableImagine, miscHelp, registerSafeAdminMediaCommands, pairViaDashboard, unavailableSora, unavailableSpotify, registerSafeStreamingCommands };
+module.exports = { quotedStickerSource, convertSticker, clearOwnReply, unavailableImageProvider, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, refuseSessionClear, unavailableTempCleanup, unavailableImagine, miscHelp, registerSafeAdminMediaCommands, pairViaDashboard, unavailableSora, unavailableSpotify, registerSafeStreamingCommands, unavailableScreenshot, unavailableTelegramStickers, safeSudoStatus, unavailableTts, registerSafeNextMediaCommands };
