@@ -11,8 +11,9 @@ function sessionConfigPath(sessionId) {
   return path.join(DATA_ROOT, "autostatus", id + ".json");
 }
 function getAutoStatusConfig(sessionId) {
+  const file = sessionConfigPath(sessionId);
   try {
-    const value = JSON.parse(fs.readFileSync(sessionConfigPath(sessionId), "utf8"));
+    const value = JSON.parse(fs.readFileSync(file, "utf8"));
     return { enabled: value.enabled === true };
   } catch (error) {
     if (error.code !== "ENOENT") console.error("[NOVARA] autostatus config:", error.message);
