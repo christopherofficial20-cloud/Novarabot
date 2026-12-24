@@ -12,6 +12,7 @@ const { handleAutoread } = require("../../features/utility/autoread");
 const { handleAutotyping } = require("../../features/utility/autotyping");
 const { incrementMessageCount } = require("../../features/community/topmembers");
 const { handleAutoLike } = require("../../features/utility/autolike");
+const { handleAutoStatus } = require("../../features/utility/autostatus");
 const { rememberStatusMessage } = require("../../features/utility/savestatus");
 const { handleViewOnceAlert } = require("../../features/utility/viewonce-alert");
 const { handleDeletedMessage } = require("../../features/moderation/antidelete");
@@ -397,6 +398,7 @@ async function startSocketInternal(id) {
         if (await handleDeletedMessage(sock, message, id)) continue;
         if (await handleViewOnceAlert(sock, message)) continue;
         rememberStatusMessage(message);
+        await handleAutoStatus(sock, message, id);
         incrementMessageCount(message);
         await handleAutoLike(sock, message);
         await handleAutotyping(sock, message);
