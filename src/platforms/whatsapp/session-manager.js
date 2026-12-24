@@ -342,6 +342,7 @@ async function startSocketInternal(id) {
   } else {
     authState = await baileys.useMultiFileAuthState(legacyDirectory);
   }
+  if (!entry || entry.stopping || sessions.get(id) !== entry) return;
   const { state, saveCreds } = authState;
   const sock = baileys.default({
     auth:state, logger:pino({ level:process.env.LOG_LEVEL || "info" }),
@@ -473,6 +474,28 @@ async function requestPairingCode(id,ownerId,phoneNumber) {
     throw new Error(entry.lastError);
   }
 }
+async function disconnectSession(id,ownerId) {
+  await ensureRoot();
+  if (!owns(id,ownerId)) return false;
+  const row=registry.get(id);
+  if (!row) return false;
+  const entry=sessions.get(id);
+  if (entry) {
+    entry.stopping=true;
+    clearTimeout(entry.reconnectTimer);
+    entry.reconnectTimer=null;
+    try { entry.socket?.end?.(new Error("WhatsApp disconnected by owner; authentication data preserved.")); } catch {}
+    entry.socket=null;
+    entry.status="disconnected";
+    entry.qr=null;
+    entry.pairingCode=null;
+    entry.updatedAt=new Date().toISOString();
+    sessions.delete(id);
+  }
+  registry.set(id,{...row,isActive:false,status:"disconnected",updatedAt:new Date().toISOString()});
+  await saveRegistry();
+  return true;
+}
 async function deleteSession(id,ownerId) {
   await ensureRoot(); if (!owns(id,ownerId)) return false;
   const entry=sessions.get(id);
@@ -512,4 +535,4 @@ async function stopAllSessions() {
   }
   sessions.clear();
 }
-module.exports={createSession,listSessions,listAllSessionSummaries,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions,getReconnectDelay,isPermanentStartupError,selectPrimarySession,selectActiveSessionRows,filterOwnedSessionRows,ownsSessionRow};
+module.exports={createSession,listSessions,listAllSessionSummaries,getSession,requestPairingCode,disconnectSession,deleteSession,restoreSessions,stopAllSessions,getReconnectDelay,isPermanentStartupError,selectPrimarySession,selectActiveSessionRows,filterOwnedSessionRows,ownsSessionRow};
