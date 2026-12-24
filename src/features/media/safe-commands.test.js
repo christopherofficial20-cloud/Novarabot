@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { quotedStickerSource, convertSticker, clearOwnReply, registerUnavailableMediaCommands } = require("./safe-commands");
+const { quotedStickerSource, convertSticker, clearOwnReply, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands } = require("./safe-commands");
 
 function context(message = { message:{ extendedTextMessage:{ contextInfo:{
   stanzaId:"quoted-1", participant:"user@s.whatsapp.net",
@@ -71,4 +71,20 @@ test("remini and removebg fail closed without calling legacy providers",async()=
     assert.match(result,/poko disponib/);
     assert.match(result,/founisè imaj verifye/);
   }
+});
+
+test("simage is registered as a WhatsApp sticker-to-PNG command", () => {
+  const registered = [];
+  registerSafeUtilityMediaCommands(command => registered.push(command));
+  const simage = registered.find(command => command.name === "simage");
+  assert.ok(simage);
+  assert.match(simage.description, /PNG/);
+});
+
+test("simage rejects oversized converted output", async () => {
+  const ctx = context();
+  const tooLarge = () => ({ rotate(){return this;}, png(){return this;}, toBuffer:async()=>Buffer.alloc(8*1024*1024+1) });
+  const result = await convertSticker(ctx, { download:async()=>Buffer.from("webp"), sharpFactory:tooLarge });
+  assert.match(result, /depase limit 8 MB/);
+  assert.equal(ctx.sent.length, 0);
 });
