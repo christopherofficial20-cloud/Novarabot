@@ -107,7 +107,7 @@ test("admin five-digit access flow verifies before approval and isolates user to
   assert.equal(requests.get(id).status, "expired");
   const reissued = await call("/api/admin/access-requests/" + id + "/issue-code", { token: adminToken, method: "POST", body: {} });
   assert.equal(reissued.status, 200);
-  assert.match(reissued.data.code, /^\\d{5}$/);
+  assert.match(reissued.data.code, /^\d{5}$/);
 
   const verified = await call("/api/access-requests/" + id + "/verify", { method: "POST", body: { code: reissued.data.code } });
   assert.equal(verified.status, 200);
