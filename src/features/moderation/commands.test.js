@@ -291,3 +291,50 @@ test("antilink will not enable protection unless the bot is a group admin", asyn
   }));
   assert.match(result, /Mete NOVARA kòm admin gwoup la anvan/);
 });
+
+
+test("antibadword manages words, normalizes phrases, and isolates groups", async () => {
+  const { getBadwordConfig } = require("./antibadword");
+  const firstGroup = "antibadword-command-one@g.us";
+  const secondGroup = "antibadword-command-two@g.us";
+  const initial = await executeCommand("antibadword", context({ chatId:firstGroup, args:["list"] }));
+  assert.match(initial, /Pwoteksyon move mo: OFF/);
+  assert.match(initial, /Pa gen mo ajoute/);
+  const added = await executeCommand("antibadword", context({ chatId:firstGroup, args:["add", "Move", "Mo"] }));
+  assert.match(added, /ajoute/);
+  assert.deepEqual(getBadwordConfig(firstGroup).words, ["move mo"]);
+  assert.deepEqual(getBadwordConfig(secondGroup).words, []);
+  const listed = await executeCommand("badword", context({ chatId:firstGroup, args:["get"] }));
+  assert.match(listed, /move mo/);
+  const removed = await executeCommand("antibadword", context({ chatId:firstGroup, args:["remove", "MOVE MO"] }));
+  assert.match(removed, /retire/);
+  assert.deepEqual(getBadwordConfig(firstGroup).words, []);
+});
+
+test("antibadword toggles only after bot admin check and enforces user admin permission", async () => {
+  const { getBadwordConfig } = require("./antibadword");
+  const chatId = "antibadword-toggle@g.us";
+  const socket = {
+    user: { id:"bot@s.whatsapp.net" },
+    groupMetadata: async () => ({ participants:[{ id:"bot@s.whatsapp.net", admin:"admin" }] })
+  };
+  const enabled = await executeCommand("antibadword", context({ chatId, args:["on"], sock:socket }));
+  assert.match(enabled, /aktive/);
+  assert.equal(getBadwordConfig(chatId).enabled, true);
+  const disabled = await executeCommand("antibadword", context({ chatId, args:["off"], sock:socket }));
+  assert.match(disabled, /dezaktive/);
+  assert.equal(getBadwordConfig(chatId).enabled, false);
+  const nonAdmin = await executeCommand("antibadword", context({ chatId, isAdmin:false, args:["on"], sock:socket }));
+  assert.match(nonAdmin, /Se sèlman admin/);
+});
+
+test("antibadword rejects private chats, invalid actions, and missing words", async () => {
+  const invalid = await executeCommand("antibadword", context({ args:["maybe"] }));
+  const privateChat = await executeCommand("antibadword", context({
+    chatId:"111@s.whatsapp.net", isGroup:false, args:["on"]
+  }));
+  const missingWord = await executeCommand("antibadword", context({ args:["add"] }));
+  assert.match(invalid, /Itilizasyon/);
+  assert.match(privateChat, /sèlman nan gwoup/);
+  assert.match(missingWord, /Bay mo a/);
+});
