@@ -29,7 +29,7 @@ async function main() {
     `);
 
     const files = fs.readdirSync(migrationsDir)
-      .filter(file => /^\\d+_[a-z0-9_-]+\\.sql$/i.test(file))
+      .filter(file => /^\d+_[a-z0-9_-]+\.sql$/i.test(file))
       .sort();
 
     for (const filename of files) {
