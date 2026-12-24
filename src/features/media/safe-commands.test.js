@@ -101,8 +101,12 @@ test("clearsession, cleartmp, imagine and misc are registered safely", async () 
   assert.match(await imagine.execute(context()), /founisè imaj verifye/);
   assert.match(await misc.execute(context()), /Èd NOVARA/);
   assert.equal(update.permission, "owner");
-  assert.match(await update.execute(context()), /Mizajou otomatik dezaktive/);
-  assert.match(await update.execute(context()), /pa fè git reset\/clean/);
+  assert.match(await update.execute(context()), /Sant enfòmasyon NOVARA/);
+  assert.match(await update.execute(context()), /pa modifye NOVARA/);
+  assert.match(await update.execute({ args:["technology"] }), /AI, aplikasyon mobil/);
+  assert.match(await update.execute({ args:["news"] }), /Nouvèl an dirèk poko konekte/);
+  assert.match(await update.execute({ args:["tutorial", "GitHub Actions"] }), /Bay yon sijè/);
+  assert.match(await update.execute({ args:["unknown-topic"] }), /Mwen pa rekonèt sijè sa a/);
 });
 
 test("pair, sora and spotify are registered with safe provider behavior", async () => {
