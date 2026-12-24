@@ -168,7 +168,7 @@ Itilizasyon: .antibadword on|off|add <mo>|remove <mo>|list";
   registerCommand({ name:"resetlink", description:"Revoke ansyen lyen envitasyon WhatsApp la.", permission:"admin", platforms:["whatsapp"], execute:async ctx => {
     await whatsappGroup(ctx); const code = await ctx.sock.groupRevokeInvite(ctx.chatId); return "Nouvo lyen gwoup la: https://chat.whatsapp.com/" + code;
   }});
-  registerCommand({ name:"tagall", aliases:["tag","mention"], description:"Tag manm gwoup la (maksimòm 100).", permission:"admin", execute:async ctx => {
+  registerCommand({ name:"tagall", aliases:["tag"], description:"Tag manm gwoup la (maksimòm 100).", permission:"admin", execute:async ctx => {
     if (ctx.platform === "whatsapp") {
       const meta = await whatsappGroup(ctx); const members = (meta.participants || []).slice(0,100);
       if (!members.length) return "Pa gen manm pou tag.";
