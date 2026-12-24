@@ -75,3 +75,8 @@ All native command modules are registered from one entry point, `src/core/regist
 - The games in this batch are process-local; multi-instance shared game state is not yet implemented.
 - `.autolike status on|off`, `.autolike message on|off`, `.autolike all on|off`: owner-only WhatsApp automatic 🔥 reactions. Status reactions apply to incoming WhatsApp status updates; message reactions apply to incoming private chats only (not groups). Both are disabled by default, independently configurable, and use a fixed fire emoji. Recent duplicate events are suppressed in process memory.
 - Manual `.savestatus` requires the bot to have received the status while online for the best chance of saving media. Its cache is memory-only and clears when the process restarts.
+
+
+## Native sticker and profile utilities
+- `.take [pack name]`: WhatsApp-only. Reply to a sticker to rewrite it as WebP with NOVARA pack metadata. Input is capped at 8 MiB, output at 2 MiB, and image decoding is pixel-limited. Does not alter the original message.
+- `.setpp`: WhatsApp owner-only profile-picture update. Reply to an image or sticker; NOVARA normalizes it to a bounded 640×640 JPEG in memory and updates only the connected bot account. No temporary files are written.
