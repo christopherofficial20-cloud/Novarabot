@@ -188,7 +188,7 @@ async function issueWhatsAppAccessCode(id, codeHash, expiresAt) {
         SET status = 'code_issued', verification_code_hash = $2,
             verification_expires_at = $3, verification_attempts = 0,
             verified_at = NULL, updated_at = now()
-      WHERE id = $1 AND status IN ('pending','code_issued')
+      WHERE id = $1 AND status IN ('pending','code_issued','expired')
       RETURNING id, phone_e164 AS "phoneE164", status, verification_expires_at AS "verificationExpiresAt"`,
     [String(id), String(codeHash), expiresAt]
   );
