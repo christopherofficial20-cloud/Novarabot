@@ -2,6 +2,8 @@
 
 const { downloadMediaMessage } = require("@whiskeysockets/baileys");
 const sharp = require("sharp");
+const { sendSocialDownload } = require("./social-download");
+const { sendTikTok } = require("./tiktok");
 
 const MAX_STICKER_BYTES = 8 * 1024 * 1024;
 const MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
@@ -98,11 +100,16 @@ async function miscHelp() {
   return "ℹ️ .misc — Èd NOVARA\nSèvi ak .menu oswa .help pou lis kòmand ki disponib. Kòmand sa a pa modifye done oswa sesyon.";
 }
 
+async function safeUpdateStatus() {
+  return "🛡️ .update — Mizajou otomatik dezaktive. Pou mete NOVARA ajou, itilize yon Pull Request/release verifye sou GitHub epi tann tout tès CI yo pase. Kòmand sa a pa lanse shell, pa telechaje kòd, pa fè git reset/clean, epi li pa modifye fichye oswa sesyon WhatsApp.";
+}
+
 function registerSafeAdminMediaCommands(registerCommand) {
   registerCommand({ name:"clearsession", description:"Bloke efasman sesyon WhatsApp pou pwoteje koneksyon ak done.", platforms:["whatsapp"], permission:"owner", execute:refuseSessionClear });
   registerCommand({ name:"cleartmp", description:"Netwayaj tanporè rete dezaktive jiskaske anyè app dedye verifye.", platforms:["whatsapp"], permission:"owner", execute:unavailableTempCleanup });
   registerCommand({ name:"imagine", description:"Jenerasyon imaj rete dezaktive jiskaske yon founisè verifye konfigire.", platforms:["whatsapp"], execute:unavailableImagine });
   registerCommand({ name:"misc", description:"Bay èd jeneral sou kòmand NOVARA.", platforms:["whatsapp"], execute:miscHelp });
+  registerCommand({ name:"update", description:"Montre pwosesis mizajou sekirize; pa egzekite shell oswa modifye fichye.", platforms:["whatsapp"], permission:"owner", execute:safeUpdateStatus });
 }
 
 async function pairViaDashboard() {
@@ -157,12 +164,26 @@ async function unavailableTwitter(ctx) {
   return "🐦 .twitter poko disponib: NOVARA poko gen yon founisè telechajman X verifye. Ansyen API legacy yo dezaktive; pa gen lyen ekstèn ki te rele.";
 }
 
+async function sendSafeVideo(ctx) {
+  const input = String(ctx.args?.join(" ") || "").trim();
+  if (!input) return "Itilizasyon: .video lyen_piblik — sipò: TikTok, Instagram ak Facebook.";
+  let url;
+  try { url = new URL(input); } catch { return "Mete yon lyen videyo piblik ki valab."; }
+  if (url.protocol !== "https:" || url.username || url.password) return "Mete yon lyen HTTPS piblik ki valab.";
+  const host = url.hostname.toLowerCase();
+  if (host === "tiktok.com" || host.endsWith(".tiktok.com")) return sendTikTok(ctx);
+  if (["instagram.com", "www.instagram.com"].includes(host)) return sendSocialDownload(ctx, "instagram");
+  if (["facebook.com", "www.facebook.com", "m.facebook.com", "fb.watch"].includes(host)) return sendSocialDownload(ctx, "facebook");
+  return "Platfòm sa a poko sipòte nan .video. Kounye a NOVARA sipòte lyen piblik TikTok, Instagram ak Facebook sèlman; YouTube/X ak lòt sit yo pa aktive."; 
+}
+
 function registerSafeNextMediaCommands(registerCommand) {
   registerCommand({ name:"ss", aliases:["ssweb","screenshot"], description:"Screenshot rete dezaktive jiskaske yon sèvis verifye kont SSRF konfigire.", platforms:["whatsapp"], execute:unavailableScreenshot });
   registerCommand({ name:"stickertelegram", aliases:["tg"], description:"Enpòtasyon sticker Telegram rete dezaktive jiskaske entegrasyon verifye konfigire.", platforms:["whatsapp"], execute:unavailableTelegramStickers });
   registerCommand({ name:"sudo", description:"Montre estati sekirite privilèj sudo; pa bay privilèj.", platforms:["whatsapp"], permission:"owner", execute:safeSudoStatus });
   registerCommand({ name:"tts", description:"Tèks-an-vwa rete dezaktive jiskaske yon founisè verifye konfigire.", platforms:["whatsapp"], execute:unavailableTts });
   registerCommand({ name:"twitter", description:"Telechajman X/Twitter rete dezaktive jiskaske yon founisè verifye konfigire.", platforms:["whatsapp"], execute:unavailableTwitter });
+  registerCommand({ name:"video", description:"Telechaje videyo piblik TikTok, Instagram oswa Facebook atravè entegrasyon verifye ki deja egziste.", platforms:["whatsapp"], execute:sendSafeVideo });
 }
 
 function registerSafeUtilityMediaCommands(registerCommand) {
@@ -186,4 +207,4 @@ function registerSafeUtilityMediaCommands(registerCommand) {
   });
 }
 
-module.exports = { quotedStickerSource, convertSticker, clearOwnReply, unavailableImageProvider, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, refuseSessionClear, unavailableTempCleanup, unavailableImagine, miscHelp, registerSafeAdminMediaCommands, pairViaDashboard, unavailableSora, unavailableSpotify, registerSafeStreamingCommands, unavailableScreenshot, unavailableTelegramStickers, safeSudoStatus, unavailableTts, unavailableTwitter, registerSafeNextMediaCommands };
+module.exports = { quotedStickerSource, convertSticker, clearOwnReply, unavailableImageProvider, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, refuseSessionClear, unavailableTempCleanup, unavailableImagine, miscHelp, registerSafeAdminMediaCommands, pairViaDashboard, unavailableSora, unavailableSpotify, registerSafeStreamingCommands, unavailableScreenshot, unavailableTelegramStickers, safeSudoStatus, unavailableTts, unavailableTwitter, registerSafeNextMediaCommands, safeUpdateStatus, sendSafeVideo };
