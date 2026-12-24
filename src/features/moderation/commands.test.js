@@ -57,8 +57,9 @@ test("warning commands enforce admin permission", async () => {
 });
 
 test("warning records persist in the configured data directory", async () => {
-  await executeCommand("warn", context());
+  const isolatedGroup = "persistence-check@g.us";
+  await executeCommand("warn", context({ chatId: isolatedGroup }));
   const file = path.join(dataDir, "warnings.json");
   const saved = JSON.parse(fs.readFileSync(file, "utf8"));
-  assert.equal(saved["group-one@g.us"][target], 1);
+  assert.equal(saved[isolatedGroup][target], 1);
 });
