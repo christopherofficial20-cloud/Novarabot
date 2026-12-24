@@ -52,12 +52,12 @@ test("setgname updates a group subject for a group admin", async () => {
 
 test("group management commands reject private chats", async () => {
   const ctx = makeContext({ isGroup: false, chatId: "222@s.whatsapp.net", text: "Test" });
-  assert.match(await executeCommand("setgname", ctx), /sèlman nan gwoup WhatsApp/);
+  await assert.rejects(() => executeCommand("setgname", ctx), /sèlman nan gwoup WhatsApp/);
 });
 
 test("group management requires the sender to be a real group admin", async () => {
   const ctx = makeContext({ senderId: "333:3@s.whatsapp.net", text: "Test" });
-  assert.match(await executeCommand("setgdesc", ctx), /Se administratè gwoup la sèlman/);
+  await assert.rejects(() => executeCommand("setgdesc", ctx), /Se administratè gwoup la sèlman/);
 });
 
 test("group management requires NOVARA to be a group admin", async () => {
@@ -69,7 +69,7 @@ test("group management requires NOVARA to be a group admin", async () => {
       groupUpdateDescription: async () => {}
     }
   });
-  assert.match(await executeCommand("setgdesc", ctx), /Mete NOVARA kòm administratè/);
+  await assert.rejects(() => executeCommand("setgdesc", ctx), /Mete NOVARA kòm administratè/);
 });
 
 test("setgdesc rejects an empty description and oversized input", async () => {
