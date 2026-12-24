@@ -99,7 +99,9 @@
       "sourceSha": "13ac2e65b284fbc34d001bfd81956c3a7c429d11",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native local static text-to-WebP sticker renderer with XML escaping, 80-character limit and output-size bound; animation intentionally not ported."
     },
     {
       "name": "autoread",
@@ -809,7 +811,9 @@
       "sourceSha": "bdd30be100664ba8a4c40ec3f1e2928962db14c8",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native local SVG-to-PNG text image renderer with XML escaping, bounded input and built-in color themes; external legacy text-effect provider not used."
     },
     {
       "name": "tictactoe",
