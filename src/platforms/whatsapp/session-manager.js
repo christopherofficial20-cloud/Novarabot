@@ -3,6 +3,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const database = require("../../services/database");
+const { createNeonAuthState, migrateLegacyAuthDirectory } = require("../../services/whatsapp-auth-vault");
 const pino = require("pino");
 const { handleWhatsAppMessage, shouldProcessWhatsAppUpsert } = require("./command-handler");
 const { handleWelcomeJoin } = require("../../features/community/welcome");
@@ -242,7 +243,20 @@ async function startSocket(id) {
   const entry = sessions.get(id);
   if (!entry || entry.stopping || entry.socket) return;
   const baileys = await loadBaileys();
-  const { state, saveCreds } = await baileys.useMultiFileAuthState(path.join(root, id));
+  const legacyDirectory = path.join(root, id);
+  let authState;
+  if (process.env.WHATSAPP_AUTH_STORAGE === "neon") {
+    const migration = await migrateLegacyAuthDirectory({ sessionId: id, legacyDirectory });
+    if (!migration.alreadyMigrated) {
+      console.log("[NOVARA/DB] copied WhatsApp auth files to encrypted Neon storage", {
+        sessionId: id, fileCount: migration.fileCount, totalBytes: migration.totalBytes
+      });
+    }
+    authState = await createNeonAuthState({ sessionId: id, legacyDirectory, baileys });
+  } else {
+    authState = await baileys.useMultiFileAuthState(legacyDirectory);
+  }
+  const { state, saveCreds } = authState;
   const sock = baileys.default({
     auth:state, logger:pino({ level:process.env.LOG_LEVEL || "info" }),
     printQRInTerminal:false, browser:["NOVARA","Chrome","1.0"],
