@@ -11,7 +11,10 @@ function sessionConfigPath(sessionId) {
   return path.join(DATA_ROOT, "autostatus", id + ".json");
 }
 function getAutoStatusConfig(sessionId) {
-  const file = sessionConfigPath(sessionId);
+  // Validate before any filesystem fallback so unsafe IDs always fail closed.
+  const id = String(sessionId || "");
+  if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id)) throw new Error("ID sesyon WhatsApp la pa valab.");
+  const file = sessionConfigPath(id);
   try {
     const value = JSON.parse(fs.readFileSync(file, "utf8"));
     return { enabled: value.enabled === true };
@@ -21,8 +24,11 @@ function getAutoStatusConfig(sessionId) {
   }
 }
 function setAutoStatusConfig(sessionId, enabled) {
+  // Apply the same strict session boundary to writes.
+  const id = String(sessionId || "");
+  if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id)) throw new Error("ID sesyon WhatsApp la pa valab.");
   if (typeof enabled !== "boolean") throw new TypeError("Eta autostatus dwe on oswa off.");
-  const file = sessionConfigPath(sessionId);
+  const file = sessionConfigPath(id);
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const temp = file + "." + process.pid + ".tmp";
   fs.writeFileSync(temp, JSON.stringify({ enabled }, null, 2), { mode: 0o600 });
