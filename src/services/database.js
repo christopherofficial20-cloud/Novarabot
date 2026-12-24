@@ -149,6 +149,129 @@ async function countWhatsAppAuthFiles(sessionId) {
   return Number(result.rows[0]?.count || 0);
 }
 
+
+async function createWhatsAppAccessRequest({ displayName, phoneE164 }) {
+  const client = requirePool();
+  const result = await client.query(
+    `INSERT INTO public.whatsapp_access_requests (display_name, phone_e164)
+     VALUES ($1, $2)
+     RETURNING id, display_name AS "displayName", phone_e164 AS "phoneE164",
+               status, created_at AS "createdAt"`,
+    [String(displayName), String(phoneE164)]
+  );
+  return result.rows[0];
+}
+
+async function listWhatsAppAccessRequests({ status = "pending", limit = 100 } = {}) {
+  const client = requirePool();
+  const result = await client.query(
+    `SELECT id, display_name AS "displayName", phone_e164 AS "phoneE164",
+            status, verification_expires_at AS "verificationExpiresAt",
+            verification_attempts AS "verificationAttempts", verified_at AS "verifiedAt",
+            owner_id AS "ownerId", reviewed_by AS "reviewedBy",
+            reviewed_at AS "reviewedAt", rejection_reason AS "rejectionReason",
+            created_at AS "createdAt"
+       FROM public.whatsapp_access_requests
+      WHERE ($1 = 'all' OR status = $1)
+      ORDER BY created_at DESC LIMIT $2`,
+    [String(status), Math.min(200, Math.max(1, Number(limit) || 100))]
+  );
+  return result.rows;
+}
+
+async function issueWhatsAppAccessCode(id, codeHash, expiresAt) {
+  const client = requirePool();
+  const result = await client.query(
+    `UPDATE public.whatsapp_access_requests
+        SET status = 'code_issued', verification_code_hash = $2,
+            verification_expires_at = $3, verification_attempts = 0,
+            verified_at = NULL, updated_at = now()
+      WHERE id = $1 AND status IN ('pending','code_issued')
+      RETURNING id, phone_e164 AS "phoneE164", status, verification_expires_at AS "verificationExpiresAt"`,
+    [String(id), String(codeHash), expiresAt]
+  );
+  return result.rows[0] || null;
+}
+
+async function verifyWhatsAppAccessCode(id, codeHash) {
+  const client = requirePool();
+  const result = await client.query(
+    `UPDATE public.whatsapp_access_requests
+        SET status = 'verified', verified_at = now(), updated_at = now()
+      WHERE id = $1 AND status = 'code_issued'
+        AND verification_code_hash = $2
+        AND verification_expires_at > now()
+        AND verification_attempts < 5
+      RETURNING id, phone_e164 AS "phoneE164", status, verified_at AS "verifiedAt"`,
+    [String(id), String(codeHash)]
+  );
+  if (result.rowCount) return result.rows[0];
+  await client.query(
+    `UPDATE public.whatsapp_access_requests
+        SET verification_attempts = verification_attempts + 1,
+            status = CASE
+              WHEN verification_attempts + 1 >= 5 OR verification_expires_at <= now()
+              THEN 'expired' ELSE status END,
+            updated_at = now()
+      WHERE id = $1 AND status = 'code_issued' AND verification_attempts < 5`,
+    [String(id)]
+  );
+  return null;
+}
+
+async function approveWhatsAppAccessRequest({ id, ownerId, accessTokenHash, reviewedBy }) {
+  const client = requirePool();
+  const result = await client.query(
+    `UPDATE public.whatsapp_access_requests
+        SET status = 'approved', owner_id = $2, access_token_hash = $3,
+            access_token_issued_at = now(), reviewed_by = $4,
+            reviewed_at = now(), updated_at = now()
+      WHERE id = $1 AND status = 'verified'
+      RETURNING id, display_name AS "displayName", phone_e164 AS "phoneE164",
+                owner_id AS "ownerId", status, reviewed_at AS "reviewedAt"`,
+    [String(id), String(ownerId), String(accessTokenHash), String(reviewedBy)]
+  );
+  return result.rows[0] || null;
+}
+
+async function rejectWhatsAppAccessRequest({ id, reviewedBy, reason }) {
+  const client = requirePool();
+  const result = await client.query(
+    `UPDATE public.whatsapp_access_requests
+        SET status = 'rejected', reviewed_by = $2, reviewed_at = now(),
+            rejection_reason = $3, updated_at = now()
+      WHERE id = $1 AND status IN ('pending','code_issued','verified')
+      RETURNING id, status`,
+    [String(id), String(reviewedBy), String(reason || "Access request rejected.")]
+  );
+  return result.rows[0] || null;
+}
+
+async function findWhatsAppOwnerByAccessTokenHash(tokenHash) {
+  const client = requirePool();
+  const result = await client.query(
+    `SELECT owner_id AS "ownerId" FROM public.whatsapp_access_requests
+      WHERE access_token_hash = $1 AND status = 'approved' LIMIT 1`,
+    [String(tokenHash)]
+  );
+  return result.rows[0]?.ownerId || null;
+}
+
+async function getWhatsAppAdminSummary() {
+  const client = requirePool();
+  const result = await client.query(
+    `SELECT
+       count(*)::int AS "totalUsers",
+       count(*) FILTER (WHERE status = 'pending')::int AS "pendingRequests",
+       count(*) FILTER (WHERE status = 'code_issued')::int AS "awaitingVerification",
+       count(*) FILTER (WHERE status = 'verified')::int AS "awaitingApproval",
+       count(*) FILTER (WHERE status = 'approved')::int AS "approvedUsers",
+       count(*) FILTER (WHERE status = 'rejected')::int AS "rejectedRequests"
+     FROM public.whatsapp_access_requests`
+  );
+  return result.rows[0];
+}
+
 async function closeDatabase() {
   if (!pool) return;
   const current = pool;
