@@ -134,7 +134,7 @@ async function fetchNews({ fetchImpl = fetch, query = "", limit = 5 } = {}) {
 
 async function sendNews(ctx) {
   const query = (ctx.args || []).join(" ").trim();
-  const result = await fetchNews({ query, limit:5 });
+  const result = await fetchNews({ query, limit:5, fetchImpl:ctx.fetchImpl || fetch });
   if (!result.items.length) {
     const status = result.unavailable.length ? "\\nSous ki pa reponn oswa ki pa gen RSS: " + result.unavailable.join("; ") + "." : "";
     return "📰 NOVARA NEWS — Mwen pa jwenn atik ki koresponn ak rechèch sa a nan flux piblik ki disponib yo. Eseye .update news Haiti oswa yon lòt mo kle." + status +
