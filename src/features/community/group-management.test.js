@@ -18,7 +18,7 @@ function makeContext(overrides = {}) {
   const sock = {
     user:{ id:"509123:4@s.whatsapp.net" },
     groupMetadata:async () => ({
-      participants:[{ id:"509123@s.whatsapp.net", admin:"admin" }]
+      participants:[\n        { id:"509123@s.whatsapp.net", admin:"admin" },\n        { id:"222222@s.whatsapp.net", admin:"admin" }\n      ]
     }),
     groupUpdateSubject:async () => {},
     groupUpdateDescription:async () => {}
@@ -68,6 +68,15 @@ test("setgdesc updates the group description", async () => {
 test("group changes are rejected when sender is not an admin", async () => {
   const command = getCommands().get("setgname");
   await assert.rejects(() => command.execute(makeContext({ isAdmin:false })), /admin gwoup la/);
+});
+
+test("group changes are rejected when sender is not listed as an actual group admin", async () => {
+  const command = getCommands().get("setgname");
+  const ctx = makeContext();
+  ctx.sock.groupMetadata = async () => ({
+    participants:[{ id:"509123@s.whatsapp.net", admin:"admin" }]
+  });
+  await assert.rejects(() => command.execute(ctx), /administratè aktyèl gwoup la/);
 });
 
 test("group changes are rejected when NOVARA is not an admin", async () => {
