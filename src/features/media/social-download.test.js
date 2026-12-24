@@ -47,3 +47,20 @@ test("parses Cobalt picker responses and ignores unsafe links", async () => {
   });
   assert.deepEqual(result, [{url:"https://cdn.example/p.jpg",type:"photo"}]);
 });
+
+test("Instagram sticker media URLs must use trusted Instagram CDN hosts", () => {
+  const { validateInstagramMediaUrl } = require("./social-download");
+  assert.ok(validateInstagramMediaUrl("https://scontent.cdninstagram.com/photo.jpg"));
+  assert.ok(validateInstagramMediaUrl("https://cdn.example.fbcdn.net/photo.jpg"));
+  assert.equal(validateInstagramMediaUrl("https://cdn.example/photo.jpg"), null);
+  assert.equal(validateInstagramMediaUrl("http://scontent.cdninstagram.com/photo.jpg"), null);
+});
+
+test("registers igs and rejects missing provider configuration safely", async () => {
+  const { registerSocialDownloadCommands } = require("./social-download");
+  const registered = [];
+  registerSocialDownloadCommands(command => registered.push(command));
+  const igs = registered.find(command => command.name === "igs");
+  assert.ok(igs);
+  await assert.rejects(igs.execute({ args:["https://www.instagram.com/p/example/"], sock:{}, chatId:"chat", message:{} }), /COBALT_API_URL/);
+});
