@@ -33,4 +33,9 @@ jobs:
       - name: Apply pending migrations
         env:
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
-        run: npm run db:migrate
+        run: |
+          if [ -z "$DATABASE_URL_UNPOOLED" ]; then
+            echo "::warning::DATABASE_URL_UNPOOLED is not configured; migrations were not run. Apply migrations through the Neon migration workflow or configure this GitHub Actions secret."
+            exit 0
+          fi
+          npm run db:migrate
