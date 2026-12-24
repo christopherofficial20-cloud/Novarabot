@@ -273,6 +273,9 @@ async function createSession(ownerId) {
   const activeForOwner = [...registry.values()].some(row => row.ownerId === owner && row.isActive);
   const startingForOwner = [...sessions.values()].some(entry => entry.ownerId === owner && Boolean(entry.socket || entry.startPromise || entry.reconnectTimer));
   if (activeForOwner || startingForOwner) throw new Error("This account already has an active WhatsApp session. Disconnect it before adding another.");
+  const maxActive = Math.max(1, Math.min(100, Number(process.env.WHATSAPP_MAX_ACTIVE_SESSIONS || 20)));
+  const activeCount = [...registry.values()].filter(row => row.isActive).length;
+  if (activeCount >= maxActive) throw new Error("NOVARA has reached its configured active WhatsApp session limit. Contact the administrator.");
   const id = crypto.randomUUID();
   const row = { id, ownerId:owner, createdAt:new Date().toISOString(), isActive:true };
   registry.set(id, row); await saveRegistry();
