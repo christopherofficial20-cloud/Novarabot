@@ -63,3 +63,43 @@ test("warning records persist in the configured data directory", async () => {
   const saved = JSON.parse(fs.readFileSync(file, "utf8"));
   assert.equal(saved[isolatedGroup][target], 1);
 });
+
+
+test("mute and unmute apply the correct WhatsApp group settings", async () => {
+  const updates = [];
+  const ctx = context({
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({
+        participants: [{ id: "bot@s.whatsapp.net", admin: "admin" }]
+      }),
+      groupSettingUpdate: async (chatId, setting) => updates.push([chatId, setting])
+    }
+  });
+  const muted = await executeCommand("mute", ctx);
+  const unmuted = await executeCommand("unmute", ctx);
+  assert.match(muted, /admin-only/);
+  assert.match(unmuted, /Tout manm kapab pale/);
+  assert.deepEqual(updates, [
+    ["group-one@g.us", "announcement"],
+    ["group-one@g.us", "not_announcement"]
+  ]);
+});
+
+test("mute refuses to change group settings when the bot is not an admin", async () => {
+  const ctx = context({
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({
+        participants: [{ id: "bot@s.whatsapp.net", admin: null }]
+      }),
+      groupSettingUpdate: async () => {
+        throw new Error("Must not update settings without bot admin");
+      }
+    }
+  });
+  await assert.rejects(
+    executeCommand("mute", ctx),
+    /NOVARA dwe admin gwoup la/
+  );
+});
