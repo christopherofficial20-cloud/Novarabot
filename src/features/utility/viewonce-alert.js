@@ -94,7 +94,7 @@ function registerViewOnceInfoCommand(registerCommand) {
       "WhatsApp View Once fèt pou kontni moun resevwa yon sèl fwa.",
       "NOVARA pa kontoune pwoteksyon sa a, pa telechaje kontni an, epi pa repibliye li.",
       "Lè yon View Once rive, NOVARA ka voye yon alèt metadata bay owner lan sèlman; li pa konsève foto, videyo oswa odyo a."
-    ].join("\\n")
+    ].join("\n")
   });
 }
 
