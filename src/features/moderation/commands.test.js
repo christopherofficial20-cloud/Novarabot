@@ -462,7 +462,7 @@ test("tagall formats Discord mentions and excludes bot accounts", async () => {
   assert.doesNotMatch(result, /<@bot>/);
 });
 
-test("mention alias caps Discord tagall output at 50 non-bot members", async () => {
+test("tag alias caps Discord tagall output at 50 non-bot members", async () => {
   const members = new Map(Array.from({ length: 75 }, (_, index) => {
     const id = `member-${index + 1}`;
     return [id, { id, user: { id, bot: false } }];
@@ -472,7 +472,7 @@ test("mention alias caps Discord tagall output at 50 non-bot members", async () 
     platform: "discord",
     guild: { members: { fetch: async () => members } }
   });
-  const result = await executeCommand("mention", ctx);
+  const result = await executeCommand("tag", ctx);
   assert.equal((result.match(/<@member-/g) || []).length, 50);
   assert.doesNotMatch(result, /<@bot>/);
 });
