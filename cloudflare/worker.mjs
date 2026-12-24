@@ -81,8 +81,40 @@ export async function handleRequest(request, env, fetchImpl = fetch) {
   }
 }
 
+// Preserve the existing Cloudflare heartbeat: it checks Railway's health
+// endpoint every five minutes and writes structured logs without owning
+// WhatsApp or Discord runtime state.
+export async function runHeartbeat(env, fetchImpl = fetch, logger = console, scheduledTime) {
+  const started = Date.now();
+  try {
+    const healthUrl = new URL("/health", env.RAILWAY_ORIGIN);
+    const response = await fetchImpl(healthUrl, {
+      method: "GET",
+      headers: { "User-Agent": "NOVARA-Cloudflare-Heartbeat/1.0" },
+      signal: AbortSignal.timeout(15000)
+    });
+    logger.log(JSON.stringify({
+      event: "novara_heartbeat",
+      status: response.status,
+      ok: response.ok,
+      duration_ms: Date.now() - started,
+      scheduled_time: scheduledTime
+    }));
+    if (!response.ok) throw new Error("Railway health check returned HTTP " + response.status);
+  } catch (error) {
+    logger.error(JSON.stringify({
+      event: "novara_heartbeat_failed",
+      error: String(error),
+      duration_ms: Date.now() - started
+    }));
+  }
+}
+
 export default {
   fetch(request, env) {
     return handleRequest(request, env);
+  },
+  scheduled(controller, env, ctx) {
+    ctx.waitUntil(runHeartbeat(env, fetch, console, controller.scheduledTime));
   }
 };
