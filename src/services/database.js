@@ -261,7 +261,7 @@ async function getWhatsAppAdminSummary() {
   const client = requirePool();
   const result = await client.query(
     `SELECT
-       count(*)::int AS "totalUsers",
+       count(*) FILTER (WHERE status = 'approved')::int AS "totalUsers",
        count(*) FILTER (WHERE status = 'pending')::int AS "pendingRequests",
        count(*) FILTER (WHERE status = 'code_issued')::int AS "awaitingVerification",
        count(*) FILTER (WHERE status = 'verified')::int AS "awaitingApproval",
@@ -288,5 +288,13 @@ module.exports = {
   saveWhatsAppAuthMigrationState,
   loadWhatsAppAuthMigrationState,
   countWhatsAppAuthFiles,
+  createWhatsAppAccessRequest,
+  listWhatsAppAccessRequests,
+  issueWhatsAppAccessCode,
+  verifyWhatsAppAccessCode,
+  approveWhatsAppAccessRequest,
+  rejectWhatsAppAccessRequest,
+  findWhatsAppOwnerByAccessTokenHash,
+  getWhatsAppAdminSummary,
   closeDatabase
 };
