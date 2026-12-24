@@ -63,20 +63,28 @@ async function syncWhatsAppRegistry(rows) {
   return true;
 }
 
-async function removeWhatsAppRegistryEntry(id) {
-  const client = getPool();
-  if (!client) return false;
-  await client.query("DELETE FROM public.whatsapp_session_registry WHERE id = $1", [String(id)]);
-  return true;
-}
-
-async function removeWhatsAppAuthFiles(sessionId) {
-  const client = requirePool();
-  const result = await client.query(
-    "DELETE FROM public.whatsapp_auth_files WHERE session_id = $1",
-    [String(sessionId)]
-  );
-  return result.rowCount;
+async function deleteWhatsAppSessionData(sessionId) {
+  const pool = requirePool();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query(
+      "DELETE FROM public.whatsapp_session_registry WHERE id = $1 RETURNING id",
+      [String(sessionId)]
+    );
+    if (result.rowCount !== 1) {
+      throw new Error("WhatsApp session was not found in Neon; local authentication data was preserved.");
+    }
+    // Auth files and migration state are removed by their ON DELETE CASCADE
+    // foreign keys in the same transaction as the registry row.
+    await client.query("COMMIT");
+    return true;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 async function loadWhatsAppAuthFiles(sessionId, fileNames) {
@@ -293,8 +301,7 @@ async function closeDatabase() {
 module.exports = {
   loadWhatsAppRegistry,
   syncWhatsAppRegistry,
-  removeWhatsAppRegistryEntry,
-  removeWhatsAppAuthFiles,
+  deleteWhatsAppSessionData,
   loadWhatsAppAuthFiles,
   saveWhatsAppAuthFiles,
   saveWhatsAppAuthMigrationState,
