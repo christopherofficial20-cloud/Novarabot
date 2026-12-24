@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handleRequest, runHeartbeat } from "./worker.mjs";
+import worker, { handleRequest, runHeartbeat } from "./worker.mjs";
 
 const env = { RAILWAY_ORIGIN: "https://novarabot-production.up.railway.app" };
 
@@ -73,7 +73,6 @@ test("blocks unsupported methods", async () => {
   assert.equal(response.status, 405);
 });
 
-
 test("preserves the five-minute Railway heartbeat behavior", async () => {
   const events = [];
   const logger = {
@@ -95,4 +94,41 @@ test("preserves the five-minute Railway heartbeat behavior", async () => {
   assert.equal(events[0].event, "novara_heartbeat");
   assert.equal(events[0].ok, true);
   assert.equal(events[0].scheduled_time, 123456);
+});
+
+test("Worker stores minimal request metadata in R2 without sensitive request data", async () => {
+  const stored = [];
+  const pending = [];
+  const response = await worker.fetch(
+    new Request("https://novara.example/private/path?token=should-not-be-stored", {
+      headers: { authorization: "Bearer do-not-store" }
+    }),
+    {
+      ...env,
+      NOVARA_LOGS: {
+        put: async (key, value, options) => stored.push({ key, value: JSON.parse(value), options })
+      }
+    },
+    { waitUntil: promise => pending.push(promise) }
+  );
+  await Promise.all(pending);
+  assert.equal(response.status, 200);
+  assert.equal(stored.length, 1);
+  assert.match(stored[0].key, /^logs\/\d{4}\/\d{2}\/\d{2}\//);
+  assert.equal(stored[0].value.event, "novara_http_request");
+  assert.equal(stored[0].value.method, "GET");
+  assert.equal(stored[0].value.status, 200);
+  assert.equal(JSON.stringify(stored[0].value).includes("should-not-be-stored"), false);
+  assert.equal(JSON.stringify(stored[0].value).includes("do-not-store"), false);
+});
+
+test("does not fail requests when R2 binding is unavailable", async () => {
+  const pending = [];
+  const response = await worker.fetch(
+    new Request("https://novara.example/_edge/health"),
+    env,
+    { waitUntil: promise => pending.push(promise) }
+  );
+  await Promise.all(pending);
+  assert.equal(response.status, 200);
 });
