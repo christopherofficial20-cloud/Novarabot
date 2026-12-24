@@ -64,6 +64,7 @@ test("welcome templates replace user, group and description placeholders", () =>
 });
 
 test("welcome sends one mention for each joining member only when enabled", async () => {
+  welcome.updateWelcomeConfig(groupId, { enabled: false, message: "" });
   const sent = [];
   const sock = {
     groupMetadata: async () => ({ subject: "NOVARA", desc: "Byenveni", participants }),
@@ -110,6 +111,8 @@ test("welcome and goodbye ignore non-group IDs and reject invalid templates", as
 });
 
 test("welcome and goodbye commands support on, off, set, reset and status", async () => {
+  welcome.updateWelcomeConfig(groupId, { enabled: false, message: "" });
+  goodbye.updateGoodbyeConfig(groupId, { enabled: false, message: "" });
   for (const name of ["welcome", "goodbye"]) {
     assert.match(await executeCommand(name, context({ args: ["get"] })), /OFF/);
     assert.match(await executeCommand(name, context({ args: ["on"] })), /aktive/);
