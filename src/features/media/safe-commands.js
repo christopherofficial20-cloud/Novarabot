@@ -82,6 +82,29 @@ function registerUnavailableMediaCommands(registerCommand) {
   }
 }
 
+async function refuseSessionClear() {
+  return "⛔ .clearsession dezaktive: kòmand sa a pa gen dwa efase, reset oswa modifye sesyon WhatsApp. Itilize rekoneksyon ki konsève done yo sèlman.";
+}
+
+async function unavailableTempCleanup() {
+  return "🧹 .cleartmp poko aktive: NOVARA pa gen yon anyè tanporè dedye ki verifye. Pa gen fichye oswa done ki efase.";
+}
+
+async function unavailableImagine() {
+  return "🎨 .imagine poko disponib: yon founisè imaj verifye poko konfigire. Pa gen okenn sèvis ekstèn ki rele.";
+}
+
+async function miscHelp() {
+  return "ℹ️ .misc — Èd NOVARA\nSèvi ak .menu oswa .help pou lis kòmand ki disponib. Kòmand sa a pa modifye done oswa sesyon.";
+}
+
+function registerSafeAdminMediaCommands(registerCommand) {
+  registerCommand({ name:"clearsession", description:"Bloke efasman sesyon WhatsApp pou pwoteje koneksyon ak done.", platforms:["whatsapp"], permission:"owner", execute:refuseSessionClear });
+  registerCommand({ name:"cleartmp", description:"Netwayaj tanporè rete dezaktive jiskaske anyè app dedye verifye.", platforms:["whatsapp"], permission:"owner", execute:unavailableTempCleanup });
+  registerCommand({ name:"imagine", description:"Jenerasyon imaj rete dezaktive jiskaske yon founisè verifye konfigire.", platforms:["whatsapp"], execute:unavailableImagine });
+  registerCommand({ name:"misc", description:"Bay èd jeneral sou kòmand NOVARA.", platforms:["whatsapp"], execute:miscHelp });
+}
+
 function registerSafeUtilityMediaCommands(registerCommand) {
   registerCommand({
     name: "clear",
@@ -103,4 +126,4 @@ function registerSafeUtilityMediaCommands(registerCommand) {
   });
 }
 
-module.exports = { quotedStickerSource, convertSticker, clearOwnReply, unavailableImageProvider, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands };
+module.exports = { quotedStickerSource, convertSticker, clearOwnReply, unavailableImageProvider, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, refuseSessionClear, unavailableTempCleanup, unavailableImagine, miscHelp, registerSafeAdminMediaCommands };
