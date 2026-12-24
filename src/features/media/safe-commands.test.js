@@ -131,7 +131,7 @@ test("ss, stickertelegram, sudo and tts are registered with fail-closed behavior
   assert.deepEqual(ss.aliases, ["ssweb", "screenshot"]);
   assert.deepEqual(telegram.aliases, ["tg"]);
   assert.equal(sudo.permission, "owner");
-  assert.match(await ss.execute({ args:["https://example.com"] }), /pa disponib/);
+  assert.match(await ss.execute({ args:["https://example.com"] }), /poko disponib/);
   assert.match(await telegram.execute(context()), /token sekirize/);
   assert.match(await sudo.execute({ isOwner:true }), /mòd sekirite/);
   assert.match(await sudo.execute({ isOwner:false }), /Se sèlman owner/);
