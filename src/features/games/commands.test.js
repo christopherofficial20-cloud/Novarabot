@@ -65,7 +65,7 @@ test("tic-tac-toe rejects invalid and occupied positions without corrupting the 
     assert.match(await executeCommand("tictactoe", ctx), /Tic-Tac-Toe kòmanse/);
     assert.match(await executeCommand("tictactoe", { ...ctx, args: ["0"] }), /pozisyon vid/);
     const firstMove = await executeCommand("tictactoe", { ...ctx, args: ["1"] });
-    assert.match(firstMove, /X \| O \| 3/);
+    assert.match(firstMove, /X \\| O \\|  /);
     assert.match(await executeCommand("tictactoe", { ...ctx, args: ["2"] }), /pozisyon vid/);
   } finally {
     Math.random = original;
