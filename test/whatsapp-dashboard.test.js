@@ -16,6 +16,9 @@ test("WhatsApp dashboard inline JavaScript parses", () => {
     assert.doesNotThrow(() => new vm.Script(inline));
     assert.match(html, /Disconnect — preserve data/);
     assert.match(html, /\/disconnect/);
+    assert.match(html, /Delete session permanently/);
+    assert.match(html, /\/delete/);
+    assert.match(html, /Type DELETE to confirm permanent removal/);
     assert.doesNotMatch(html, /Disconnect & delete/);
   }
 });
