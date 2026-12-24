@@ -36,6 +36,20 @@ function isPermanentStartupError(error) {
   const message = String(error?.message || error || "");
   return /WHATSAPP_AUTH_ENCRYPTION_KEY is required|must be a base64-encoded 32-byte key|Unsupported WhatsApp auth key version|checksum mismatch|migration marker does not match|auth verification missing file|Invalid legacy WhatsApp auth file path|unable to authenticate data|Unsupported state/i.test(message);
 }
+function selectPrimarySession(rows, configuredId = process.env.WHATSAPP_PRIMARY_SESSION_ID) {
+  const available = Array.isArray(rows) ? rows : [];
+  if (!available.length) return null;
+  const primaryId = String(configuredId || "").trim();
+  if (!primaryId) {
+    if (available.length === 1) return available[0];
+    throw new Error("WHATSAPP_PRIMARY_SESSION_ID must be configured when multiple WhatsApp sessions exist; refusing to start multiple sessions.");
+  }
+  const primary = available.find(row => String(row?.id || "") === primaryId);
+  if (!primary) {
+    throw new Error("Configured primary WhatsApp session is not present in the session registry; refusing to start any session.");
+  }
+  return primary;
+}
 function getReconnectDelay(retry, rateLimited = false) {
   if (rateLimited) return RATE_LIMIT_BACKOFF_MS;
   const maximum = Math.max(5000, Number(process.env.WHATSAPP_RECONNECT_MAX_MS || 60000));
@@ -254,6 +268,12 @@ function owns(id, ownerId) {
 }
 async function createSession(ownerId) {
   if (!ownerId || String(ownerId).length > 128) throw new Error("A valid owner ID is required.");
+  const active = [...sessions.values()].filter(entry =>
+    Boolean(entry.socket || entry.startPromise || entry.reconnectTimer)
+  );
+  if (active.length) {
+    throw new Error("NOVARA is in single-active-session mode. Wait for the current WhatsApp session to stop before creating another.");
+  }
   await ensureRoot();
   const id = crypto.randomUUID();
   const row = { id, ownerId:String(ownerId), createdAt:new Date().toISOString() };
@@ -305,6 +325,9 @@ async function startSocketInternal(id) {
       });
     }
     authState = await createNeonAuthState({ sessionId: id, legacyDirectory, baileys });
+    console.info("[NOVARA/WhatsApp] encrypted Neon auth state loaded", {
+      sessionId: id, registered: Boolean(authState.state?.creds?.registered)
+    });
   } else {
     authState = await baileys.useMultiFileAuthState(legacyDirectory);
   }
@@ -445,13 +468,22 @@ async function deleteSession(id,ownerId) {
 }
 async function restoreSessions() {
   await ensureRoot();
-  for (const row of registry.values()) {
-    if (sessions.has(row.id)) continue;
-    const entry={...row,status:"starting",updatedAt:new Date().toISOString(),qr:null,pairingCode:null,lastError:null,lastPairingAttemptAt:0,retry:0};
-    sessions.set(row.id,entry);
-    startSocket(row.id).catch(error=>setError(entry,error));
+  const rows = [...registry.values()];
+  const primary = selectPrimarySession(rows);
+  if (!primary) return 0;
+  const dormantSessions = rows.length - 1;
+  console.info("[NOVARA/WhatsApp] single active session selected; other sessions remain stored and offline", {
+    activeSessionCount: 1, dormantSessionCount: dormantSessions
+  });
+  if (!sessions.has(primary.id)) {
+    const entry={...primary,status:"starting",updatedAt:new Date().toISOString(),qr:null,pairingCode:null,lastError:null,lastPairingAttemptAt:0,retry:0};
+    sessions.set(primary.id,entry);
+    startSocket(primary.id).catch(error=>setError(entry,error));
   }
-  return sessions.size;
+  console.info("[NOVARA/WhatsApp] restored session registry", {
+    sessions: 1, dormantSessions
+  });
+  return 1;
 }
 async function stopAllSessions() {
   for (const entry of sessions.values()) {
@@ -460,4 +492,4 @@ async function stopAllSessions() {
   }
   sessions.clear();
 }
-module.exports={createSession,listSessions,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions,getReconnectDelay,isPermanentStartupError};
+module.exports={createSession,listSessions,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions,getReconnectDelay,isPermanentStartupError,selectPrimarySession};
