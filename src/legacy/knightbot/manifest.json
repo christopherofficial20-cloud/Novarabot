@@ -119,7 +119,10 @@
       "sourceSha": "9a0b3bfd09a09cdabe67adfb4292b559790c54ac",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Per-session owner-controlled automatic status read toggle; disabled by default and handled by the WhatsApp event pipeline."
     },
     {
       "name": "autotyping",
@@ -177,7 +180,10 @@
       "sourceSha": "6c777fe93d7bd2491568dd6737450fc02bb932f4",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Owner-only refusal by design: never deletes, resets, overwrites, or disconnects WhatsApp authentication/session data."
     },
     {
       "name": "cleartmp",
@@ -185,7 +191,10 @@
       "sourceSha": "ad2d8594a4092b20b469b2030b296b16ed8c0826",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Owner-only safe no-op until a dedicated NOVARA-owned temporary directory is defined; it deletes no files."
     },
     {
       "name": "compliment",
@@ -383,7 +392,10 @@
       "sourceSha": "de6d1093eab231273bfc4b964e623a99f0b7f840",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Instagram public-photo to WhatsApp sticker adapter using the configured Cobalt provider; bounded downloads and image processing."
     },
     {
       "name": "imagine",
@@ -391,7 +403,10 @@
       "sourceSha": "db394a0e2b124635a99caf8e390ce20df3cbdd8c",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Safe provider-unavailable response; no image provider is called until a verified server-side adapter is configured."
     },
     {
       "name": "img-blur",
@@ -479,7 +494,10 @@
       "sourceSha": "2005b2e7a788232130901c085c219fd4dae0ebcd",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "NOVARA help and command guidance; read-only."
     },
     {
       "name": "mute",
@@ -517,7 +535,10 @@
       "sourceSha": "cc38bc0cd82865d87aada60cc490b5a51087140c",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Owner-only guidance to the private pairing dashboard; does not create pairing codes or alter existing sessions."
     },
     {
       "name": "pies",
@@ -555,7 +576,10 @@
       "sourceSha": "9c3a2b067ae0df6afd4bc6566266cf610569f7ce",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Owner-only per-session private-message blocking with cooldown notices; integrated in inbound message handling and disabled by default."
     },
     {
       "name": "promote",
@@ -583,7 +607,10 @@
       "sourceSha": "254ea9a34924884c46e2ad478a54a42c16e86624",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Safe provider-unavailable response; no image is uploaded to an unverified provider."
     },
     {
       "name": "removebg",
@@ -591,7 +618,10 @@
       "sourceSha": "c6e5fe16705fe2583231a3e8a27e4c451a2c6a4e",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Safe provider-unavailable response; no image is uploaded to an unverified provider."
     },
     {
       "name": "resetlink",
@@ -689,7 +719,10 @@
       "sourceSha": "5f4982bf76f79403525217e57490b1c98b41060a",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Alias of .play; searches Deezer and sends only its official 30-second preview, not a full track."
     },
     {
       "name": "sora",
@@ -697,7 +730,10 @@
       "sourceSha": "43aa606afacd22d1f2da928e1450834315f49981",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Safe provider-unavailable response; no Sora credentials or external service is used."
     },
     {
       "name": "spotify",
@@ -705,7 +741,10 @@
       "sourceSha": "8a741c92631599dbc6bf9296787f8cdd3a017ba7",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Safe provider-unavailable response; no Spotify credentials or unofficial download service is used."
     },
     {
       "name": "ss",
@@ -713,7 +752,10 @@
       "sourceSha": "48c14784679fb20f49cd62707caab658809fbdd1",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Screenshot is fail-closed until a provider with SSRF protections is configured; arbitrary URLs are not fetched."
     },
     {
       "name": "staff",
@@ -761,7 +803,10 @@
       "sourceSha": "e103031e43458d35dba900bfb895e02a5d75da3a",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Fail-closed until an authorized Telegram integration is configured; legacy tokens are not used."
     },
     {
       "name": "stupid",
@@ -779,7 +824,10 @@
       "sourceSha": "2b967479a6cf892beb3fc7343a3b30c4dfa8fc82",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Owner-only status response; privilege grants remain disabled until an auditable allowlist and permission store exist."
     },
     {
       "name": "tag",
@@ -897,7 +945,10 @@
       "sourceSha": "46cef4fbaae7463798ef193798c79a00a640ccd6",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Text-to-speech remains unavailable until a verified provider is configured; input is length-limited and no temporary audio is created."
     },
     {
       "name": "twitter",
@@ -905,7 +956,10 @@
       "sourceSha": "6178e1c6ce1bf8a2ce567156c7f82e9ce97b5a20",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "X/Twitter download remains unavailable without a verified provider; only exact public X/Twitter URL hosts are accepted."
     },
     {
       "name": "unban",
@@ -933,7 +987,10 @@
       "sourceSha": "3d2496552141b6471233c0d38acad7c2414f279d",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Owner-only read-only information and public RSS/Atom news guidance; does not modify NOVARA, files, database, configuration, or sessions."
     },
     {
       "name": "url",
@@ -951,7 +1008,10 @@
       "sourceSha": "51cbed0bf997e4a4f7252b65d4cdea3cef865a39",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Public TikTok, Instagram and Facebook video routing through existing validated adapters; unsupported domains fail closed."
     },
     {
       "name": "viewonce",
@@ -959,7 +1019,10 @@
       "sourceSha": "99eedb25ef4a793e8e56ad1f310d9c642d1a7e90",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Privacy-preserving information command; explicitly refuses to bypass, save, or republish View Once content."
     },
     {
       "name": "vv2",
@@ -967,7 +1030,10 @@
       "sourceSha": "8b4724bc4973f30278e330a12f3088b0e085c3b1",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "safe-fallback-native",
+      "nativeEquivalent": true,
+      "nativeHandler": true,
+      "notes": "Alias of .viewonce; explicitly refuses to bypass, save, or republish View Once content."
     },
     {
       "name": "warn",
