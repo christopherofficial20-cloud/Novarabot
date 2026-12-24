@@ -1,4 +1,5 @@
 "use strict";
+const { registerCommand } = require("./command-registry");
 const { registerNovaraCommands } = require("../features/novara/commands");
 const { registerCommunityCommands } = require("../features/community/commands");
 const { registerModerationCommands } = require("../features/moderation/commands");
@@ -18,6 +19,7 @@ const { registerDeleteCommand } = require("../features/moderation/delete");
 const { registerHidetagCommand } = require("../features/community/hidetag");
 const { registerAutoLikeCommand } = require("../features/utility/autolike");
 const { registerSaveStatusCommand } = require("../features/utility/savestatus");
+const { registerAICommands } = require("../features/ai/commands");
 
 function registerAllCommands() {
   registerNovaraCommands();
@@ -39,6 +41,7 @@ function registerAllCommands() {
   registerHidetagCommand();
   registerAutoLikeCommand();
   registerSaveStatusCommand();
+  registerAICommands(registerCommand);
 }
 
 module.exports = { registerAllCommands };
