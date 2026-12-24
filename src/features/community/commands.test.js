@@ -60,7 +60,7 @@ test("character and simp meters stay within 0-100 and explain they are entertain
   }
 });
 
-test("ship requires two members and returns two distinct mentions", async () => {
+test("ship requires two members and returns a compatibility score as text", async () => {
   const missing = await executeCommand("ship", context({ mentionedJids: ["one@s.whatsapp.net"] }));
   assert.match(missing, /Tag de moun/);
 
@@ -76,8 +76,8 @@ test("ship requires two members and returns two distinct mentions", async () => 
       ] })
     }
   }));
-  assert.equal(typeof result, "object");
-  assert.deepEqual(result.mentions, ["one@s.whatsapp.net", "two@s.whatsapp.net"]);
-  assert.match(result.text, /NOVARA Match/);
-  assert.match(result.text, /%/);
+  assert.equal(typeof result, "string");
+  assert.match(result, /NOVARA Match/);
+  assert.match(result, /\d+%/);
+  assert.match(result, /amizman sèlman/);
 });
