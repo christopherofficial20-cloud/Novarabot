@@ -129,7 +129,7 @@ test("song remains an alias of the existing safe Deezer preview command", () => 
 test("ss, stickertelegram, sudo and tts are registered with fail-closed behavior", async () => {
   const registered = [];
   registerSafeNextMediaCommands(command => registered.push(command));
-  assert.deepEqual(registered.map(command => command.name), ["ss", "stickertelegram", "sudo", "tts", "twitter"]);
+  assert.deepEqual(registered.map(command => command.name), ["ss", "stickertelegram", "sudo", "tts", "twitter", "video"]);
   const [ss, telegram, sudo, tts, twitter] = registered;
   assert.deepEqual(ss.aliases, ["ssweb", "screenshot"]);
   assert.deepEqual(telegram.aliases, ["tg"]);
