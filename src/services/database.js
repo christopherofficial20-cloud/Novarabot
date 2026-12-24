@@ -84,7 +84,7 @@ async function loadWhatsAppAuthFiles(sessionId, fileNames) {
 async function saveWhatsAppAuthFiles(sessionId, files) {
   const client = requirePool();
   if (!Array.isArray(files) || files.length === 0) return 0;
-  const chunkSize = 150;
+  const chunkSize = 500;
   for (let offset = 0; offset < files.length; offset += chunkSize) {
     const chunk = files.slice(offset, offset + chunkSize);
     const values = [];
