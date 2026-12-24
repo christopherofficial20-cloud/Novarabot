@@ -5,6 +5,7 @@ const path=require("node:path");
 const crypto=require("node:crypto");
 const manager=require("../platforms/whatsapp/session-manager");
 const autoLike=require("../features/utility/autolike");
+const { getVolumeDiagnostics }=require("./volume-diagnostics");
 
 function tokenOwners() {
   try {
@@ -48,6 +49,12 @@ function startWhatsAppSessionApi() {
         return res.end(html);
       }
       if(req.method==="GET" && pathname==="/health") return send(res,200,{ok:true,service:"novara-whatsapp-session-api"});
+      if(req.method==="GET" && pathname==="/_admin/diagnostics/volume") {
+        const supplied=String(req.headers.authorization || "").replace(/^Bearer\\s+/i,"").trim();
+        if(!tokenMatches(process.env.WHATSAPP_SESSION_API_TOKEN,supplied))
+          return send(res,401,{error:"Unauthorized"});
+        return send(res,200,{ok:true,readOnly:true,...await getVolumeDiagnostics()});
+      }
       const ownerId=authenticate(req);
       if(!ownerId) return send(res,401,{error:"Unauthorized"});
       if(req.method==="GET" && pathname==="/api/whatsapp/autolike")
