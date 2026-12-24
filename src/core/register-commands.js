@@ -1,5 +1,6 @@
 "use strict";
 const { registerNovaraCommands } = require("../features/novara/commands");
+const { registerCommand } = require("./command-registry");
 const { registerCommunityCommands } = require("../features/community/commands");
 const { registerModerationCommands } = require("../features/moderation/commands");
 const { registerAntideleteCommand } = require("../features/moderation/antidelete");
@@ -35,7 +36,7 @@ function registerAllCommands() {
   registerGoodbyeCommand();
   registerTopMembersCommand();
   registerGroupInfoCommand();
-  registerGroupManagementCommands(require("./command-registry").registerCommand);
+  registerGroupManagementCommands(registerCommand);
   registerStaffCommand();
   registerDeleteCommand();
   registerHidetagCommand();
