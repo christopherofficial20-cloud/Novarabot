@@ -49,7 +49,9 @@
       "sourceSha": "2edce4b19a6ffb660d007d86671edb72226065b6",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp group bot-detection warning; disabled by default, requires NOVARA to be a group admin, and warns only rather than deleting messages or removing members."
     },
     {
       "name": "anticall",
@@ -203,7 +205,9 @@
       "sourceSha": "2bf38b8361274fd0b1677fbb07a1fadac30dd62a",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "Covered by NOVARA-native .delete/.del; deletes only the specifically replied-to message and requires the platform permissions documented for WhatsApp/Discord."
     },
     {
       "name": "demote",
@@ -597,7 +601,9 @@
       "sourceSha": "732e95378308516a1cf70e277e7d684b9ee0ec4c",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "Covered by NOVARA-native owner-only .savestatus/.save-status; manually saves supported incoming status media to the owner's private chat, with a short in-memory cache."
     },
     {
       "name": "setpp",
@@ -693,7 +699,9 @@
       "sourceSha": "df1093cc9ce58931ca2bd6234cfe6956e0db9691",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "Covered by NOVARA-native .staff/.admins/.adminlist; lists WhatsApp group administrators or Discord server administrators subject to available member cache/intents."
     },
     {
       "name": "sticker",
@@ -701,7 +709,9 @@
       "sourceSha": "6f3e20bf2c04feb5d026c339849911853154600e",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "Covered by NOVARA-native .sticker/.s; converts a supplied or replied-to image to WebP sticker format, with size/type validation and tests."
     },
     {
       "name": "sticker-alt",
