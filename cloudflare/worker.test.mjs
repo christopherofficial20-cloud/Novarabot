@@ -65,9 +65,10 @@ test("rewrites Railway redirects to remain on the edge hostname", async () => {
 });
 
 test("blocks unsupported methods", async () => {
-  const response = await handleRequest(
-    new Request("https://novara.example/health", { method: "TRACE" }),
-    env
-  );
+  const response = await handleRequest({
+    url: "https://novara.example/health",
+    method: "TRACE",
+    headers: new Headers()
+  }, env);
   assert.equal(response.status, 405);
 });
