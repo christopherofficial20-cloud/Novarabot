@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { quotedStickerSource, convertSticker, clearOwnReply, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, registerSafeAdminMediaCommands } = require("./safe-commands");
+const { quotedStickerSource, convertSticker, clearOwnReply, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, registerSafeAdminMediaCommands, registerSafeStreamingCommands } = require("./safe-commands");
 
 function context(message = { message:{ extendedTextMessage:{ contextInfo:{
   stanzaId:"quoted-1", participant:"user@s.whatsapp.net",
@@ -100,4 +100,24 @@ test("clearsession, cleartmp, imagine and misc are registered safely", async () 
   assert.match(await clearTmp.execute(context()), /Pa gen fichye oswa done ki efase/);
   assert.match(await imagine.execute(context()), /founisè imaj verifye/);
   assert.match(await misc.execute(context()), /Èd NOVARA/);
+});
+
+test("pair, sora and spotify are registered with safe provider behavior", async () => {
+  const registered = [];
+  registerSafeStreamingCommands(command => registered.push(command));
+  assert.deepEqual(registered.map(command => command.name), ["pair", "sora", "spotify"]);
+  const [pair, sora, spotify] = registered;
+  assert.equal(pair.permission, "owner");
+  assert.match(await pair.execute(context()), /dashboard prive NOVARA/);
+  assert.match(await sora.execute(context()), /founisè videyo Sora verifye/);
+  assert.match(await spotify.execute(context()), /entegrasyon Spotify verifye/);
+});
+
+test("song remains an alias of the existing safe Deezer preview command", () => {
+  const { registerPlayCommand } = require("./play");
+  const registered = [];
+  registerPlayCommand(command => registered.push(command));
+  assert.equal(registered.length, 1);
+  assert.ok(registered[0].aliases.includes("song"));
+  assert.match(registered[0].description, /preview ofisyèl 30 segonn Deezer/);
 });

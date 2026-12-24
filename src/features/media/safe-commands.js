@@ -105,6 +105,24 @@ function registerSafeAdminMediaCommands(registerCommand) {
   registerCommand({ name:"misc", description:"Bay èd jeneral sou kòmand NOVARA.", platforms:["whatsapp"], execute:miscHelp });
 }
 
+async function pairViaDashboard() {
+  return "🔐 .pair pa jenere ni pa chanje kòd koneksyon nan chat. Pou konekte yon nouvo aparèy, sèvi ak dashboard prive NOVARA a ak pwosesis pairing ki deja pwoteje a. Sesyon ki egziste yo rete entak.";
+}
+
+async function unavailableSora() {
+  return "🎬 .sora poko disponib: pa gen founisè videyo Sora verifye ki konekte. Pa gen okenn kle oswa sèvis ki itilize.";
+}
+
+async function unavailableSpotify() {
+  return "🎧 .spotify poko disponib: pa gen entegrasyon Spotify verifye ki konfigire. Itilize .song pou preview mizik Deezer ki disponib la.";
+}
+
+function registerSafeStreamingCommands(registerCommand) {
+  registerCommand({ name:"pair", description:"Montre pwosesis pairing sekirize atravè dashboard prive NOVARA.", platforms:["whatsapp"], permission:"owner", execute:pairViaDashboard });
+  registerCommand({ name:"sora", description:"Jenerasyon videyo rete dezaktive jiskaske yon founisè verifye konfigire.", platforms:["whatsapp"], execute:unavailableSora });
+  registerCommand({ name:"spotify", description:"Spotify rete dezaktive jiskaske yon entegrasyon verifye konfigire.", platforms:["whatsapp"], execute:unavailableSpotify });
+}
+
 function registerSafeUtilityMediaCommands(registerCommand) {
   registerCommand({
     name: "clear",
@@ -126,4 +144,4 @@ function registerSafeUtilityMediaCommands(registerCommand) {
   });
 }
 
-module.exports = { quotedStickerSource, convertSticker, clearOwnReply, unavailableImageProvider, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, refuseSessionClear, unavailableTempCleanup, unavailableImagine, miscHelp, registerSafeAdminMediaCommands };
+module.exports = { quotedStickerSource, convertSticker, clearOwnReply, unavailableImageProvider, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, refuseSessionClear, unavailableTempCleanup, unavailableImagine, miscHelp, registerSafeAdminMediaCommands, pairViaDashboard, unavailableSora, unavailableSpotify, registerSafeStreamingCommands };
