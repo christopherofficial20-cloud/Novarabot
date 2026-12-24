@@ -545,7 +545,9 @@
       "sourceSha": "e9a9964a6a3e854b1ce66c149de889f24a1ec441",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp .play searches Deezer metadata and sends only the official 30-second preview; no full-track download, secrets, or persistent audio storage. Provider API availability may change."
     },
     {
       "name": "pmblocker",
