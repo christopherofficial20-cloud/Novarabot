@@ -60,9 +60,23 @@ test("character and simp meters stay within 0-100 and explain they are entertain
   }
 });
 
-test("ship requires two members and returns a compatibility score as text", async () => {
-  const missing = await executeCommand("ship", context({ mentionedJids: ["one@s.whatsapp.net"] }));
-  assert.match(missing, /Tag de moun/);
+test("ship requires two distinct group members and returns two real WhatsApp mentions", async () => {
+  const missing = await executeCommand("ship", context({
+    chatId: "community@g.us",
+    mentionedJids: ["one@s.whatsapp.net"],
+    sock: { user: { id: "bot@s.whatsapp.net" }, groupMetadata: async () => ({ participants: [] }) }
+  }));
+  assert.match(missing, /Tag de moun diferan/);
+
+  const duplicate = await executeCommand("ship", context({
+    chatId: "community@g.us",
+    mentionedJids: ["one@s.whatsapp.net", "one@s.whatsapp.net"],
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({ participants: [{ id: "one@s.whatsapp.net" }] })
+    }
+  }));
+  assert.match(duplicate, /Tag de moun diferan/);
 
   const result = await executeCommand("ship", context({
     chatId: "community@g.us",
@@ -76,8 +90,24 @@ test("ship requires two members and returns a compatibility score as text", asyn
       ] })
     }
   }));
-  assert.equal(typeof result, "string");
-  assert.match(result, /NOVARA Match/);
-  assert.match(result, /\d+%/);
-  assert.match(result, /amizman sèlman/);
+  assert.equal(typeof result, "object");
+  assert.deepEqual(result.mentions, ["one@s.whatsapp.net", "two@s.whatsapp.net"]);
+  assert.match(result.text, /NOVARA Match/);
+  assert.match(result.text, /\d+%/);
+  assert.match(result.text, /amizman sèlman/);
+});
+
+test("ship rejects mentions that are not members of the current group", async () => {
+  const result = await executeCommand("ship", context({
+    chatId: "community@g.us",
+    mentionedJids: ["one@s.whatsapp.net", "outsider@s.whatsapp.net"],
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({ participants: [
+        { id: "bot@s.whatsapp.net" },
+        { id: "one@s.whatsapp.net" }
+      ] })
+    }
+  }));
+  assert.match(result, /Tag de manm diferan/);
 });
