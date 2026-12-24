@@ -27,6 +27,7 @@ function makeContext(overrides = {}) {
     platform:"whatsapp",
     isGroup:true,
     isAdmin:true,
+    senderId:"222222:3@s.whatsapp.net",
     chatId:"120363000000000000@g.us",
     args:["Nou","non"],
     sock,
