@@ -5,7 +5,7 @@ const ALLOWED_PREVIEW_HOSTS = new Set(["cdnt-preview.dzcdn.net"]);
 const MAX_QUERY_LENGTH = 100;
 
 function validateQuery(value) {
-  const query = String(value || "").replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim().replace(/\\s+/g, " ");
+  const query = String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().replace(/\s+/g, " ");
   if (!query || query.length > MAX_QUERY_LENGTH) return null;
   return query;
 }
@@ -60,9 +60,9 @@ async function sendPlay(ctx, options = {}) {
   if (result.error) return result.error;
   const track = result.tracks[0];
   const caption = "🎵 " + track.title + " — " + track.artist +
-    (track.album ? "\\n💿 " + track.album : "") +
-    "\\n⏱️ Preview ofisyèl 30 segonn · Deezer" +
-    "\\n🔗 " + track.trackUrl;
+    (track.album ? "\n💿 " + track.album : "") +
+    "\n⏱️ Preview ofisyèl 30 segonn · Deezer" +
+    "\n🔗 " + track.trackUrl;
   await ctx.sock.sendMessage(ctx.chatId, {
     audio:{ url:track.previewUrl },
     mimetype:"audio/mpeg",
