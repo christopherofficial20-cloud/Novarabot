@@ -4,6 +4,12 @@ on:
     branches: [main, "migration/**"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      confirm_production_migrations:
+        description: "Type APPLY_NEON_MIGRATIONS to confirm production database migrations"
+        required: true
+        type: string
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -18,7 +24,7 @@ jobs:
 
   deploy-migrations:
     name: Apply Neon migrations (main only)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm_production_migrations == 'APPLY_NEON_MIGRATIONS')
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -35,7 +41,7 @@ jobs:
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
         run: |
           if [ -z "$DATABASE_URL_UNPOOLED" ]; then
-            echo "::warning::DATABASE_URL_UNPOOLED is not configured; migrations were not run. Apply migrations through the Neon migration workflow or configure this GitHub Actions secret."
-            exit 0
+            echo "::error::DATABASE_URL_UNPOOLED is not configured; migrations were not run."
+            exit 1
           fi
           npm run db:migrate
