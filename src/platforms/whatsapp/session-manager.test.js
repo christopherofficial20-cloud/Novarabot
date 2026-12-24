@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { getReconnectDelay, isPermanentStartupError } = require("./session-manager");
+const { getReconnectDelay, isPermanentStartupError, selectPrimarySession } = require("./session-manager");
 
 test("WhatsApp startup retries use bounded exponential backoff", () => {
   const previous = process.env.WHATSAPP_RECONNECT_MAX_MS;
@@ -31,4 +31,31 @@ test("permanent auth and encryption failures do not trigger blind retries", () =
 test("transient Neon and network errors remain retryable", () => {
   assert.equal(isPermanentStartupError(new Error("connect ETIMEDOUT")), false);
   assert.equal(isPermanentStartupError(new Error("Neon database temporarily unavailable")), false);
+});
+
+test("single-session restore selects only the configured primary session", () => {
+  const rows = [
+    { id: "3f86e256-7ccb-4d7c-81e1-a77fe4855e68" },
+    { id: "c91e386e-f359-41ff-98c4-a80aa4e75ef8" },
+    { id: "13de4b04-cf2a-4895-a4b2-6f8f36979099" }
+  ];
+  assert.equal(
+    selectPrimarySession(rows, "c91e386e-f359-41ff-98c4-a80aa4e75ef8"),
+    rows[1]
+  );
+});
+
+test("single-session restore fails closed when multiple sessions have no primary", () => {
+  const rows = [{ id: "session-one" }, { id: "session-two" }];
+  assert.throws(() => selectPrimarySession(rows, ""), /refusing to start multiple sessions/);
+});
+
+test("single-session restore fails closed when the configured primary is missing", () => {
+  const rows = [{ id: "session-one" }, { id: "session-two" }];
+  assert.throws(() => selectPrimarySession(rows, "unknown-session"), /not present in the session registry/);
+});
+
+test("a single registered session remains automatically restorable without extra configuration", () => {
+  const row = { id: "only-session" };
+  assert.equal(selectPrimarySession([row], ""), row);
 });
