@@ -31,7 +31,7 @@ async function loadWhatsAppRegistry() {
   const client = getPool();
   if (!client) return [];
   const result = await client.query(
-    "SELECT id, owner_id AS \"ownerId\", created_at AS \"createdAt\" FROM public.whatsapp_session_registry ORDER BY created_at"
+    "SELECT id, owner_id AS \"ownerId\", created_at AS \"createdAt\", is_active AS \"isActive\" FROM public.whatsapp_session_registry ORDER BY created_at"
   );
   return result.rows.map(row => ({
     id: row.id,
