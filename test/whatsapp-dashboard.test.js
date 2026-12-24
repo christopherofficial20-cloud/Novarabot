@@ -14,5 +14,8 @@ test("WhatsApp dashboard inline JavaScript parses", () => {
     const inline = scripts.map(match => match[1]).filter(source => source.trim()).at(-1);
     assert.ok(inline, "expected non-empty inline dashboard JavaScript");
     assert.doesNotThrow(() => new vm.Script(inline));
+    assert.match(html, /Disconnect — preserve data/);
+    assert.match(html, /\/disconnect/);
+    assert.doesNotMatch(html, /Disconnect & delete/);
   }
 });
