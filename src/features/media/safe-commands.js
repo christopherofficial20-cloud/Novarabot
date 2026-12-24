@@ -1,0 +1,90 @@
+"use strict";
+
+const { downloadMediaMessage } = require("@whiskeysockets/baileys");
+const sharp = require("sharp");
+
+const MAX_STICKER_BYTES = 8 * 1024 * 1024;
+const MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
+const MAX_PIXELS = 40_000_000;
+
+function quotedStickerSource(ctx) {
+  const quoted = ctx.message?.message?.extendedTextMessage?.contextInfo;
+  if (!quoted?.quotedMessage?.stickerMessage || !quoted.stanzaId) return null;
+  return {
+    key: {
+      remoteJid: ctx.chatId,
+      id: quoted.stanzaId,
+      participant: quoted.participant || undefined
+    },
+    message: quoted.quotedMessage
+  };
+}
+
+async function convertSticker(ctx, { crop = false, download = downloadMediaMessage, sharpFactory = sharp } = {}) {
+  const source = quotedStickerSource(ctx);
+  if (!source) return crop
+    ? "Reponn dirèkteman sou yon sticker ak .stickercrop."
+    : "Reponn dirèkteman sou yon sticker ak .simage.";
+  const declared = Number(source.message.stickerMessage.fileLength || 0);
+  if (declared > MAX_STICKER_BYTES) return "Sticker la twò gwo. Limit la se 8 MB.";
+  const input = await download(source, "buffer", {}, {
+    logger: ctx.sock?.logger,
+    reuploadRequest: ctx.sock?.updateMediaMessage
+  });
+  if (!Buffer.isBuffer(input) || !input.length || input.length > MAX_STICKER_BYTES) {
+    return "Sticker la vid oswa li depase limit 8 MB.";
+  }
+  let pipeline = sharpFactory(input, { limitInputPixels: MAX_PIXELS, animated: false, pages: 1 }).rotate();
+  if (crop) {
+    const meta = await pipeline.metadata();
+    if (!meta.width || !meta.height) return "NOVARA pa kapab li dimansyon sticker sa a.";
+    const side = Math.min(meta.width, meta.height);
+    pipeline = sharpFactory(input, { limitInputPixels: MAX_PIXELS, animated: false, pages: 1 })
+      .extract({
+        left: Math.floor((meta.width - side) / 2),
+        top: Math.floor((meta.height - side) / 2),
+        width: side,
+        height: side
+      });
+  }
+  const output = await pipeline.png().toBuffer();
+  if (!Buffer.isBuffer(output) || !output.length || output.length > MAX_OUTPUT_BYTES) {
+    return "Imaj rezilta a depase limit 8 MB.";
+  }
+  await ctx.sock.sendMessage(ctx.chatId, {
+    image: output,
+    caption: crop ? "✂️ Sticker koupe an PNG." : "🖼️ Sticker konvèti an PNG."
+  }, { quoted: ctx.message });
+  return null;
+}
+
+async function clearOwnReply(ctx) {
+  const sent = await ctx.sock.sendMessage(ctx.chatId, { text: "🧹 .clear efase sèlman mesaj konfimasyon NOVARA sa a; li pa efase istwa chat la." }, { quoted: ctx.message });
+  if (sent?.key) {
+    await ctx.sock.sendMessage(ctx.chatId, { delete: sent.key });
+  }
+  return null;
+}
+
+function registerSafeUtilityMediaCommands(registerCommand) {
+  registerCommand({
+    name: "clear",
+    description: "Efase sèlman mesaj konfimasyon NOVARA a; pa efase mesaj chat.",
+    platforms: ["whatsapp"],
+    execute: clearOwnReply
+  });
+  registerCommand({
+    name: "simage",
+    description: "Konvèti sticker ou reponn lan an PNG.",
+    platforms: ["whatsapp"],
+    execute: ctx => convertSticker(ctx)
+  });
+  registerCommand({
+    name: "stickercrop",
+    description: "Koupe sticker ou reponn lan an kare epi voye PNG.",
+    platforms: ["whatsapp"],
+    execute: ctx => convertSticker(ctx, { crop: true })
+  });
+}
+
+module.exports = { quotedStickerSource, convertSticker, clearOwnReply, registerSafeUtilityMediaCommands };
