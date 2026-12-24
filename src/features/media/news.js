@@ -78,7 +78,7 @@ function decodeEntities(value) {
 }
 
 function readTag(block, tag) {
-  const match = block.match(new RegExp("<" + tag + "(?:\s[^>]*)?>([\s\S]*?)</" + tag + "\s*>","i"));
+  const match = block.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + "\\s*>","i"));
   return match ? decodeEntities(match[1]) : "";
 }
 
