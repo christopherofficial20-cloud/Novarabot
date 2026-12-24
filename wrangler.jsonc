@@ -5,7 +5,11 @@
   "compatibility_date": "2026-12-23",
   "workers_dev": true,
   "preview_urls": true,
-  "previews": {},
+  "previews": {
+    "vars": {
+      "RAILWAY_ORIGIN": "https://novarabot-production.up.railway.app"
+    }
+  },
   "vars": {
     "RAILWAY_ORIGIN": "https://novarabot-production.up.railway.app"
   }
