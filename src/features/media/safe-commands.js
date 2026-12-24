@@ -66,6 +66,22 @@ async function clearOwnReply(ctx) {
   return null;
 }
 
+
+async function unavailableImageProvider(ctx, command) {
+  return "Kòmand ." + command + " la poko disponib: NOVARA poko gen yon founisè imaj verifye ki konfigire. Ansyen sèvis la dezaktive pou pwoteje done ak lyen ou yo.";
+}
+
+function registerUnavailableMediaCommands(registerCommand) {
+  for (const name of ["remini", "removebg"]) {
+    registerCommand({
+      name,
+      description: "Fonksyon imaj la rete dezaktive jiskaske yon founisè verifye konfigire.",
+      platforms: ["whatsapp"],
+      execute: ctx => unavailableImageProvider(ctx, name)
+    });
+  }
+}
+
 function registerSafeUtilityMediaCommands(registerCommand) {
   registerCommand({
     name: "clear",
@@ -87,4 +103,4 @@ function registerSafeUtilityMediaCommands(registerCommand) {
   });
 }
 
-module.exports = { quotedStickerSource, convertSticker, clearOwnReply, registerSafeUtilityMediaCommands };
+module.exports = { quotedStickerSource, convertSticker, clearOwnReply, unavailableImageProvider, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands };

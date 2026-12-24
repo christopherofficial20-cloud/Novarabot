@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { quotedStickerSource, convertSticker, clearOwnReply } = require("./safe-commands");
+const { quotedStickerSource, convertSticker, clearOwnReply, registerUnavailableMediaCommands } = require("./safe-commands");
 
 function context(message = { message:{ extendedTextMessage:{ contextInfo:{
   stanzaId:"quoted-1", participant:"user@s.whatsapp.net",
@@ -59,4 +59,16 @@ test("clear deletes only the bot's own confirmation message",async()=>{
   await clearOwnReply(ctx);
   assert.equal(ctx.sent.length,2);
   assert.deepEqual(ctx.sent[1][1],{delete:{id:"bot-reply",remoteJid:"chat@s.whatsapp.net"}});
+});
+
+
+test("remini and removebg fail closed without calling legacy providers",async()=>{
+  const registered=[];
+  registerUnavailableMediaCommands(command=>registered.push(command));
+  assert.deepEqual(registered.map(command=>command.name),["remini","removebg"]);
+  for (const command of registered) {
+    const result=await command.execute(context());
+    assert.match(result,/poko disponib/);
+    assert.match(result,/founisè imaj verifye/);
+  }
 });
