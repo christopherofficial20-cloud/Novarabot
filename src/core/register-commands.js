@@ -10,6 +10,7 @@ const { registerTagNotAdminCommand } = require("../features/community/tagnotadmi
 const { registerUtilityCommands } = require("../features/utility/commands");
 const { registerGameCommands } = require("../features/games/commands");
 const { registerMediaCommands } = require("../features/media/commands");
+const { registerStickerTools } = require("../features/media/sticker-tools");
 const { registerWelcomeCommand } = require("../features/community/welcome");
 const { registerGoodbyeCommand } = require("../features/community/goodbye");
 const { registerTopMembersCommand } = require("../features/community/topmembers");
@@ -32,6 +33,7 @@ function registerAllCommands() {
   registerUtilityCommands();
   registerGameCommands();
   registerMediaCommands();
+  registerStickerTools(registerCommand);
   registerWelcomeCommand();
   registerGoodbyeCommand();
   registerTopMembersCommand();

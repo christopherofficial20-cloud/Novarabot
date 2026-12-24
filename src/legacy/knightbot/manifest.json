@@ -625,7 +625,9 @@
       "sourceSha": "3d7d8b192902e402c76a63d48a0d8059e58d9d40",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp owner-only profile-picture update; quoted image/sticker, in-memory JPEG normalization, no temporary files."
     },
     {
       "name": "settings",
@@ -811,7 +813,9 @@
       "sourceSha": "166560c7f0bb0c68e28e204cbca3ec811759f83d",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp sticker metadata rewrite; quoted sticker only, bounded in-memory processing, no original-message mutation."
     },
     {
       "name": "textmaker",
