@@ -241,7 +241,9 @@
       "sourceSha": "bff23c559ffb77c6dff7ad96d913280aa563ec5c",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp adapter uses a configured Cobalt API endpoint; accepts public HTTPS Facebook links only and validates returned media URLs."
     },
     {
       "name": "fact",
@@ -391,7 +393,9 @@
       "sourceSha": "a343bbd2225b7ef898ee6c8e936680f5455d0e23",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp adapter uses a configured Cobalt API endpoint; accepts public HTTPS Instagram links only and validates returned media URLs."
     },
     {
       "name": "insult",
@@ -803,7 +807,9 @@
       "sourceSha": "c397d28a0b660d45cf73fc65e6031da96d961783",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp adapter uses TikWM; accepts public HTTPS TikTok links only and restricts returned media URLs to TikWM/TikTok hosts."
     },
     {
       "name": "topmembers",
