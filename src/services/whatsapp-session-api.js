@@ -89,6 +89,11 @@ function startWhatsAppSessionApi() {
       if(!ownerId) return send(res,401,{error:"Unauthorized"});
       if(ownerId==="admin" && req.method==="GET" && pathname==="/api/admin/summary")
         return send(res,200,{summary:await database.getWhatsAppAdminSummary()});
+      if(ownerId==="admin" && req.method==="GET" && pathname==="/api/admin/sessions") {
+        const sessions=await manager.listAllSessionSummaries();
+        const counts=sessions.reduce((out,item)=>{out[item.status]=(out[item.status]||0)+1;return out;},{});
+        return send(res,200,{sessions,counts});
+      }
       if(ownerId==="admin" && req.method==="GET" && pathname==="/api/admin/access-requests") {
         const status=url.searchParams.get("status")||"pending";
         const allowed=["pending","code_issued","verified","approved","rejected","expired","all"];
