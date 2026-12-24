@@ -325,7 +325,9 @@
       "sourceSha": "9d207983a3909a0076d2e793c48cd63b36e1819f",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native WhatsApp group management: admins can change the group subject and description, or update the group photo by replying to an image/sticker; sender and bot admin checks are required, image downloads are capped at 8 MB, and temporary files are cleaned up."
     },
     {
       "name": "groupstatus",
