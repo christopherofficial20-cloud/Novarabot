@@ -5,8 +5,8 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 
 ## Current migration count
 - 106/106 source files preserved.
-- 69/106 commands have NOVARA-native implementations tracked in the migration inventory.
-- 37/106 remain to be adapted and reviewed.
+- 70/106 commands have NOVARA-native implementations tracked in the migration inventory.
+- 36/106 remain to be adapted and reviewed.
 
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
@@ -30,6 +30,7 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - `.topmembers`: shows the five most active members in the current WhatsApp group. NOVARA counts incoming group messages from the moment the feature is deployed; counts are stored in `data/message-counts.json` or `NOVARA_DATA_DIR`.
 - `.staff` / `.admins` / `.adminlist`: lists WhatsApp group administrators or Discord server administrators. Discord results use the members currently cached by the bot; list completeness depends on the Server Members intent and available cache.
 - `.groupinfo` / `.infogroup`: displays the group name, member count, admin count, description, owner, and ID on WhatsApp; on Discord it displays the server name, member count, owner, creation date, description, and ID. It is read-only and requires no admin permission.
+- `.setgname <name>`, `.setgdesc <description>`, and `.setgpp`: change a WhatsApp group subject, description, or profile photo. The sender and NOVARA must both be group admins. Photo updates require replying to an image/sticker, cap downloaded media at 5 MiB, convert it to JPEG, and remove temporary files after upload.
 
 ## Native social media batch
 - `.facebook`: downloads public Facebook media through a configured Cobalt API endpoint. Accepts HTTPS Facebook links only and validates returned HTTPS media URLs. Requires `COBALT_API_URL`; optional `COBALT_API_KEY`.
@@ -55,6 +56,7 @@ All native command modules are registered from one entry point, `src/core/regist
 - Antilink, antibadword, and antitag require NOVARA to be a WhatsApp group admin; if it lacks admin rights, they leave messages untouched. All are disabled by default. Antitag only deletes mass-tag messages; it does not remove members.
 - Welcome and goodbye messages are disabled by default and stored per group in the persistent data directory.
 - Topmembers stores per-group participant message counts; it does not backfill historical activity.
+- Group name, description, and photo changes are WhatsApp-only, admin-gated operations; temporary photo files are created outside the persistent session volume and deleted after the update.
 - Auto-read and auto-typing are owner-only and disabled by default.
 - Do not expose API keys in command text, logs, GitHub, or client code.
 - Weather/anime/meme use public endpoints; rate limits and availability are controlled by those providers. GIF search requires a GIPHY key.
