@@ -86,7 +86,7 @@ test("group changes are rejected when sender is not listed as an actual group ad
 test("group changes are rejected when NOVARA is not an admin", async () => {
   const command = getCommands().get("setgname");
   const ctx = makeContext();
-  ctx.sock.groupMetadata = async () => ({ participants: [] });
+  ctx.sock.groupMetadata = async () => ({ participants: [{ id: "222222@s.whatsapp.net", admin: "admin" }] });
   await assert.rejects(() => command.execute(ctx), /Mete NOVARA kòm admin/);
 });
 
