@@ -13,6 +13,12 @@
   "vars": {
     "RAILWAY_ORIGIN": "https://novarabot-production.up.railway.app"
   },
+  "r2_buckets": [
+    {
+      "binding": "NOVARA_LOGS",
+      "bucket_name": "novara-logs"
+    }
+  ],
   "triggers": {
     "crons": ["*/5 * * * *"]
   }
