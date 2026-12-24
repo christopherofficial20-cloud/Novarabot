@@ -253,7 +253,16 @@ test("antilink reports its default state and toggles independently per group", a
   assert.equal(getAntilinkConfig(secondGroup).enabled, false);
   const status = await executeCommand("antilink", context({ chatId: firstGroup, args: ["get"] }));
   assert.match(status, /Pwoteksyon lyen: ON/i);
-  const disabled = await executeCommand("antilink", context({ chatId: firstGroup, args: ["off"] }));
+  const disabled = await executeCommand("antilink", context({
+    chatId: firstGroup,
+    args: ["off"],
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({
+        participants: [{ id: "bot@s.whatsapp.net", admin: "admin" }]
+      })
+    }
+  }));
   assert.match(disabled, /dezaktive/i);
   assert.equal(getAntilinkConfig(firstGroup).enabled, false);
 });
