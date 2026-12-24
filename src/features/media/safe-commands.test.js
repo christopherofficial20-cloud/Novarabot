@@ -126,8 +126,8 @@ test("song remains an alias of the existing safe Deezer preview command", () => 
 test("ss, stickertelegram, sudo and tts are registered with fail-closed behavior", async () => {
   const registered = [];
   registerSafeNextMediaCommands(command => registered.push(command));
-  assert.deepEqual(registered.map(command => command.name), ["ss", "stickertelegram", "sudo", "tts"]);
-  const [ss, telegram, sudo, tts] = registered;
+  assert.deepEqual(registered.map(command => command.name), ["ss", "stickertelegram", "sudo", "tts", "twitter"]);
+  const [ss, telegram, sudo, tts, twitter] = registered;
   assert.deepEqual(ss.aliases, ["ssweb", "screenshot"]);
   assert.deepEqual(telegram.aliases, ["tg"]);
   assert.equal(sudo.permission, "owner");
@@ -137,4 +137,7 @@ test("ss, stickertelegram, sudo and tts are registered with fail-closed behavior
   assert.match(await sudo.execute({ isOwner:false }), /Se sèlman owner/);
   assert.match(await tts.execute({ args:["hello"] }), /founisè TTS verifye/);
   assert.match(await tts.execute({ args:["x".repeat(501)] }), /500 karaktè/);
+  assert.match(await twitter.execute({ args:["https://x.com/example/status/123"] }), /founisè telechajman X verifye/);
+  assert.match(await twitter.execute({ args:["http://x.com/example"] }), /lyen piblik/);
+  assert.match(await twitter.execute({ args:["https://evil.example/"] }), /lyen piblik/);
 });
