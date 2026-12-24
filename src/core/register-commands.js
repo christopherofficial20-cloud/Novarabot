@@ -24,6 +24,7 @@ const { registerSaveStatusCommand } = require("../features/utility/savestatus");
 const { registerAutoStatusCommand } = require("../features/utility/autostatus");
 const { registerPmBlockerCommand } = require("../features/utility/pmblocker");
 const { registerMentionCommand } = require("../features/utility/mention");
+const { registerViewOnceInfoCommand } = require("../features/utility/viewonce-alert");
 
 function registerAllCommands() {
   registerNovaraCommands();
@@ -50,6 +51,7 @@ function registerAllCommands() {
   registerAutoStatusCommand();
   registerPmBlockerCommand();
   registerMentionCommand();
+  registerViewOnceInfoCommand(registerCommand);
 }
 
 module.exports = { registerAllCommands };
