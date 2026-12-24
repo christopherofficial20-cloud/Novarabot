@@ -130,7 +130,7 @@ async function safeUpdateStatus(ctx = {}) {
     tutorial: "📚 TUTORIAL — Bay yon sijè apre kòmand lan, pa egzanp: .update tutorial create a website oswa .update tutorial GitHub Actions. M ap montre etap yo san m pa egzekite yo."
   };
   if (!topic || ["help", "menu", "status"].includes(topic)) return help;
-  const key = topic.split(/\\s+/)[0];
+  const key = topic.split(/\s+/)[0];
   return guides[key] || "ℹ️ Mwen pa rekonèt sijè sa a. Sèvi ak .update pou wè kategori yo, oswa .update tutorial [sijè] pou mande yon gid. Kòmand lan pa modifye NOVARA.";
 }
 
