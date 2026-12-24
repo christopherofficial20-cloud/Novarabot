@@ -2,7 +2,7 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
-const ROOT = path.resolve(process.env.WHATSAPP_SESSIONS_ROOT || "./sessions/whatsapp-multi");
+const ROOT = path.resolve(process.env.WHATSAPP_SESSIONS_ROOT || "/data/whatsapp-sessions");
 const MAX_FILES = 30;
 
 async function inspectDirectory(directory, root, files, totals) {
