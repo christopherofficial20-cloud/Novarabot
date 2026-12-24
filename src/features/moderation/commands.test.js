@@ -583,5 +583,5 @@ test("Discord warnings are isolated by server and require a target", async () =>
     repliedParticipant: null
   }));
   assert.match(otherServer, /0 avètisman/);
-  assert.match(noTarget, /Mete tag yon manm/);
+  assert.match(noTarget, /Tag yon manm/);
 });
