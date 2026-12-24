@@ -484,3 +484,55 @@ test("Discord tagall requires a server context", async () => {
   }));
   assert.match(result, /bezwen yon sèvè/);
 });
+
+
+test("Discord kick removes a mentioned member only with KickMembers permission", async () => {
+  const kicked = [];
+  const member = {
+    user: { tag: "member#1234" },
+    kick: async reason => kicked.push(reason)
+  };
+  const ctx = context({
+    platform: "discord",
+    mentionedJids: ["discord-member"],
+    guild: {
+      members: {
+        me: { permissions: { has: permission => permission === "KickMembers" } },
+        fetch: async id => id === "discord-member" ? member : null
+      }
+    }
+  });
+  const result = await executeCommand("kick", ctx);
+  assert.match(result, /member#1234/);
+  assert.deepEqual(kicked, ["NOVARA moderation command"]);
+});
+
+test("Discord kick refuses to act without KickMembers permission", async () => {
+  let kicked = false;
+  const ctx = context({
+    platform: "discord",
+    mentionedJids: ["discord-member"],
+    guild: {
+      members: {
+        me: { permissions: { has: () => false } },
+        fetch: async () => ({ kick: async () => { kicked = true; } })
+      }
+    }
+  });
+  await assert.rejects(executeCommand("kick", ctx), /pèmisyon Discord ki nesesè/);
+  assert.equal(kicked, false);
+});
+
+test("Discord kick requires a server and a target member", async () => {
+  const noServer = await executeCommand("kick", context({
+    platform: "discord", guild: null, mentionedJids: ["discord-member"]
+  }));
+  const noTarget = await executeCommand("kick", context({
+    platform: "discord",
+    mentionedJids: [],
+    repliedParticipant: null,
+    guild: { members: { me: { permissions: { has: () => true } }, fetch: async () => null } }
+  }));
+  assert.match(noServer, /bezwen yon sèvè/);
+  assert.match(noTarget, /Mete tag moun nan/);
+});
