@@ -386,3 +386,59 @@ test("kick, promote, and demote do not change members when bot is not a group ad
     await assert.rejects(executeCommand(command, ctx), /NOVARA dwe admin gwoup la/);
   }
 });
+
+
+test("tagall mentions WhatsApp group members after bot admin verification", async () => {
+  const sent = [];
+  const members = [
+    { id: "bot@s.whatsapp.net", admin: "admin" },
+    { id: target, admin: null },
+    { id: "222:3@s.whatsapp.net", admin: null }
+  ];
+  const ctx = context({
+    text: "Anons",
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({ participants: members }),
+      sendMessage: async (chatId, payload) => sent.push({ chatId, payload })
+    }
+  });
+  const result = await executeCommand("tagall", ctx);
+  assert.equal(result, null);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].chatId, "group-one@g.us");
+  assert.deepEqual(sent[0].payload.mentions, members.map(member => member.id));
+  assert.match(sent[0].payload.text, /Anons/);
+});
+
+test("tagall caps WhatsApp mentions at 100 members", async () => {
+  let sentPayload;
+  const members = Array.from({ length: 125 }, (_, index) => ({
+    id: `${index + 1}@s.whatsapp.net`,
+    admin: index === 0 ? "admin" : null
+  }));
+  const ctx = context({
+    sock: {
+      user: { id: "1@s.whatsapp.net" },
+      groupMetadata: async () => ({ participants: members }),
+      sendMessage: async (_chatId, payload) => { sentPayload = payload; }
+    }
+  });
+  await executeCommand("tagall", ctx);
+  assert.equal(sentPayload.mentions.length, 100);
+});
+
+test("tagall refuses to send mentions when bot is not a group admin", async () => {
+  const ctx = context({
+    sock: {
+      user: { id: "bot@s.whatsapp.net" },
+      groupMetadata: async () => ({
+        participants: [{ id: "bot@s.whatsapp.net", admin: null }, { id: target, admin: null }]
+      }),
+      sendMessage: async () => {
+        throw new Error("Must not send group mentions without bot admin");
+      }
+    }
+  });
+  await assert.rejects(executeCommand("tagall", ctx), /NOVARA dwe admin gwoup la/);
+});
