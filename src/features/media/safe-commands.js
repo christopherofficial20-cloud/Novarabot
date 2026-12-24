@@ -100,8 +100,38 @@ async function miscHelp() {
   return "ℹ️ .misc — Èd NOVARA\nSèvi ak .menu oswa .help pou lis kòmand ki disponib. Kòmand sa a pa modifye done oswa sesyon.";
 }
 
-async function safeUpdateStatus() {
-  return "🛡️ .update — Mizajou otomatik dezaktive. Pou mete NOVARA ajou, itilize yon Pull Request/release verifye sou GitHub epi tann tout tès CI yo pase. Kòmand sa a pa lanse shell, pa telechaje kòd, pa fè git reset/clean, epi li pa modifye fichye oswa sesyon WhatsApp.";
+async function safeUpdateStatus(ctx = {}) {
+  const topic = String(ctx.args?.join(" ") || "").trim().toLowerCase();
+  const help = [
+    "📰 .update — Sant enfòmasyon NOVARA",
+    "Kòmand sa a bay gid ak eksplikasyon; li pa modifye NOVARA, fichye, bazdone, konfigirasyon oswa sesyon.",
+    "",
+    "Sijè ou ka mande:",
+    "• .update news — kijan pou swiv nouvèl mondyal ak nouvèl teknoloji",
+    "• .update technology — AI, aplikasyon, lojisyèl, gadjèt ak syans",
+    "• .update AI — entèlijans atifisyèl ak zouti AI",
+    "• .update cybersecurity — sekirite dijital, fwod ak pwoteksyon kont kont",
+    "• .update business — biznis, startup ak inovasyon",
+    "• .update finance — teknoloji finansye ak peman dijital",
+    "• .update github — gid GitHub ak devlopman lojisyèl",
+    "• .update tutorial [sijè] — mande yon eksplikasyon etap pa etap",
+    "",
+    "Egzanp: .update AI tools, .update latest technology topics, .update tutorial GitHub",
+    "Nòt: nouvèl an dirèk poko konekte; kòmand sa a pa envante dènye nouvèl. Li bay gid ak sijè pou rechèch."
+  ].join("\n");
+  const guides = {
+    news: "📰 NEWS — Chwazi yon domèn: teknoloji, mondyal, biznis, syans, finans oswa cybersecurity. Bay sijè a pou jwenn yon gid sou sa pou verifye, sous serye ak mo kle rechèch. Nouvèl an dirèk poko konekte.",
+    technology: "💻 TECHNOLOGY — Sijè: entèlijans atifisyèl (AI), aplikasyon mobil, lojisyèl, gadjèt, cloud, robotics, cybersecurity, syans ak inovasyon. Egzanp: .update technology AI oswa .update technology mobile apps. Nouvèl an dirèk poko konekte.",
+    ai: "🤖 AI — Mwen ka eksplike zouti AI, modèl, automatisation, chatbot, jenerasyon imaj/videyo, itilizasyon biznis ak risk sekirite. Di non zouti a oswa objektif ou. Sa a se gid enfòmatif, pa yon feed nouvèl an dirèk.",
+    cybersecurity: "🛡️ CYBERSECURITY — Gid sou phishing, modpas, 2FA, pwoteksyon kont, vi prive, sekirite aplikasyon ak bon pratik. Pa voye modpas, kòd OTP oswa kle API nan chat.",
+    business: "📈 BUSINESS — Gid sou startup, modèl biznis dijital, e-commerce, teknoloji pou antrepriz, maketing ak inovasyon.",
+    finance: "💳 FINANCE TECH — Gid sou fintech, peman dijital, bous elektwonik, kat vityèl, blockchain ak sekirite tranzaksyon. Sa pa bay done kont pèsonèl ni pri mache an dirèk.",
+    github: "🐙 GITHUB — Gid sou repository, branch, commit, pull request, Actions, CI/CD ak koreksyon erè. .update la sèlman eksplike; li pa fè okenn chanjman nan GitHub.",
+    tutorial: "📚 TUTORIAL — Bay yon sijè apre kòmand lan, pa egzanp: .update tutorial create a website oswa .update tutorial GitHub Actions. M ap montre etap yo san m pa egzekite yo."
+  };
+  if (!topic || ["help", "menu", "status"].includes(topic)) return help;
+  const key = topic.split(/\\s+/)[0];
+  return guides[key] || "ℹ️ Mwen pa rekonèt sijè sa a. Sèvi ak .update pou wè kategori yo, oswa .update tutorial [sijè] pou mande yon gid. Kòmand lan pa modifye NOVARA.";
 }
 
 function registerSafeAdminMediaCommands(registerCommand) {
@@ -109,7 +139,7 @@ function registerSafeAdminMediaCommands(registerCommand) {
   registerCommand({ name:"cleartmp", description:"Netwayaj tanporè rete dezaktive jiskaske anyè app dedye verifye.", platforms:["whatsapp"], permission:"owner", execute:unavailableTempCleanup });
   registerCommand({ name:"imagine", description:"Jenerasyon imaj rete dezaktive jiskaske yon founisè verifye konfigire.", platforms:["whatsapp"], execute:unavailableImagine });
   registerCommand({ name:"misc", description:"Bay èd jeneral sou kòmand NOVARA.", platforms:["whatsapp"], execute:miscHelp });
-  registerCommand({ name:"update", description:"Montre pwosesis mizajou sekirize; pa egzekite shell oswa modifye fichye.", platforms:["whatsapp"], permission:"owner", execute:safeUpdateStatus });
+  registerCommand({ name:"update", description:"Bay gid sou nouvèl, teknoloji ak lòt sijè; pa modifye NOVARA.", platforms:["whatsapp"], permission:"owner", execute:safeUpdateStatus });
 }
 
 async function pairViaDashboard() {
