@@ -179,6 +179,7 @@ async function migrateLegacyAuthDirectory({ sessionId, legacyDirectory }) {
     return { ...previous, alreadyMigrated: true };
   }
 
+  await fs.mkdir(legacyDirectory, { recursive: true, mode: 0o700 });
   const entries = await fs.readdir(legacyDirectory, { withFileTypes: true });
   const names = entries
     .filter(entry => entry.isFile() && entry.name.endsWith(".json"))
