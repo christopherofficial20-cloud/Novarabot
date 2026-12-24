@@ -10,7 +10,8 @@
     "start:discord": "PLATFORMS=discord node src/index.js",
     "check": "node scripts/check-syntax.js",
     "test": "node --test",
-    "test:all": "npm run check && npm test"
+    "test:all": "npm run check && npm test",
+    "db:migrate": "node scripts/migrate.js"
   },
   "engines": {
     "node": ">=22.15.0"
