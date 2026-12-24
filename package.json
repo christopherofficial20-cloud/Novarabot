@@ -11,7 +11,8 @@
     "check": "node scripts/check-syntax.js",
     "test": "node --test",
     "test:all": "npm run check && npm test",
-    "db:migrate": "node scripts/migrate.js"
+    "db:migrate": "node scripts/migrate.js",
+    "test:access-api-http": "node scripts/access-api-http-integration.js"
   },
   "engines": {
     "node": ">=22.15.0"
