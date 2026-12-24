@@ -1,6 +1,7 @@
 "use strict";
 const { registerCommand } = require("../../core/command-registry");
 const { registerNewsCommand } = require("./news");
+const { registerPiesCommand } = require("./pies");
 const { registerEmojiMixCommand } = require("./emojimix");
 const { registerTikTokCommand } = require("./tiktok");
 const { registerSocialDownloadCommands } = require("./social-download");
@@ -54,6 +55,7 @@ function registerMediaCommands() {
   registerTextImageCommands(registerCommand);
   registerSafeUtilityMediaCommands(registerCommand);
   registerNewsCommand(registerCommand);
+  registerPiesCommand(registerCommand);
   registerEmojiMixCommand(registerCommand);
   registerTikTokCommand(registerCommand);
   registerSocialDownloadCommands(registerCommand);
