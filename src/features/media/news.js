@@ -136,7 +136,7 @@ async function fetchNews({ fetchImpl = fetch, query = "", limit = 5 } = {}) {
       }
       const feed = await fetchPublisherText(feedUrl,source.host,fetchImpl);
       for (const item of parseRssItems(feed.text,source)) {
-        const haystack = normalize(item.title + " " + item.description + " " + item.source);
+        const haystack = normalize(item.title + " " + item.description);
         if (term && !haystack.includes(term)) continue;
         if (seen.has(item.url)) continue;
         seen.add(item.url);
