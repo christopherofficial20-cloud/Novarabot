@@ -525,7 +525,9 @@
       "sourceSha": "2cb3ee13153fd3613121002c52a8925e05bdffcc",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native country image command uses the public Wikimedia Commons API; fixed HTTPS API host, allowlisted upload.wikimedia.org media, supported country aliases, bounded JSON/image downloads, timeouts and no API key or legacy secrets."
     },
     {
       "name": "ping",
