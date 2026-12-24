@@ -4,11 +4,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { registerCommand } = require("../../core/command-registry");
 
-const DATA_ROOT = path.resolve(process.env.NOVARA_DATA_DIR || path.join(process.cwd(), "data"));
+function dataRoot() { return path.resolve(process.env.NOVARA_DATA_DIR || path.join(process.cwd(), "data")); }
 function configPath(sessionId) {
   const id = String(sessionId || "");
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id)) throw new Error("ID sesyon WhatsApp la pa valab.");
-  return path.join(DATA_ROOT, "mention", id + ".json");
+  return path.join(dataRoot(), "mention", id + ".json");
 }
 function getMentionConfig(sessionId) {
   try {
@@ -29,7 +29,7 @@ function setMentionConfig(sessionId, enabled) {
   return getMentionConfig(sessionId);
 }
 function normalizeJid(value) {
-  return String(value || "").trim().replace(/:\\d+(?=@)/, "").toLowerCase();
+  return String(value || "").trim().replace(/:\d+(?=@)/, "").toLowerCase();
 }
 async function handleMentionReply(sock, message, sessionId) {
   if (!message?.key || message.key.fromMe || !String(message.key.remoteJid || "").endsWith("@g.us")) return false;
