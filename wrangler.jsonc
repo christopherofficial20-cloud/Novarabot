@@ -12,5 +12,8 @@
   },
   "vars": {
     "RAILWAY_ORIGIN": "https://novarabot-production.up.railway.app"
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
   }
 }

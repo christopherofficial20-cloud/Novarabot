@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handleRequest } from "./worker.mjs";
+import { handleRequest, runHeartbeat } from "./worker.mjs";
 
 const env = { RAILWAY_ORIGIN: "https://novarabot-production.up.railway.app" };
 
@@ -71,4 +71,28 @@ test("blocks unsupported methods", async () => {
     headers: new Headers()
   }, env);
   assert.equal(response.status, 405);
+});
+
+
+test("preserves the five-minute Railway heartbeat behavior", async () => {
+  const events = [];
+  const logger = {
+    log: value => events.push(JSON.parse(value)),
+    error: value => events.push(JSON.parse(value))
+  };
+  let calledUrl;
+  await runHeartbeat(
+    env,
+    async url => {
+      calledUrl = String(url);
+      return new Response("ok", { status: 200 });
+    },
+    logger,
+    123456
+  );
+  assert.equal(calledUrl, "https://novarabot-production.up.railway.app/health");
+  assert.equal(events.length, 1);
+  assert.equal(events[0].event, "novara_heartbeat");
+  assert.equal(events[0].ok, true);
+  assert.equal(events[0].scheduled_time, 123456);
 });
