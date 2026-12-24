@@ -7,7 +7,7 @@ test("play validates and normalizes search input", () => {
   assert.equal(validateQuery("  Burna   Boy  "), "Burna Boy");
   assert.equal(validateQuery(""), null);
   assert.equal(validateQuery("x".repeat(101)), null);
-  assert.equal(validateQuery("a\\nb"), "a b");
+  assert.equal(validateQuery("a\nb"), "a b");
 });
 
 test("play only accepts HTTPS Deezer preview CDN URLs", () => {
