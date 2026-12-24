@@ -2,6 +2,7 @@
 const { executeCommand } = require("../../core/command-registry");
 const { isOwner, isPlatformAdmin } = require("../../core/permissions");
 const { getPmBlockerConfig } = require("../../features/utility/pmblocker");
+const { handleMentionReply } = require("../../features/utility/mention");
 const { isBanned } = require("../../features/moderation/ban");
 const { handleInboundAntilink } = require("../../features/moderation/antilink");
 const { handleInboundBadword } = require("../../features/moderation/antibadword");
@@ -85,6 +86,7 @@ async function handleWhatsAppMessage(sock, message, options = {}) {
   if (!activePrefix) {
     if (fromMe) return;
     try {
+      if (await handleMentionReply(sock, message, sessionId)) return;
       if (await handleInboundAntibot(sock, message)) return;
       if (await handleInboundAntitag(sock, message, body)) return;
       if (await handleInboundAntilink(sock, message, body)) return;
