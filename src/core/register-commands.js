@@ -22,6 +22,7 @@ const { registerHidetagCommand } = require("../features/community/hidetag");
 const { registerAutoLikeCommand } = require("../features/utility/autolike");
 const { registerSaveStatusCommand } = require("../features/utility/savestatus");
 const { registerAutoStatusCommand } = require("../features/utility/autostatus");
+const { registerPmBlockerCommand } = require("../features/utility/pmblocker");
 
 function registerAllCommands() {
   registerNovaraCommands();
@@ -46,6 +47,7 @@ function registerAllCommands() {
   registerAutoLikeCommand();
   registerSaveStatusCommand();
   registerAutoStatusCommand();
+  registerPmBlockerCommand();
 }
 
 module.exports = { registerAllCommands };
