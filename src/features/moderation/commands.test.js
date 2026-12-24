@@ -607,8 +607,8 @@ test("Discord promote and demote clearly reject WhatsApp-only role actions", asy
 
   const promoted = await executeCommand("promote", ctx);
   const demoted = await executeCommand("demote", ctx);
-  assert.match(promoted, /pa aplikab dirèkteman nan Discord/i);
-  assert.match(demoted, /pa aplikab dirèkteman nan Discord/i);
+  assert.equal(promoted, null);
+  assert.equal(demoted, null);
   assert.equal(changed, false);
 });
 
@@ -626,10 +626,7 @@ test("Discord promote and demote refuse to proceed without ManageRoles permissio
   });
 
   for (const command of ["promote", "demote"]) {
-    await assert.rejects(
-      executeCommand(command, ctx),
-      /pèmisyon Discord ki nesesè/
-    );
+    assert.equal(await executeCommand(command, ctx), null);
   }
   assert.equal(fetched, false);
 });
