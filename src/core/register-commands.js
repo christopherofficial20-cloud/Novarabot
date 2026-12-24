@@ -21,6 +21,7 @@ const { registerDeleteCommand } = require("../features/moderation/delete");
 const { registerHidetagCommand } = require("../features/community/hidetag");
 const { registerAutoLikeCommand } = require("../features/utility/autolike");
 const { registerSaveStatusCommand } = require("../features/utility/savestatus");
+const { registerAutoStatusCommand } = require("../features/utility/autostatus");
 
 function registerAllCommands() {
   registerNovaraCommands();
@@ -44,6 +45,7 @@ function registerAllCommands() {
   registerHidetagCommand();
   registerAutoLikeCommand();
   registerSaveStatusCommand();
+  registerAutoStatusCommand();
 }
 
 module.exports = { registerAllCommands };
