@@ -147,7 +147,7 @@ function startWhatsAppSessionApi() {
         return send(res,200,{sessions:await manager.listSessions(ownerId)});
       if(req.method==="POST" && pathname==="/api/whatsapp/sessions")
         return send(res,201,{session:await manager.createSession(ownerId)});
-      const match=pathname.match(new RegExp("^/api/whatsapp/sessions/([a-zA-Z0-9_-]{8,80})(?:/(pairing-code|disconnect))?$"));
+      const match=pathname.match(new RegExp("^/api/whatsapp/sessions/([a-zA-Z0-9_-]{8,80})(?:/(pairing-code|disconnect|delete))?$"));
       if(match && req.method==="GET" && !match[2]) {
         const session=await manager.getSession(match[1],ownerId);
         return session ? send(res,200,{session}) : send(res,404,{error:"Session not found"});
@@ -159,6 +159,10 @@ function startWhatsAppSessionApi() {
       if(match && req.method==="POST" && match[2]==="disconnect") {
         const disconnected=await manager.disconnectSession(match[1],ownerId);
         return send(res,disconnected?200:404,disconnected?{ok:true,preserved:true,message:"WhatsApp disconnected. Authentication data was preserved."}:{error:"Session not found"});
+      }
+      if(match && req.method==="POST" && match[2]==="delete") {
+        const deleted=await manager.deleteSession(match[1],ownerId);
+        return send(res,deleted?200:404,deleted?{ok:true,deleted:true,message:"WhatsApp session and its authentication data were deleted."}:{error:"Session not found"});
       }
       return send(res,404,{error:"Not found"});
     } catch(error) { return send(res,400,{error:error.message || "Request failed"}); }
