@@ -134,7 +134,7 @@ async function safeUpdateStatus(ctx = {}) {
   const parts = topic.split(/\s+/);
   const key = parts[0];
   if (["news", "radio", "haiti", "ayiti"].includes(key)) {
-    return sendNews({ args:parts.slice(1) });
+    return sendNews({ args:parts.slice(1), fetchImpl:ctx.fetchImpl });
   }
   if (["technology", "ai", "cybersecurity", "business", "finance"].includes(key) && parts.length > 1) {
     return sendNews({ args:parts.slice(1) });
