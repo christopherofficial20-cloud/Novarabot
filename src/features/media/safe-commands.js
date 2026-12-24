@@ -4,6 +4,7 @@ const { downloadMediaMessage } = require("@whiskeysockets/baileys");
 const sharp = require("sharp");
 const { sendSocialDownload } = require("./social-download");
 const { sendTikTok } = require("./tiktok");
+const { sendNews, SOURCES } = require("./news");
 
 const MAX_STICKER_BYTES = 8 * 1024 * 1024;
 const MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
@@ -107,7 +108,9 @@ async function safeUpdateStatus(ctx = {}) {
     "Kòmand sa a bay gid ak eksplikasyon; li pa modifye NOVARA, fichye, bazdone, konfigirasyon oswa sesyon.",
     "",
     "Sijè ou ka mande:",
-    "• .update news — kijan pou swiv nouvèl mondyal ak nouvèl teknoloji",
+    "• .update news [mo kle] — chèche nouvèl aktyèl nan flux piblik",
+    "• .update radio — tcheke sous radyo ak televizyon ki disponib",
+    "• .update sources — montre sit medya NOVARA siveye",
     "• .update technology — AI, aplikasyon, lojisyèl, gadjèt ak syans",
     "• .update AI — entèlijans atifisyèl ak zouti AI",
     "• .update cybersecurity — sekirite dijital, fwod ak pwoteksyon kont kont",
@@ -117,11 +120,11 @@ async function safeUpdateStatus(ctx = {}) {
     "• .update tutorial [sijè] — mande yon eksplikasyon etap pa etap",
     "",
     "Egzanp: .update AI tools, .update latest technology topics, .update tutorial GitHub",
-    "Nòt: nouvèl an dirèk poko konekte; kòmand sa a pa envante dènye nouvèl. Li bay gid ak sijè pou rechèch."
+    "Nòt: .update li flux RSS/Atom piblik sou sit medya yo; si yon sit pa bay flux piblik oswa li pa reponn, NOVARA ap di sa klèman."
   ].join("\n");
   const guides = {
-    news: "📰 NEWS — Chwazi yon domèn: teknoloji, mondyal, biznis, syans, finans oswa cybersecurity. Bay sijè a pou jwenn yon gid sou sa pou verifye, sous serye ak mo kle rechèch. Nouvèl an dirèk poko konekte.",
-    technology: "💻 TECHNOLOGY — Sijè: entèlijans atifisyèl (AI), aplikasyon mobil, lojisyèl, gadjèt, cloud, robotics, cybersecurity, syans ak inovasyon. Egzanp: .update technology AI oswa .update technology mobile apps. Nouvèl an dirèk poko konekte.",
+    news: "📰 NEWS — Sèvi ak .update news Haiti, .update news technology oswa .update news business pou chèche atik piblik.",
+    technology: "💻 TECHNOLOGY — Sijè: AI, aplikasyon mobil, lojisyèl, gadjèt, cloud, robotics, cybersecurity, syans ak inovasyon. Ajoute mo kle apre .update technology pou chèche nouvèl.",
     ai: "🤖 AI — Mwen ka eksplike zouti AI, modèl, automatisation, chatbot, jenerasyon imaj/videyo, itilizasyon biznis ak risk sekirite. Di non zouti a oswa objektif ou. Sa a se gid enfòmatif, pa yon feed nouvèl an dirèk.",
     cybersecurity: "🛡️ CYBERSECURITY — Gid sou phishing, modpas, 2FA, pwoteksyon kont, vi prive, sekirite aplikasyon ak bon pratik. Pa voye modpas, kòd OTP oswa kle API nan chat.",
     business: "📈 BUSINESS — Gid sou startup, modèl biznis dijital, e-commerce, teknoloji pou antrepriz, maketing ak inovasyon.",
@@ -130,8 +133,18 @@ async function safeUpdateStatus(ctx = {}) {
     tutorial: "📚 TUTORIAL — Bay yon sijè apre kòmand lan, pa egzanp: .update tutorial create a website oswa .update tutorial GitHub Actions. M ap montre etap yo san m pa egzekite yo."
   };
   if (!topic || ["help", "menu", "status"].includes(topic)) return help;
-  const key = topic.split(/\\s+/)[0];
-  return guides[key] || "ℹ️ Mwen pa rekonèt sijè sa a. Sèvi ak .update pou wè kategori yo, oswa .update tutorial [sijè] pou mande yon gid. Kòmand lan pa modifye NOVARA.";
+  const parts = topic.split(/\s+/);
+  const key = parts[0];
+  if (["news", "radio", "haiti", "ayiti", "tnh", "rtnh"].includes(key)) {
+    return sendNews({ args:parts.slice(1), fetchImpl:ctx.fetchImpl });
+  }
+  if (["sources", "source"].includes(key)) {
+    return "🌐 Sous piblik NOVARA\n" + SOURCES.map(source => "• " + source.name + " — " + source.homepage).join("\n") + "\n\nNOVARA itilize RSS/Atom lè sit la pibliye yo; li pa kontoune login oswa paywall.";
+  }
+  if (["technology", "ai", "cybersecurity", "business", "finance"].includes(key) && parts.length > 1) {
+    return sendNews({ args:parts.slice(1), fetchImpl:ctx.fetchImpl });
+  }
+  return guides[key] || sendNews({ args:parts, fetchImpl:ctx.fetchImpl });
 }
 
 function registerSafeAdminMediaCommands(registerCommand) {

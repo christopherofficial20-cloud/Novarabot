@@ -104,9 +104,15 @@ test("clearsession, cleartmp, imagine and misc are registered safely", async () 
   assert.match(await update.execute(context()), /Sant enfòmasyon NOVARA/);
   assert.match(await update.execute(context()), /pa modifye NOVARA/);
   assert.match(await update.execute({ args:["technology"] }), /AI, aplikasyon mobil/);
-  assert.match(await update.execute({ args:["news"] }), /Nouvèl an dirèk poko konekte/);
+  const fakeNewsFetch = async input => {
+    const host = new URL(input).hostname;
+    return { ok:true, status:200, headers:{ get:()=>null }, text:async()=>'<rss><channel><item><title>Haiti breaking update</title><link>https://' + host + '/article</link><description>Latest public report</description></item></channel></rss>' };
+  };
+  assert.match(await update.execute({ args:["news"], fetchImpl:fakeNewsFetch }), /NOVARA NEWS/);
+  assert.match(await update.execute({ args:["news"], fetchImpl:fakeNewsFetch }), /Haiti breaking update/);
   assert.match(await update.execute({ args:["tutorial", "GitHub Actions"] }), /Bay yon sijè/);
-  assert.match(await update.execute({ args:["unknown-topic"] }), /Mwen pa rekonèt sijè sa a/);
+  assert.match(await update.execute({ args:["sources"] }), /Radio Télé Tout Moun/);
+  assert.match(await update.execute({ args:["unknown-topic"], fetchImpl:fakeNewsFetch }), /Mwen pa jwenn atik/);
 });
 
 test("pair, sora and spotify are registered with safe provider behavior", async () => {
