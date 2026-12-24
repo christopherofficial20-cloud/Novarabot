@@ -1,0 +1,61 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { quotedStickerSource, convertSticker, clearOwnReply } = require("./safe-commands");
+
+function context(message = { message:{ extendedTextMessage:{ contextInfo:{
+  stanzaId:"quoted-1", participant:"user@s.whatsapp.net",
+  quotedMessage:{ stickerMessage:{ fileLength:100, mimetype:"image/webp" } }
+}}}}) {
+  const sent=[];
+  return {
+    chatId:"chat@s.whatsapp.net", message,
+    sock:{ sendMessage:async (...args)=>{sent.push(args);return {key:{id:"bot-reply",remoteJid:"chat@s.whatsapp.net"}};} },
+    sent
+  };
+}
+function fakeSharp(buffer, options) {
+  const api={
+    metadata:async()=>({width:512,height:256}),
+    extract(opts){api.crop=opts;return api;},
+    png(){return api;},
+    toBuffer:async()=>Buffer.from("png-output")
+  };
+  return api;
+}
+
+test("quotedStickerSource requires an explicitly replied sticker",()=>{
+  assert.equal(quotedStickerSource(context().message).key.id,"quoted-1");
+  assert.equal(quotedStickerSource({message:{message:{conversation:"hello"}}}),null);
+});
+
+test("simage converts a quoted sticker and sends PNG",async()=>{
+  const ctx=context();
+  const result=await convertSticker(ctx,{download:async()=>Buffer.from("webp"),sharpFactory:fakeSharp});
+  assert.equal(result,null);
+  assert.equal(ctx.sent.length,1);
+  assert.equal(ctx.sent[0][1].image.toString(),"png-output");
+});
+
+test("stickercrop crops the center square",async()=>{
+  const ctx=context();
+  const result=await convertSticker(ctx,{crop:true,download:async()=>Buffer.from("webp"),sharpFactory:fakeSharp});
+  assert.equal(result,null);
+  assert.equal(ctx.sent.length,1);
+});
+
+test("rejects oversized declared sticker without downloading",async()=>{
+  const ctx=context();
+  ctx.message.message.extendedTextMessage.contextInfo.quotedMessage.stickerMessage.fileLength=9*1024*1024;
+  let downloaded=false;
+  const result=await convertSticker(ctx,{download:async()=>{downloaded=true;return Buffer.from("x");},sharpFactory:fakeSharp});
+  assert.match(result,/8 MB/);
+  assert.equal(downloaded,false);
+});
+
+test("clear deletes only the bot's own confirmation message",async()=>{
+  const ctx=context();
+  await clearOwnReply(ctx);
+  assert.equal(ctx.sent.length,2);
+  assert.deepEqual(ctx.sent[1][1],{delete:{id:"bot-reply",remoteJid:"chat@s.whatsapp.net"}});
+});
