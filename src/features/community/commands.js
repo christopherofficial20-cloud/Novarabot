@@ -56,17 +56,36 @@ function registerCommunityCommands() {
   registerCommand({ name:"character", description:"Get a playful personality score.", execute:() => {
     const score = Math.floor(Math.random() * 101);
     const label = score > 80 ? "Enèji prensipal!" : score > 55 ? "Bon karaktè!" : score > 30 ? "Misterye!" : "Ou gen sipriz!";
-    return "🎭 Nòt karaktè ou: " + score + "/100\n" + label;
+    return "🎭 Nòt karaktè ou: " + score + "/100\n" + label + "\nSe yon jwèt amizman sèlman — pa yon evalyasyon reyèl.";
   }});
   registerCommand({ name:"simp", description:"A light-hearted, harmless simp meter.", execute:() => {
     const score = Math.floor(Math.random() * 101);
     return "💗 Simp meter: " + score + "%\nSe yon jwèt sèlman — pa pran nòt la oserye.";
   }});
-  registerCommand({ name:"ship", description:"Calculate a playful compatibility score for two mentioned people.", execute:ctx => {
-    const names = ctx.mentionedJids || [];
-    if (names.length < 2) return "Tag de moun pou .ship @moun1 @moun2.";
-    const score = Math.floor(Math.random() * 101);
-    return "💞 NOVARA Match: " + score + "%\nSa se yon rezilta amizman sèlman.";
+  registerCommand({ name:"ship", description:"Calculate a playful compatibility score for two mentioned group members.", execute:async ctx => {
+    const chatId = String(ctx.chatId || "");
+    if (!chatId.endsWith("@g.us") || !ctx.sock || typeof ctx.sock.groupMetadata !== "function") {
+      return "⛔ Kòmand .ship disponib sèlman nan gwoup WhatsApp.";
+    }
+    const mentioned = [...new Set((ctx.mentionedJids || []).filter(Boolean))];
+    if (mentioned.length < 2) return "Tag de moun diferan pou .ship @moun1 @moun2.";
+    try {
+      const metadata = await ctx.sock.groupMetadata(chatId);
+      const participants = new Set((metadata.participants || []).map(item => item.id).filter(Boolean));
+      const botId = ctx.sock.user?.id;
+      const targets = mentioned.filter(jid => jid !== botId && participants.has(jid)).slice(0, 2);
+      if (targets.length < 2) return "Tag de manm diferan ki nan gwoup sa a pou fè match la.";
+      const score = Math.floor(Math.random() * 101);
+      const [first, second] = targets;
+      const firstTag = "@" + first.split("@")[0];
+      const secondTag = "@" + second.split("@")[0];
+      return {
+        text: "💞 *NOVARA Match*\n" + firstTag + " ❤️ " + secondTag + "\nKonpatibilite: " + score + "%\nSa se amizman sèlman — pa yon evalyasyon relasyon.",
+        mentions: targets
+      };
+    } catch {
+      return "NOVARA pa rive verifye manm gwoup la. Eseye ankò pita.";
+    }
   }});
 }
 module.exports = { registerCommunityCommands };
