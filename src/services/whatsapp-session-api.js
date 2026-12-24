@@ -50,7 +50,7 @@ function startWhatsAppSessionApi() {
       }
       if(req.method==="GET" && pathname==="/health") return send(res,200,{ok:true,service:"novara-whatsapp-session-api"});
       if(req.method==="GET" && pathname==="/_admin/diagnostics/volume") {
-        const supplied=String(req.headers.authorization || "").replace(/^Bearer\\s+/i,"").trim();
+        const supplied=String(req.headers.authorization || "").replace(/^Bearer\s+/i,"").trim();
         if(!tokenMatches(process.env.WHATSAPP_SESSION_API_TOKEN,supplied))
           return send(res,401,{error:"Unauthorized"});
         return send(res,200,{ok:true,readOnly:true,...await getVolumeDiagnostics()});
