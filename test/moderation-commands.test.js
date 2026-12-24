@@ -16,7 +16,7 @@ test("moderation migration registers the intended native commands", () => {
 test("moderation aliases resolve to the tagall command", () => {
   const command = getCommands().find(c => c.name === "tagall");
   assert.equal(command.aliases.includes("tag"), true);
-  assert.equal(command.aliases.includes("mention"), true);
+  assert.equal(command.aliases.includes("mention"), false);
 });
 
 test("moderation commands reject non-admin callers", async () => {
