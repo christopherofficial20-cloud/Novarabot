@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { handleRequest } from "./worker.mjs";
+
+const env = { RAILWAY_ORIGIN: "https://novarabot-production.up.railway.app" };
+
+test("edge health endpoint does not call Railway", async () => {
+  let called = false;
+  const response = await handleRequest(
+    new Request("https://novara.example/_edge/health"),
+    env,
+    async () => { called = true; }
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    ok: true,
+    service: "novara-edge-gateway",
+    upstream: "railway"
+  });
+  assert.equal(called, false);
+});
+
+test("rejects an unconfigured upstream", async () => {
+  const response = await handleRequest(new Request("https://novara.example/health"), {});
+  assert.equal(response.status, 503);
+});
+
+test("proxies path, query, auth and request body without caching", async () => {
+  let forwarded;
+  const request = new Request("https://novara.example/api/whatsapp/sessions?limit=2", {
+    method: "POST",
+    headers: { authorization: "Bearer test-token", "content-type": "application/json" },
+    body: JSON.stringify({ label: "primary" })
+  });
+
+  const response = await handleRequest(request, env, async upstreamRequest => {
+    forwarded = upstreamRequest;
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 201,
+      headers: { "content-type": "application/json" }
+    });
+  });
+
+  assert.equal(new URL(forwarded.url).href, "https://novarabot-production.up.railway.app/api/whatsapp/sessions?limit=2");
+  assert.equal(forwarded.headers.get("authorization"), "Bearer test-token");
+  assert.equal(forwarded.headers.get("x-forwarded-host"), "novara.example");
+  assert.equal(forwarded.headers.get("x-forwarded-proto"), "https");
+  assert.equal(forwarded.headers.get("x-novara-edge"), "cloudflare");
+  assert.deepEqual(await forwarded.json(), { label: "primary" });
+  assert.equal(response.status, 201);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("x-novara-edge"), "cloudflare");
+});
+
+test("rewrites Railway redirects to remain on the edge hostname", async () => {
+  const response = await handleRequest(
+    new Request("https://novara.example/dashboard"),
+    env,
+    async () => new Response(null, {
+      status: 302,
+      headers: { location: "https://novarabot-production.up.railway.app/login?next=%2Fdashboard" }
+    })
+  );
+  assert.equal(response.headers.get("location"), "https://novara.example/login?next=%2Fdashboard");
+});
+
+test("blocks unsupported methods", async () => {
+  const response = await handleRequest({
+    url: "https://novara.example/health",
+    method: "TRACE",
+    headers: new Headers()
+  }, env);
+  assert.equal(response.status, 405);
+});
