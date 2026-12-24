@@ -536,3 +536,50 @@ test("Discord kick requires a server and a target member", async () => {
   assert.match(noServer, /bezwen yon sèvè/);
   assert.match(noTarget, /Mete tag moun nan/);
 });
+
+
+test("Discord warn and warnings track a mentioned member within the server", async () => {
+  const guild = { id: "discord-guild-one" };
+  const targetId = "discord-member-42";
+  const warned = await executeCommand("warn", context({
+    platform: "discord",
+    isGroup: true,
+    guild,
+    mentionedJids: [targetId],
+    repliedParticipant: null
+  }));
+  const count = await executeCommand("warnings", context({
+    platform: "discord",
+    isGroup: true,
+    guild,
+    mentionedJids: [targetId],
+    repliedParticipant: null
+  }));
+  assert.match(warned, /1\/3/);
+  assert.match(count, /1 avètisman/);
+});
+
+test("Discord warnings are isolated by server and require a target", async () => {
+  const targetId = "discord-member-isolated";
+  await executeCommand("warn", context({
+    platform: "discord",
+    isGroup: true,
+    guild: { id: "discord-guild-alpha" },
+    mentionedJids: [targetId]
+  }));
+  const otherServer = await executeCommand("warnings", context({
+    platform: "discord",
+    isGroup: true,
+    guild: { id: "discord-guild-beta" },
+    mentionedJids: [targetId]
+  }));
+  const noTarget = await executeCommand("warn", context({
+    platform: "discord",
+    isGroup: true,
+    guild: { id: "discord-guild-alpha" },
+    mentionedJids: [],
+    repliedParticipant: null
+  }));
+  assert.match(otherServer, /0 avètisman/);
+  assert.match(noTarget, /Mete tag yon manm/);
+});
