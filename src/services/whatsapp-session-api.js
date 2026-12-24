@@ -124,6 +124,8 @@ function startWhatsAppSessionApi() {
         return rejected ? send(res,200,{request:rejected}) : send(res,409,{error:"Request cannot be rejected in its current state."});
       }
 
+      if(ownerId!=="admin" && pathname==="/api/whatsapp/autolike")
+        return send(res,403,{error:"Auto Like is currently an administrator-managed shared setting. Per-user preferences will be isolated in a separate update."});
       if(req.method==="GET" && pathname==="/api/whatsapp/autolike")
         return send(res,200,{settings:autoLike.getAutoLikeConfig(),emojis:autoLike.ALLOWED_EMOJIS});
       if((req.method==="PUT" || req.method==="POST") && pathname==="/api/whatsapp/autolike") {
