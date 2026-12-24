@@ -118,7 +118,7 @@ async function safeUpdateStatus(ctx = {}) {
     "",
     "Egzanp: .update AI tools, .update latest technology topics, .update tutorial GitHub",
     "Nòt: nouvèl an dirèk poko konekte; kòmand sa a pa envante dènye nouvèl. Li bay gid ak sijè pou rechèch."
-  ].join("\\n");
+  ].join("\n");
   const guides = {
     news: "📰 NEWS — Chwazi yon domèn: teknoloji, mondyal, biznis, syans, finans oswa cybersecurity. Bay sijè a pou jwenn yon gid sou sa pou verifye, sous serye ak mo kle rechèch. Nouvèl an dirèk poko konekte.",
     technology: "💻 TECHNOLOGY — Sijè: entèlijans atifisyèl (AI), aplikasyon mobil, lojisyèl, gadjèt, cloud, robotics, cybersecurity, syans ak inovasyon. Egzanp: .update technology AI oswa .update technology mobile apps. Nouvèl an dirèk poko konekte.",
