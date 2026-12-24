@@ -469,7 +469,9 @@
       "sourceSha": "07856cf07494189f5ef597930f616a7a05673a5e",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "Already available as the admin-only alias of .tagall; uses existing group permission checks and platform-specific mention payloads, with member caps."
     },
     {
       "name": "misc",
