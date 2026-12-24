@@ -32,6 +32,34 @@ function safeId(value) {
 function isRateLimited(error) {
   return error?.data === 429 || error?.output?.statusCode === 429 || error?.statusCode === 429;
 }
+function isPermanentStartupError(error) {
+  const message = String(error?.message || error || "");
+  return /WHATSAPP_AUTH_ENCRYPTION_KEY is required|must be a base64-encoded 32-byte key|Unsupported WhatsApp auth key version|checksum mismatch|migration marker does not match|auth verification missing file|Invalid legacy WhatsApp auth file path|unable to authenticate data|Unsupported state/i.test(message);
+}
+function getReconnectDelay(retry, rateLimited = false) {
+  if (rateLimited) return RATE_LIMIT_BACKOFF_MS;
+  const maximum = Math.max(5000, Number(process.env.WHATSAPP_RECONNECT_MAX_MS || 60000));
+  return Math.min(5000 * (2 ** Math.max(0, Number(retry) || 0)), maximum);
+}
+function scheduleReconnect(id, entry, error) {
+  if (!entry || entry.stopping || isPermanentStartupError(error)) return false;
+  clearTimeout(entry.reconnectTimer);
+  const attempt = Number(entry.retry) || 0;
+  const delay = getReconnectDelay(attempt, isRateLimited(error));
+  entry.retry = attempt + 1;
+  entry.status = "reconnecting";
+  entry.lastError = error?.message || "WhatsApp connection closed; retry scheduled.";
+  entry.updatedAt = new Date().toISOString();
+  console.warn("[NOVARA/WhatsApp] reconnect scheduled", {
+    sessionId: id, attempt: entry.retry, delayMs: delay,
+    reason: error?.message || "connection closed"
+  });
+  entry.reconnectTimer = setTimeout(() => {
+    entry.reconnectTimer = null;
+    startSocket(id);
+  }, delay);
+  return true;
+}
 async function getDirectoryBytes(directory) {
   let total = 0;
   const entries = await fs.readdir(directory, { withFileTypes: true });
@@ -239,7 +267,31 @@ async function loadBaileys() {
   if (!baileysPromise) baileysPromise = import("@whiskeysockets/baileys");
   return baileysPromise;
 }
-async function startSocket(id) {
+function startSocket(id) {
+  const entry = sessions.get(id);
+  if (!entry || entry.stopping || entry.socket) return Promise.resolve();
+  if (entry.startPromise) return entry.startPromise;
+  clearTimeout(entry.reconnectTimer);
+  entry.reconnectTimer = null;
+  console.info("[NOVARA/WhatsApp] connection attempt started", {
+    sessionId: id, attempt: (Number(entry.retry) || 0) + 1
+  });
+  entry.startPromise = startSocketInternal(id)
+    .catch(error => {
+      setError(entry, error);
+      if (isPermanentStartupError(error)) {
+        console.error("[NOVARA/WhatsApp] automatic reconnect paused; auth/configuration needs attention", {
+          sessionId: id, message: error?.message || String(error)
+        });
+      } else {
+        scheduleReconnect(id, entry, error);
+      }
+    })
+    .finally(() => { entry.startPromise = null; });
+  return entry.startPromise;
+}
+
+async function startSocketInternal(id) {
   const entry = sessions.get(id);
   if (!entry || entry.stopping || entry.socket) return;
   const baileys = await loadBaileys();
@@ -322,6 +374,7 @@ async function startSocket(id) {
     const { connection, lastDisconnect, qr } = update;
     if (qr) { entry.qr = qr; entry.pairingCode = null; entry.status = "waiting_for_scan"; entry.updatedAt = new Date().toISOString(); }
     if (connection === "open") {
+      clearTimeout(entry.reconnectTimer); entry.reconnectTimer = null;
       entry.qr = null; entry.pairingCode = null; entry.status = "connected";
       entry.phone = sock.user?.id?.split(":")[0] || null; entry.updatedAt = new Date().toISOString(); entry.retry = 0;
       console.log("[NOVARA/WhatsApp] session connected", id);
@@ -333,13 +386,7 @@ async function startSocket(id) {
         entry.status = "logged_out"; entry.lastError = "WhatsApp logged this session out.";
         entry.updatedAt = new Date().toISOString(); return;
       }
-      entry.status = "reconnecting"; entry.updatedAt = new Date().toISOString();
-      const rateLimited = isRateLimited(lastDisconnect?.error);
-      const delay = rateLimited ? RATE_LIMIT_BACKOFF_MS :
-        Math.min(5000 * (2 ** (entry.retry || 0)), Number(process.env.WHATSAPP_RECONNECT_MAX_MS || 60000));
-      entry.retry = (entry.retry || 0) + 1;
-      clearTimeout(entry.reconnectTimer);
-      entry.reconnectTimer = setTimeout(() => startSocket(id).catch(error => setError(entry,error)), delay);
+      scheduleReconnect(id, entry, lastDisconnect?.error || new Error("WhatsApp connection closed."));
     }
   });
 }
@@ -413,4 +460,4 @@ async function stopAllSessions() {
   }
   sessions.clear();
 }
-module.exports={createSession,listSessions,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions};
+module.exports={createSession,listSessions,getSession,requestPairingCode,deleteSession,restoreSessions,stopAllSessions,getReconnectDelay,isPermanentStartupError};
