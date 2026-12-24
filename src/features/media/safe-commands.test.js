@@ -111,7 +111,8 @@ test("clearsession, cleartmp, imagine and misc are registered safely", async () 
   assert.match(await update.execute({ args:["news"], fetchImpl:fakeNewsFetch }), /NOVARA NEWS/);
   assert.match(await update.execute({ args:["news"], fetchImpl:fakeNewsFetch }), /Haiti breaking update/);
   assert.match(await update.execute({ args:["tutorial", "GitHub Actions"] }), /Bay yon sijè/);
-  assert.match(await update.execute({ args:["unknown-topic"] }), /Mwen pa rekonèt sijè sa a/);
+  assert.match(await update.execute({ args:["sources"] }), /Radio Télé Tout Moun/);
+  assert.match(await update.execute({ args:["unknown-topic"], fetchImpl:fakeNewsFetch }), /Mwen pa jwenn atik/);
 });
 
 test("pair, sora and spotify are registered with safe provider behavior", async () => {
