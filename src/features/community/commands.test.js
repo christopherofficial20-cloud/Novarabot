@@ -1,5 +1,7 @@
 "use strict";
 
+// Regression coverage for native community entertainment commands.
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { registerCommunityCommands } = require("./commands");
