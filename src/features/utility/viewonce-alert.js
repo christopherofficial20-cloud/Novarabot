@@ -83,4 +83,19 @@ async function handleViewOnceAlert(sock, message) {
   return true;
 }
 
-module.exports = { isViewOnceMessage, handleViewOnceAlert, senderLabel };
+function registerViewOnceInfoCommand(registerCommand) {
+  registerCommand({
+    name: "viewonce",
+    aliases: ["vv2"],
+    description: "Eksplike pwoteksyon vi prive View Once; pa telechaje oswa repibliye kontni.",
+    platforms: ["whatsapp"],
+    execute: () => [
+      "🔒 VIEW ONCE — PWOTEKSYON VI PRIVE",
+      "WhatsApp View Once fèt pou kontni moun resevwa yon sèl fwa.",
+      "NOVARA pa kontoune pwoteksyon sa a, pa telechaje kontni an, epi pa repibliye li.",
+      "Lè yon View Once rive, NOVARA ka voye yon alèt metadata bay owner lan sèlman; li pa konsève foto, videyo oswa odyo a."
+    ].join("\\n")
+  });
+}
+
+module.exports = { isViewOnceMessage, handleViewOnceAlert, senderLabel, registerViewOnceInfoCommand };
