@@ -81,8 +81,18 @@ async function main() {
     r = await request(base, "/api/admin/access-requests/" + requestId + "/issue-code", { method: "POST", token: adminToken, json: {} });
     record("admin can reissue after expiry", r.status === 200 && /^\d{5}$/.test(r.data.code));
     code = r.data.code;
+    await cleanupPool.query("UPDATE public.whatsapp_access_requests SET verification_expires_at = now() - interval '1 second' WHERE id = $1", [requestId]);
+    r = await request(base, "/api/access-requests/" + requestId + "/verify", { method: "POST", json: { code } });
+    record("time-expired code is rejected", r.status === 400);
+    dbRow = await cleanupPool.query("SELECT status FROM public.whatsapp_access_requests WHERE id = $1", [requestId]);
+    record("time-expired code marks request expired", dbRow.rows[0]?.status === "expired");
+    r = await request(base, "/api/admin/access-requests/" + requestId + "/issue-code", { method: "POST", token: adminToken, json: {} });
+    record("admin can reissue time-expired code", r.status === 200 && /^\\d{5}$/.test(r.data.code));
+    code = r.data.code;
     r = await request(base, "/api/access-requests/" + requestId + "/verify", { method: "POST", json: { code } });
     record("valid five-digit code verifies user", r.status === 200 && r.data.status === "verified");
+    r = await request(base, "/api/access-requests/" + requestId + "/verify", { method: "POST", json: { code } });
+    record("verified code cannot be reused", r.status === 400);
     r = await request(base, "/api/admin/access-requests/" + requestId + "/approve", { method: "POST", token: adminToken, json: {} });
     record("admin approves verified request", r.status === 200 && r.data.user?.status === "approved" && !!r.data.accessToken);
     const privateToken = r.data.accessToken;
