@@ -158,3 +158,31 @@ test("groupstatus reports group details after bot admin verification", async () 
   assert.match(result, /Manm: 2/);
   assert.match(result, /Test description/);
 });
+
+
+test("antibot reports its default state and toggles per group", async () => {
+  const { getAntibotConfig } = require("./antibot");
+  const chatId = "antibot-command-check@g.us";
+  const ctx = context({ chatId, args: [] });
+  const initial = await executeCommand("antibot", ctx);
+  assert.match(initial, /antibot: OFF/i);
+  const enabled = await executeCommand("antibot", context({ chatId, args: ["on"] }));
+  assert.match(enabled, /aktive/i);
+  assert.equal(getAntibotConfig(chatId).enabled, true);
+  const status = await executeCommand("antibot", context({ chatId, args: ["status"] }));
+  assert.match(status, /antibot: ON/i);
+  const disabled = await executeCommand("antibot", context({ chatId, args: ["off"] }));
+  assert.match(disabled, /dezaktive/i);
+  assert.equal(getAntibotConfig(chatId).enabled, false);
+});
+
+test("antibot rejects invalid actions, private chats, and non-admin users", async () => {
+  const invalid = await executeCommand("antibot", context({ args: ["maybe"] }));
+  const privateChat = await executeCommand("antibot", context({
+    chatId: "111@s.whatsapp.net", isGroup: false, args: ["on"]
+  }));
+  const nonAdmin = await executeCommand("antibot", context({ isAdmin: false, args: ["on"] }));
+  assert.match(invalid, /Itilizasyon/);
+  assert.match(privateChat, /sèlman nan gwoup/);
+  assert.match(nonAdmin, /Se sèlman admin/);
+});
