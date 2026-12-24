@@ -13,6 +13,7 @@ const { registerWelcomeCommand } = require("../features/community/welcome");
 const { registerGoodbyeCommand } = require("../features/community/goodbye");
 const { registerTopMembersCommand } = require("../features/community/topmembers");
 const { registerGroupInfoCommand } = require("../features/community/groupinfo");
+const { registerGroupManagementCommands } = require("../features/community/group-management");
 const { registerStaffCommand } = require("../features/community/staff");
 const { registerDeleteCommand } = require("../features/moderation/delete");
 const { registerHidetagCommand } = require("../features/community/hidetag");
@@ -34,6 +35,7 @@ function registerAllCommands() {
   registerGoodbyeCommand();
   registerTopMembersCommand();
   registerGroupInfoCommand();
+  registerGroupManagementCommands(require("./command-registry").registerCommand);
   registerStaffCommand();
   registerDeleteCommand();
   registerHidetagCommand();
