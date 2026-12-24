@@ -10,6 +10,7 @@ const { sendSticker } = require("./sticker");
 const { registerBlurCommand } = require("./blur");
 const { registerTextImageCommands } = require("./text-image");
 const { registerSafeUtilityMediaCommands } = require("./safe-commands");
+const { registerStickerTools } = require("./sticker-tools");
 
 async function sendGif(ctx, query) {
   if (!query) return "Itilizasyon: .gif mo_ou_ap_chèche";
@@ -52,6 +53,7 @@ function registerMediaCommands() {
   registerCommand({ name:"sticker", ...stickerCommand });
   registerCommand({ name:"s", ...stickerCommand });
   registerCommand({ name:"sticker-alt", ...stickerCommand });
+  registerStickerTools(registerCommand);
   registerBlurCommand(registerCommand);
   registerTextImageCommands(registerCommand);
   registerSafeUtilityMediaCommands(registerCommand);
