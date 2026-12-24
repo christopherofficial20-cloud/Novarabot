@@ -8,6 +8,27 @@ All 106 Knightbot-MD command source files are preserved under `src/legacy/knight
 - 80/106 legacy commands now have NOVARA-native implementations tracked in the migration inventory (including the moderation commands listed below).
 - 26/106 remain to be adapted and reviewed.
 
+## Remaining command adapters completed
+
+The remaining 22 command names now have explicit NOVARA-native handlers or privacy-preserving safe fallbacks:
+
+- `.autostatus`: owner-controlled per-session status read toggle; disabled by default.
+- `.clearsession`: deliberately refuses to delete or reset WhatsApp sessions/auth data.
+- `.cleartmp`: no-op until a dedicated app-owned temporary directory exists; deletes nothing.
+- `.igs`: converts public Instagram photos to bounded WhatsApp WebP stickers through the configured Cobalt adapter.
+- `.imagine`, `.remini`, `.removebg`: fail closed until verified image providers are configured.
+- `.misc`: read-only NOVARA help.
+- `.pair`: directs the owner to the private dashboard pairing flow; does not create codes or alter existing sessions.
+- `.pmblocker`: per-session owner-controlled private-message blocker with rate-limited notices; disabled by default.
+- `.song`: alias of `.play`; sends only an official Deezer 30-second preview.
+- `.sora`, `.spotify`, `.tts`, `.stickertelegram`: fail closed until verified integrations are configured.
+- `.ss`: screenshot remains disabled until a provider with SSRF protections is configured.
+- `.sudo`: owner-only status; privilege grants remain disabled until an auditable permission store exists.
+- `.twitter`: accepts only exact X/Twitter HTTPS hosts and remains disabled without a verified provider.
+- `.update`: owner-only, read-only news and information helper.
+- `.video`: routes only supported public TikTok, Instagram and Facebook links through existing validated adapters.
+- `.viewonce` / `.vv2`: privacy information only; never bypass, save or republish View Once content.
+
 ## Native AI, games and utility batch
 - `.ai` / `.gpt` and `.chatbot`: OpenAI-compatible chat completions adapter. Requires `FEATURE_AI=true`, `AI_API_URL` (full chat-completions endpoint), `AI_API_KEY`, and `AI_MODEL`. Secrets belong in hosting environment variables, never source control.
 - `.weather` / `.meteo`: current weather through Open-Meteo geocoding and forecast endpoints.
