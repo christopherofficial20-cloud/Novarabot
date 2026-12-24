@@ -5,7 +5,6 @@ const path=require("node:path");
 const crypto=require("node:crypto");
 const manager=require("../platforms/whatsapp/session-manager");
 const database=require("./database");
-const crypto=require("node:crypto");
 const autoLike=require("../features/utility/autolike");
 
 function tokenOwners() {
