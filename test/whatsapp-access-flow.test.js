@@ -99,11 +99,17 @@ test("admin five-digit access flow verifies before approval and isolates user to
   assert.match(issued.data.code, /^\d{5}$/);
   const invalid = await call("/api/access-requests/" + id + "/verify", { method: "POST", body: { code: "abcde" } });
   assert.equal(invalid.status, 400);
-  const wrongHash = crypto.createHmac("sha256", pepper).update(id + ":99999").digest("hex");
-  const wrongCode = await call("/api/access-requests/" + id + "/verify", { method: "POST", body: { code: "99999" } });
-  if (wrongHash !== requests.get(id).codeHash) assert.equal(wrongCode.status, 400);
+  const wrong = issued.data.code === "00000" ? "00001" : "00000";
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const wrongCode = await call("/api/access-requests/" + id + "/verify", { method: "POST", body: { code: wrong } });
+    assert.equal(wrongCode.status, 400);
+  }
+  assert.equal(requests.get(id).status, "expired");
+  const reissued = await call("/api/admin/access-requests/" + id + "/issue-code", { token: adminToken, method: "POST", body: {} });
+  assert.equal(reissued.status, 200);
+  assert.match(reissued.data.code, /^\\d{5}$/);
 
-  const verified = await call("/api/access-requests/" + id + "/verify", { method: "POST", body: { code: issued.data.code } });
+  const verified = await call("/api/access-requests/" + id + "/verify", { method: "POST", body: { code: reissued.data.code } });
   assert.equal(verified.status, 200);
   assert.equal(verified.data.status, "verified");
   const approved = await call("/api/admin/access-requests/" + id + "/approve", { token: adminToken, method: "POST", body: {} });
