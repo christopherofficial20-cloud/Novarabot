@@ -48,7 +48,7 @@ function resolveLegacyFile(directory, fileName) {
 }
 
 function encryptRecord(sessionId, fileName, rawText, isDeleted = false, key = getEncryptionKey()) {
-  const aad = `${String(sessionId)}\\0${fileName}\\0${KEY_VERSION}`;
+  const aad = `${String(sessionId)}\0${fileName}\0${KEY_VERSION}`;
   const encrypted = encryptText(rawText, key, aad);
   return {
     sessionId: String(sessionId),
@@ -90,7 +90,7 @@ async function createNeonAuthState({ sessionId, legacyDirectory, baileys }) {
     const row = rows.get(fileName);
     if (row) {
       if (row.isDeleted) return null;
-      return decryptText(row, key, `${String(sessionId)}\\0${fileName}\\0${KEY_VERSION}`);
+      return decryptText(row, key, `${String(sessionId)}\0${fileName}\0${KEY_VERSION}`);
     }
     const legacyText = await readLegacyText(legacyDirectory, fileName);
     if (legacyText !== null) await storeRaw(fileName, legacyText);
@@ -225,9 +225,9 @@ async function migrateLegacyAuthDirectory({ sessionId, legacyDirectory }) {
     for (const fileName of chunk) {
       const row = byName.get(fileName);
       if (!row || row.isDeleted) throw new Error(`Neon auth verification missing file: ${fileName}`);
-      const raw = Buffer.from(decryptText(row, key, `${String(sessionId)}\\0${fileName}\\0${KEY_VERSION}`), "utf8");
+      const raw = Buffer.from(decryptText(row, key, `${String(sessionId)}\0${fileName}\0${KEY_VERSION}`), "utf8");
       verification.update(fileName);
-      verification.update("\\0");
+      verification.update("\0");
       verification.update(raw);
     }
   }
