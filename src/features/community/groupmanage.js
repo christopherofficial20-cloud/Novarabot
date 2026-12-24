@@ -11,7 +11,7 @@ const { registerCommand } = require("../../core/command-registry");
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 function bareJid(value) {
-  return String(value || "").trim().replace(/:\\d+(?=@)/, "").toLowerCase();
+  return String(value || "").trim().replace(/:\d+(?=@)/, "").toLowerCase();
 }
 
 function participantMatches(participant, candidates) {
@@ -26,7 +26,7 @@ async function requireGroupAdmins(ctx) {
   }
   const metadata = await ctx.sock.groupMetadata(ctx.chatId);
   const participants = metadata.participants || [];
-  const senderIds = [ctx.senderId, ctx.sock.user?.id, ctx.sock.user?.lid]
+  const senderIds = [ctx.senderId, ctx.message?.key?.participantAlt]
     .filter(Boolean).map(bareJid);
   const botIds = [ctx.sock.user?.id, ctx.sock.user?.lid].filter(Boolean).map(bareJid);
   const senderIsAdmin = participants.some(p =>
