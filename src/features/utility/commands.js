@@ -71,8 +71,13 @@ async function github(query) {
 }
 function inspectUrl(value) {
   if (!value) return "Itilizasyon: .url https://egzanp.com";
+  const input = String(value).trim();
+  const scheme = input.match(/^([a-z][a-z0-9+.-]*):/i)?.[1]?.toLowerCase();
+  if (scheme && !["http", "https"].includes(scheme)) {
+    return "Sèlman lyen HTTP/HTTPS valab ak non domèn ka itilize.";
+  }
   let parsed;
-  try { parsed = new URL(value.startsWith("http://") || value.startsWith("https://") ? value : "https://" + value); }
+  try { parsed = new URL(scheme ? input : "https://" + input); }
   catch { return "URL sa a pa valab."; }
   if (!["http:","https:"].includes(parsed.protocol) || !parsed.hostname.includes(".")) return "Sèlman lyen HTTP/HTTPS valab ak non domèn ka itilize.";
   return "🔗 Lyen valab: " + parsed.toString();
