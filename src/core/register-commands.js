@@ -23,6 +23,7 @@ const { registerAutoLikeCommand } = require("../features/utility/autolike");
 const { registerSaveStatusCommand } = require("../features/utility/savestatus");
 const { registerAutoStatusCommand } = require("../features/utility/autostatus");
 const { registerPmBlockerCommand } = require("../features/utility/pmblocker");
+const { registerMentionCommand } = require("../features/utility/mention");
 
 function registerAllCommands() {
   registerNovaraCommands();
@@ -48,6 +49,7 @@ function registerAllCommands() {
   registerSaveStatusCommand();
   registerAutoStatusCommand();
   registerPmBlockerCommand();
+  registerMentionCommand();
 }
 
 module.exports = { registerAllCommands };
