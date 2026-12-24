@@ -6,6 +6,7 @@ const { registerTikTokCommand } = require("./tiktok");
 const { registerSocialDownloadCommands } = require("./social-download");
 const { sendSticker } = require("./sticker");
 const { registerBlurCommand } = require("./blur");
+const { registerTextImageCommands } = require("./text-image");
 
 async function sendGif(ctx, query) {
   if (!query) return "Itilizasyon: .gif mo_ou_ap_chèche";
@@ -49,6 +50,7 @@ function registerMediaCommands() {
   registerCommand({ name:"s", ...stickerCommand });
   registerCommand({ name:"sticker-alt", ...stickerCommand });
   registerBlurCommand(registerCommand);
+  registerTextImageCommands(registerCommand);
   registerNewsCommand(registerCommand);
   registerEmojiMixCommand(registerCommand);
   registerTikTokCommand(registerCommand);
