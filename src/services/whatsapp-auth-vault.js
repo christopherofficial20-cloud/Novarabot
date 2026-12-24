@@ -18,18 +18,20 @@ function getEncryptionKey(value = process.env.WHATSAPP_AUTH_ENCRYPTION_KEY) {
   return key;
 }
 
-function encryptText(plainText, key = getEncryptionKey()) {
+function encryptText(plainText, key = getEncryptionKey(), aad) {
   const nonce = crypto.randomBytes(NONCE_BYTES);
   const cipher = crypto.createCipheriv("aes-256-gcm", key, nonce);
+  if (aad) cipher.setAAD(Buffer.from(aad));
   const ciphertext = Buffer.concat([cipher.update(String(plainText), "utf8"), cipher.final()]);
   return { ciphertext, nonce, authTag: cipher.getAuthTag(), keyVersion: KEY_VERSION };
 }
 
-function decryptText(record, key = getEncryptionKey()) {
+function decryptText(record, key = getEncryptionKey(), aad) {
   if (Number(record.keyVersion) !== KEY_VERSION) {
     throw new Error(`Unsupported WhatsApp auth key version: ${record.keyVersion}`);
   }
   const decipher = crypto.createDecipheriv("aes-256-gcm", key, record.nonce);
+  if (aad) decipher.setAAD(Buffer.from(aad));
   decipher.setAuthTag(record.authTag);
   return Buffer.concat([decipher.update(record.ciphertext), decipher.final()]).toString("utf8");
 }
@@ -46,7 +48,8 @@ function resolveLegacyFile(directory, fileName) {
 }
 
 function encryptRecord(sessionId, fileName, rawText, isDeleted = false) {
-  const encrypted = encryptText(rawText);
+  const aad = `${String(sessionId)}\\0${fileName}\\0${KEY_VERSION}`;
+  const encrypted = encryptText(rawText, getEncryptionKey(), aad);
   return {
     sessionId: String(sessionId),
     fileName,
@@ -87,7 +90,7 @@ async function createNeonAuthState({ sessionId, legacyDirectory, baileys }) {
     const row = rows.get(fileName);
     if (row) {
       if (row.isDeleted) return null;
-      return decryptText(row, key);
+      return decryptText(row, key, `${String(sessionId)}\\0${fileName}\\0${KEY_VERSION}`);
     }
     const legacyText = await readLegacyText(legacyDirectory, fileName);
     if (legacyText !== null) await storeRaw(fileName, legacyText);
@@ -133,9 +136,11 @@ async function createNeonAuthState({ sessionId, legacyDirectory, baileys }) {
         }
         if (writes.length) await database.saveWhatsAppAuthFiles(sessionId, writes);
       }
-      if (type === "app-state-sync-key" && baileys.proto?.Message?.AppStateSyncKeyData) {
+      if (type === "app-state-sync-key") {
+        const AppStateSyncKeyData = baileys.proto?.Message?.AppStateSyncKeyData;
+        if (!AppStateSyncKeyData?.fromObject) throw new Error("Baileys AppStateSyncKeyData.fromObject is unavailable; refusing to load potentially invalid app-state keys.");
         for (const id of ids) {
-          if (result[id]) result[id] = baileys.proto.Message.AppStateSyncKeyData.fromObject(result[id]);
+          if (result[id]) result[id] = AppStateSyncKeyData.fromObject(result[id]);
         }
       }
       return result;
@@ -146,7 +151,7 @@ async function createNeonAuthState({ sessionId, legacyDirectory, baileys }) {
         const values = data[type] || {};
         for (const id of Object.keys(values)) {
           const value = values[id];
-          writes.push(value === null
+          writes.push(value == null
             ? encryptRecord(sessionId, authFileName(type, id), "", true)
             : encryptRecord(sessionId, authFileName(type, id), JSON.stringify(value, baileys.BufferJSON.replacer)));
         }
