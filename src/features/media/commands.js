@@ -2,6 +2,7 @@
 const { registerCommand } = require("../../core/command-registry");
 const { registerNewsCommand } = require("./news");
 const { registerPiesCommand } = require("./pies");
+const { registerPlayCommand } = require("./play");
 const { registerEmojiMixCommand } = require("./emojimix");
 const { registerTikTokCommand } = require("./tiktok");
 const { registerSocialDownloadCommands } = require("./social-download");
@@ -56,6 +57,7 @@ function registerMediaCommands() {
   registerSafeUtilityMediaCommands(registerCommand);
   registerNewsCommand(registerCommand);
   registerPiesCommand(registerCommand);
+  registerPlayCommand(registerCommand);
   registerEmojiMixCommand(registerCommand);
   registerTikTokCommand(registerCommand);
   registerSocialDownloadCommands(registerCommand);
