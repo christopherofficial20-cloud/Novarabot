@@ -100,7 +100,7 @@ test("Worker stores minimal request metadata in R2 without sensitive request dat
   const stored = [];
   const pending = [];
   const response = await worker.fetch(
-    new Request("https://novara.example/private/path?token=should-not-be-stored", {
+    new Request("https://novara.example/_edge/health?token=should-not-be-stored", {
       headers: { authorization: "Bearer do-not-store" }
     }),
     {
