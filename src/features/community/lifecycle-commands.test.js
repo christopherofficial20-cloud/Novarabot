@@ -1,5 +1,7 @@
 "use strict";
 
+// Keep community lifecycle test fixtures independent from one another.
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
