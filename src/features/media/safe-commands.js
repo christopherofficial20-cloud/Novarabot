@@ -145,11 +145,24 @@ async function unavailableTts(ctx) {
   return "🔊 .tts poko disponib: pa gen founisè TTS verifye ki konfigire. Pa gen fichye tanporè ki kreye.";
 }
 
+async function unavailableTwitter(ctx) {
+  const input = String(ctx.args?.[0] || "").trim();
+  if (!input) return "Itilizasyon: .twitter https://x.com/... — telechajman an poko aktive jiskaske yon founisè verifye konfigire.";
+  let url;
+  try { url = new URL(input); } catch { return "Mete yon lyen X/Twitter ki valab.";
+  }
+  if (url.protocol !== "https:" || !["x.com", "www.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"].includes(url.hostname.toLowerCase())) {
+    return "Mete yon lyen piblik https://x.com oswa https://twitter.com ki valab.";
+  }
+  return "🐦 .twitter poko disponib: NOVARA poko gen yon founisè telechajman X verifye. Ansyen API legacy yo dezaktive; pa gen lyen ekstèn ki te rele.";
+}
+
 function registerSafeNextMediaCommands(registerCommand) {
   registerCommand({ name:"ss", aliases:["ssweb","screenshot"], description:"Screenshot rete dezaktive jiskaske yon sèvis verifye kont SSRF konfigire.", platforms:["whatsapp"], execute:unavailableScreenshot });
   registerCommand({ name:"stickertelegram", aliases:["tg"], description:"Enpòtasyon sticker Telegram rete dezaktive jiskaske entegrasyon verifye konfigire.", platforms:["whatsapp"], execute:unavailableTelegramStickers });
   registerCommand({ name:"sudo", description:"Montre estati sekirite privilèj sudo; pa bay privilèj.", platforms:["whatsapp"], permission:"owner", execute:safeSudoStatus });
   registerCommand({ name:"tts", description:"Tèks-an-vwa rete dezaktive jiskaske yon founisè verifye konfigire.", platforms:["whatsapp"], execute:unavailableTts });
+  registerCommand({ name:"twitter", description:"Telechajman X/Twitter rete dezaktive jiskaske yon founisè verifye konfigire.", platforms:["whatsapp"], execute:unavailableTwitter });
 }
 
 function registerSafeUtilityMediaCommands(registerCommand) {
@@ -173,4 +186,4 @@ function registerSafeUtilityMediaCommands(registerCommand) {
   });
 }
 
-module.exports = { quotedStickerSource, convertSticker, clearOwnReply, unavailableImageProvider, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, refuseSessionClear, unavailableTempCleanup, unavailableImagine, miscHelp, registerSafeAdminMediaCommands, pairViaDashboard, unavailableSora, unavailableSpotify, registerSafeStreamingCommands, unavailableScreenshot, unavailableTelegramStickers, safeSudoStatus, unavailableTts, registerSafeNextMediaCommands };
+module.exports = { quotedStickerSource, convertSticker, clearOwnReply, unavailableImageProvider, registerUnavailableMediaCommands, registerSafeUtilityMediaCommands, refuseSessionClear, unavailableTempCleanup, unavailableImagine, miscHelp, registerSafeAdminMediaCommands, pairViaDashboard, unavailableSora, unavailableSpotify, registerSafeStreamingCommands, unavailableScreenshot, unavailableTelegramStickers, safeSudoStatus, unavailableTts, unavailableTwitter, registerSafeNextMediaCommands };
