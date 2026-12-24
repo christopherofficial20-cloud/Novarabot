@@ -37,7 +37,7 @@ function decryptText(record, key = getEncryptionKey(), aad) {
 }
 
 function authFileName(type, id) {
-  return `${String(type)}-${String(id)}.json`.replace(/\\//g, "__").replace(/:/g, "-");
+  return `${String(type)}-${String(id)}.json`.replace(/\//g, "__").replace(/:/g, "-");
 }
 
 function resolveLegacyFile(directory, fileName) {
