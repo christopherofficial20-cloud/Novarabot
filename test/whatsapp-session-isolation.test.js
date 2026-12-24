@@ -49,16 +49,16 @@ test("WhatsApp session API isolates list, detail, pairing, disconnect and delete
       return { id, status: "waiting_for_pairing" };
     },
     async disconnectSession(id, ownerId) {
-      actions.push({ action: "disconnect", id, ownerId });
       const row = rows.find(item => item.id === id && item.ownerId === ownerId);
       if (!row) return false;
+      actions.push({ action: "disconnect", id, ownerId });
       row.status = "disconnected";
       return true;
     },
     async deleteSession(id, ownerId) {
-      actions.push({ action: "delete", id, ownerId });
       const index = rows.findIndex(item => item.id === id && item.ownerId === ownerId);
       if (index < 0) return false;
+      actions.push({ action: "delete", id, ownerId });
       rows.splice(index, 1);
       return true;
     }
