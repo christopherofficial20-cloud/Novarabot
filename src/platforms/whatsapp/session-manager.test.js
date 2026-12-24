@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { getReconnectDelay, isPermanentStartupError, selectPrimarySession } = require("./session-manager");
+const { getReconnectDelay, isPermanentStartupError, selectPrimarySession, selectActiveSessionRows } = require("./session-manager");
 
 test("WhatsApp startup retries use bounded exponential backoff", () => {
   const previous = process.env.WHATSAPP_RECONNECT_MAX_MS;
@@ -58,4 +58,16 @@ test("single-session restore fails closed when the configured primary is missing
 test("a single registered session remains automatically restorable without extra configuration", () => {
   const row = { id: "only-session" };
   assert.equal(selectPrimarySession([row], ""), row);
+});
+
+test("multi-user restore starts only sessions explicitly marked active", () => {
+  const rows = [
+    { id: "legacy-primary", ownerId: "admin" },
+    { id: "user-one-session", ownerId: "user_one", isActive: true },
+    { id: "user-two-session", ownerId: "user_two", isActive: true },
+    { id: "dormant-session", ownerId: "user_three", isActive: false }
+  ];
+  assert.deepEqual(selectActiveSessionRows(rows).map(row => row.id), [
+    "user-one-session", "user-two-session"
+  ]);
 });
