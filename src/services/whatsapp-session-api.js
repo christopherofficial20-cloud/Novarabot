@@ -153,6 +153,10 @@ function startWhatsAppSessionApi() {
         return session ? send(res,200,{session}) : send(res,404,{error:"Session not found"});
       }
       if(match && req.method==="POST" && match[2]==="pairing-code") {
+        // Check ownership before reading pairing input or invoking Baileys.
+        // Keep the manager's own owner check as defense in depth against races.
+        const ownedSession=await manager.getSession(match[1],ownerId);
+        if(!ownedSession) return send(res,404,{error:"Session not found"});
         const input=await body(req);
         return send(res,200,{session:await manager.requestPairingCode(match[1],ownerId,input.phoneNumber)});
       }
