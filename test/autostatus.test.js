@@ -20,6 +20,7 @@ test("autostatus is off by default and isolated by WhatsApp session", () => {
 
 test("autostatus config rejects unsafe session identifiers", () => {
   assert.throws(() => getAutoStatusConfig("../other"), /pa valab/);
+  assert.throws(() => setAutoStatusConfig("../other", true), /pa valab/);
 });
 
 test("autostatus only reads incoming status updates when enabled", async () => {
