@@ -143,3 +143,10 @@ test("copies legacy auth files to Neon with checksum verification and preserves 
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+test("installed Baileys exposes the auth serialization and app-state hydration helpers", async () => {
+  const baileys = await import("@whiskeysockets/baileys");
+  assert.equal(typeof baileys.BufferJSON?.replacer, "function");
+  assert.equal(typeof baileys.BufferJSON?.reviver, "function");
+  assert.equal(typeof baileys.proto?.Message?.AppStateSyncKeyData?.fromObject, "function");
+});
