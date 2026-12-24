@@ -5,8 +5,9 @@ const assert = require("node:assert/strict");
 const { registerAllCommands } = require("../src/core/register-commands");
 const { getCommands, executeCommand } = require("../src/core/command-registry");
 
+registerAllCommands();
+
 test("all remaining legacy command names have a NOVARA-native handler or alias", () => {
-  registerAllCommands();
   const commands = getCommands({ platform: "whatsapp" });
   const available = new Set(commands.flatMap(command => [command.name, ...(command.aliases || [])]));
   const expected = [
@@ -19,7 +20,6 @@ test("all remaining legacy command names have a NOVARA-native handler or alias",
 });
 
 test("dangerous legacy commands fail closed and preserve sessions and files", async () => {
-  registerAllCommands();
   const calls = [];
   const context = {
     platform: "whatsapp",
@@ -41,7 +41,6 @@ test("dangerous legacy commands fail closed and preserve sessions and files", as
 });
 
 test("view-once commands explain privacy and never access message media", async () => {
-  registerAllCommands();
   const context = { platform: "whatsapp", isOwner: false, args: [], message: null, sock: null };
   for (const name of ["viewonce", "vv2"]) {
     const result = await executeCommand(name, context);
@@ -51,7 +50,6 @@ test("view-once commands explain privacy and never access message media", async 
 });
 
 test("provider-dependent commands fail closed without invoking arbitrary services", async () => {
-  registerAllCommands();
   const context = { platform: "whatsapp", isOwner: true, args: [], text: "", chatId: "test@s.whatsapp.net", sock: { sendMessage: async () => { throw new Error("unexpected send"); } } };
   for (const name of ["imagine", "remini", "removebg", "sora", "spotify", "tts", "stickertelegram"]) {
     const result = await executeCommand(name, context);
