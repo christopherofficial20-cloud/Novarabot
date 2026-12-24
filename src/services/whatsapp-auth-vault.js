@@ -178,6 +178,10 @@ async function migrateLegacyAuthDirectory({ sessionId, legacyDirectory }) {
   const previous = await database.loadWhatsAppAuthMigrationState(sessionId);
   if (previous) {
     const count = await database.countWhatsAppAuthFiles(sessionId);
+    // This marker is the immutable snapshot of the original legacy-directory
+    // copy. Baileys may add or update auth rows after migration, so a current
+    // row count greater than the snapshot is expected and must not rewrite the
+    // original checksum. Only a lower count indicates missing migrated rows.
     if (count < Number(previous.fileCount)) {
       throw new Error("Existing Neon auth migration marker does not match the stored file count; refusing to skip migration.");
     }
