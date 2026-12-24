@@ -395,7 +395,9 @@
       "sourceSha": "03667af5a8875b42f6d375a9bd92b253e2935334",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native local Sharp image blur; bounded input size, quoted/current image support and tests; WhatsApp only."
     },
     {
       "name": "instagram",
@@ -725,7 +727,9 @@
       "sourceSha": "23d13192778eb094cf649ff5d17c489378acc050",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA-native alias to the bounded sticker conversion pipeline; WhatsApp only."
     },
     {
       "name": "stickercrop",
