@@ -167,7 +167,9 @@
       "sourceSha": "73d662e328db6944f5a57bec11cb7775a5722d9c",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "NOVARA .clear sèlman efase pwòp mesaj konfimasyon li; li pa efase istwa chat."
     },
     {
       "name": "clearsession",
@@ -467,7 +469,9 @@
       "sourceSha": "07856cf07494189f5ef597930f616a7a05673a5e",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "Already available as the admin-only alias of .tagall; uses existing group permission checks and platform-specific mention payloads, with member caps."
     },
     {
       "name": "misc",
@@ -659,7 +663,9 @@
       "sourceSha": "eafb64727eaad7bbfcea548f52cb9528a27f3de1",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "Konvèti sticker reponn lan an PNG lokalman ak limit gwosè/pixel."
     },
     {
       "name": "simp",
@@ -739,7 +745,9 @@
       "sourceSha": "7ecdc16560625f185466b634790ef4b1a69aea75",
       "platform": "whatsapp",
       "enabled": false,
-      "status": "awaiting-adapter-and-security-review"
+      "status": "adapted-native",
+      "nativeEquivalent": true,
+      "notes": "Koupe sticker reponn lan an kare epi voye PNG lokalman; pa egzekite shell/ffmpeg."
     },
     {
       "name": "stickertelegram",
