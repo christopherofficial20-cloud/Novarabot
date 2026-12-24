@@ -564,12 +564,14 @@ test("Discord warnings are isolated by server and require a target", async () =>
   await executeCommand("warn", context({
     platform: "discord",
     isGroup: true,
+    chatId: "channel-alpha",
     guild: { id: "discord-guild-alpha" },
     mentionedJids: [targetId]
   }));
   const otherServer = await executeCommand("warnings", context({
     platform: "discord",
     isGroup: true,
+    chatId: "channel-beta",
     guild: { id: "discord-guild-beta" },
     mentionedJids: [targetId]
   }));
